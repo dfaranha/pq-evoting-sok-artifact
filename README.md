@@ -64,7 +64,7 @@ regenerate the LaZer proof parameters or to rerun parameter searches.
 - `abgs23-complete/README.md`: the CCS 2023 mix-net, complete protocol with every proof.
 - `abgs23-updated/README.md`: the updated CCS 2023 scheme (`improved`), module lattices of degree 256 and LaZer proofs throughout.
 - `hss24-ntru/README.md`: the CiC 2024 NTRU mix-net, complete protocol.
-- `blm25-evmlr/README.md`: the PKC 2025 decryption mix-net, completed into an election; `SHUFFLE-ZK.md` there specifies the servers' proof system.
+- `blm25-evmlr/README.md`: the PKC 2025 decryption mix-net, completed into an election; `SOUNDNESS.md` there specifies the servers' proof system.
 - `fpsw25-one-decryptor/README.md` and `cumulative_voting/README.md` there: the JoC 2025 homomorphic tally with the paper's single decryptor.
 - `fpsw25-four-trustees/README.md` and `cumulative_voting/README.md` there: the same with four trustees and threshold decryption.
 - `aih26-t-evolve/README.md`: T-EVOLVE, the authors' README plus what this copy adds.
@@ -77,6 +77,7 @@ The repaired proofs of shuffle are argued in `abgs23-complete/SOUNDNESS.md`,
 which `abgs23-complete` and the inherited binaries of `abgs23-updated` share;
 `hss24-ntru/SOUNDNESS.md` gives what differs for the NTRU ring, and argues
 the zero knowledge of that codebase's provers. The CT-RSA 2021
-repair is argued in `abgst21-ctrsa21/SOUNDNESS.md`, and the mixing proof of
-`improved` in `abgs23-updated/README.md`. These arguments have not been peer
-reviewed.
+repair is argued in `abgst21-ctrsa21/SOUNDNESS.md`, the proof system of the
+PKC 2025 servers (ZK⋆, joint decryption and shuffle) in
+`blm25-evmlr/SOUNDNESS.md`, and the mixing proof of `improved` in
+`abgs23-updated/README.md`.

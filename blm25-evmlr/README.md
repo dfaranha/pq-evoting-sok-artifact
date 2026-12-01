@@ -72,7 +72,7 @@ check failed.
 - **Proofs at a modulus above `q`.** The original linear and binary proofs
   worked modulo `q = 3109`, where the vector their extractor recovers is longer
   than `q` and MSIS is trivial. They are replaced by `ZK⋆`
-  (`evmlr_zk_proof.c`, specified in `SHUFFLE-ZK.md`), an LNP22-style proof
+  (`evmlr_zk_proof.c`, specified in `SOUNDNESS.md`), an LNP22-style proof
   that lifts the statement to `p = 2^52 - 395` with a carry; its parameters
   cover up to 1000 messages, and prover and verifier refuse a statement they
   do not cover.

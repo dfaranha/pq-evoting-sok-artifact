@@ -124,7 +124,7 @@ static void get_challenge_2(nmod_poly_t gamma, const uint8_t hash_in[SHA256HashS
 }
 
 /*============================================================================*/
-/* ZK⋆: the statement Protocol 1 leaves to prove (SHUFFLE-ZK.md)              */
+/* ZK⋆: the statement Protocol 1 leaves to prove (SOUNDNESS.md)              */
 /*============================================================================*/
 
 /* Equation i of Protocol 1, (1) to (3), involves only message i:

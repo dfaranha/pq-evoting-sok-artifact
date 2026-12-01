@@ -6,7 +6,7 @@
  *
  * ZK⋆: a proof that a binary vector s satisfies E s = t, each row modulo its
  * own modulus Q_r (q, or 2^ZETA for the rounding relation), run in R_p
- * (SHUFFLE-ZK.md). The statement is lifted to E s - Q k = t over the
+ * (SOUNDNESS.md). The statement is lifted to E s - Q k = t over the
  * integers, with the carry k committed beside s in the Ajtai part of one
  * ABDLOP commitment; every claim is reduced to constant coefficients being
  * zero, aggregated into ZK_LAMBDA published values h_l, and tied to the

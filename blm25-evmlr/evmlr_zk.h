@@ -4,7 +4,7 @@
 /**
  * @file
  *
- * Arithmetic for ZK⋆, the proof system of the shuffle (SHUFFLE-ZK.md).
+ * Arithmetic for ZK⋆, the proof system of the shuffle (SOUNDNESS.md).
  *
  * Statements live in R_q = Z_q[x]/(x^n + 1) with q = MOD_Q, which is far too
  * small for a lattice proof to be sound in. Proofs therefore run in
@@ -21,7 +21,7 @@
 
 /** The proof modulus: 2^52 - 395, the largest prime below 2^52 that is 5 mod 8.
  * The binary claim needs it above the square of the bound certified on the
- * witness, about 2^49.9 at N = 1000 messages (SHUFFLE-ZK.md, section 7). */
+ * witness, about 2^49.9 at N = 1000 messages (SOUNDNESS.md, section 7). */
 #define ZK_P 4503599627370101UL
 #define ZK_P_BITS 52
 /** A square root of -1 mod ZK_P; x^(n/2) +- ZK_P_SQRT_M1 are the factors. */
