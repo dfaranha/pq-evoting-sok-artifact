@@ -214,10 +214,10 @@ static int pibnd_rej_sampling(params::poly_q Z[V][NTI],
 	 * of every draw; here sigma is 86 times ||sc||, so that term is 0.28 and
 	 * the factor of two is not worth paying -- acceptance is 0.76 a check
 	 * against 0.50. Pi_LIN is the other way round, its sigma being 5.35 times
-	 * what it masks, and SOUNDNESS.md 8.1 keeps the halfspace test there. If
+	 * what it masks, and section 8.1 of ../abgs23-complete/SOUNDNESS.md keeps the halfspace test there. If
 	 * section 8's six bits are ever reclaimed this flips back. Dropping it also
 	 * stops the transcript leaking which halfspace the opening fell in, which
-	 * is one of the three things 4.2 lists. */
+	 * is one of the three things its section 4.2 lists. */
 	M = exp((24.0 * sqrt(s2 * (double) norm) + (double) norm) / (2.0 * s2));
 	r = (double) (-2.0L * dot + norm);
 	r = r / (2.0 * s2);

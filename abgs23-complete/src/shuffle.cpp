@@ -89,7 +89,7 @@ static double shuffle_now(void) {
  *
  * pibnd_short_prove() is the size half: Pi_BND over the same commitments,
  * bounding the openings. Together with the argument of SOUNDNESS.md section
- * 6.4 it gives sigma'_i = c c_i mod q for a short sigma'_i and the challenge
+ * 5.4 it gives sigma'_i = c c_i mod q for a short sigma'_i and the challenge
  * difference c. Now suppose some difference d = c_i - c_j were a zero divisor,
  * say p_1 | d. Then c d is short and divisible by p_1, so being smaller than
  * p_1 it is zero over the integers; c d = 0 with d a scalar not divisible by
@@ -1677,7 +1677,7 @@ static void test() {
 
 #if SHUFFLE_PIBND
 	TEST_ONCE("the norm bound leaves room for the integer argument") {
-		/* Section 6.4 of SOUNDNESS.md reads a congruence modulo q as an
+		/* Section 5.4 of SOUNDNESS.md reads a congruence modulo q as an
 		 * equality over the integers. That step needs every quantity in it to
 		 * stay below q / 2: twice the norm bound, because extraction compares
 		 * two transcripts whose challenges differ by one, plus the slack of a

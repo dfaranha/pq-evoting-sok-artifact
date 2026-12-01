@@ -72,7 +72,7 @@ namespace PISMALL_NS {
  * and gamble on the other alone. Drawing it from the quadratic Galois
  * extension restores deg/p_min^AEX_DEG, because AEX_NR is a non-residue modulo
  * both primes and so Y^AEX_DEG - AEX_NR stays irreducible in each CRT
- * component. See the tower below, and SOUNDNESS.md section 5.5 for why the
+ * component. See the tower below, and section 5.5 of ../abgs23-complete/SOUNDNESS.md for why the
  * degree is 4 and not 2.
  *
  * 3 is the smallest usable constant, and the RNS basis is picked for it: the
@@ -513,7 +513,7 @@ static void aex_encode(aex_code_t & out, fmpz_mod_poly_t in0,
  * 18 TAU / p_min^AEX_DEG, since the ring is split and an adversary works modulo
  * one prime: at AEX_DEG = 2 that is 2^-74, so two passes were needed, and
  * Fiat-Shamir then had to bind them to each other, which it did not -- see
- * SOUNDNESS.md 5.5. At AEX_DEG = 4 it is 2^-162, one pass carries the proof,
+ * section 5.5 of ../abgs23-complete/SOUNDNESS.md. At AEX_DEG = 4 it is 2^-162, one pass carries the proof,
  * and there is nothing left to bind. */
 #define AEX_REPS    1
 
