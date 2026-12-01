@@ -67,7 +67,8 @@ proof per vote. The program exits non-zero if any check failed.
   vanish under `NDEBUG`, and could overflow on a large response.
 - **128-bit parameters.** The published parameters give 72 bits under
   core-SVP (commitment hiding). `WIDTH`, `NONZERO`, `MODP` (now about 2^39),
-  `SIGMA_C`, `SIGMA_S` and the encryption modulus were changed (see `param.h`).
+  `SIGMA_C`, `SIGMA_S` and the encryption modulus were changed; derivation and
+  estimates in [PARAMS.md](PARAMS.md).
 - **Ballot validity proof** (`validity.c`, with LaZer's linear proofs): the
   commitment opens, under short ternary randomness, to a vote for one of
   `NCAND` candidates or a blank vote, bound to the election and the voter.
