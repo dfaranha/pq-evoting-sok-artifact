@@ -6,18 +6,11 @@ instead of BGV at degree 4096, a key generated without a dealer, and every
 proof made with LaZer. The measured program is **`improved`** (source in
 `src/improved/` and `include/improved/`).
 
-The other binaries (`voting`, `shuffle`, `bdlop`, `bgv`, `pismall`, `pibnd`)
-are the complete protocol of `../abgs23-complete` with the trustees' noise
-drowning replaced by Gaussian flooding (`q` of 61 bits); the paper does not
-measure them. They build and run as described in `../abgs23-complete/README.md`,
-whose SOUNDNESS.md covers their proof of shuffle (here at the 61-bit `q`, with
-three passes and three repetitions per linear proof instead of two).
-
 ## Build and run
 
 Requirements: GCC, GMP, MPFR, libquadmath, and CMake for LaZer's HEXL. The
-first build of `improved` builds LaZer from `../lazer`. `improved` needs
-neither FLINT nor BLAKE3.
+first build of `improved` builds LaZer from `../lazer`. It does not need
+FLINT.
 
     make CONFIG="-DMSGS=1000 -DNCAND=8" improved
     ./improved
