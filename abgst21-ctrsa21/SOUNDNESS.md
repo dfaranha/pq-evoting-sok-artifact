@@ -1,6 +1,6 @@
 # Soundness of the relaxed proof of `sigma_i in D`
 
-This is a **draft argument, not a reviewed result**, for the implementation in
+This is the argument for the implementation in
 `shuffle.c`. It restates and modifies Lemma 5 of Bootle, Lyubashevsky and
 Merino-Gallardo, *Efficient Verifiable Mixnets from Lattices, Revisited*
 (ePrint 2025/658). Sections 9 and 10 list what is asserted without proof and

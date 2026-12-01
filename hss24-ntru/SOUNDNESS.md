@@ -12,7 +12,7 @@ This document records only what differs: the ring, the parameters, the
 membership sub-proofs, the repetition counts, the proofs of re-encryption
 and decryption, and zero knowledge (Section 8), which follows Sections 4 and
 8.1 of the shared document for the proof of shuffle and departs from it for
-the proof of decryption. It is a draft argument, not a reviewed result.
+the proof of decryption.
 
 Code: `src/ntru_shuffle.cpp`, `src/ntru_pismall.cpp` (`Pi_SMALL`),
 `src/pibnd.cpp` (`Pi_BND`), `src/ntru_voting.cpp` (election).

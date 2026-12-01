@@ -111,7 +111,7 @@ the boundary commitments are binding (a short MSIS solution otherwise), so the
 chain gives equal products in `F_{q^64}`; by Schwartz-Zippel over the
 compression coefficients and `rho`, the multisets `{c_j}` and `{c''_i}` agree
 except with probability about `n / q^64`. The `P_(bB)` are never published in
-the clear. This argument has not been peer reviewed.
+the clear.
 
 ## Known limitations
 
