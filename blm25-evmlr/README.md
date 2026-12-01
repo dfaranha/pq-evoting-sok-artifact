@@ -1,15 +1,15 @@
 # Efficient Verifiable Mixnets from Lattices, Revisited (PKC 2025), complete protocol
 
-Code accompanying the paper "Efficient Verifiable Mixnets from Lattices,
+An implementation of the paper "Efficient Verifiable Mixnets from Lattices,
 Revisited" by Jonathan Bootle, Vadim Lyubashevsky and Antonio Merino-Gallardo,
 PKC 2025 (ePrint 2025/658): a decryption mix-net over `R_q = Z_q[x]/(x^512 + 1)`,
 `q = 3109`, in which each ballot is `k` nested layers of hybrid encryption
 (MLPKE for a seed, one-time symmetric encryption for the payload), and each mix
 server removes its layer, shuffles, and proves both.
 
-The paper gives size estimates and implements the primitives and the proof of
-shuffle. This directory completes them into `evmlr_election`, an election from
-the voters to a verified tally: each voter casts a `k`-layer ballot with a
+The paper gives only size estimates. This directory builds on an existing
+implementation of its primitives and proof of shuffle, and completes it into
+`evmlr_election`, an election from the voters to a verified tally: each voter casts a `k`-layer ballot with a
 LaZer proof of correct encryption, the board checks every proof, then each of
 the `k` mix servers in turn decrypts its layer, shuffles, and publishes the
 outputs with one zero-knowledge proof of shuffle and correct decryption, which
