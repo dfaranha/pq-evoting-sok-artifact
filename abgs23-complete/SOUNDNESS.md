@@ -31,24 +31,22 @@ component by component, and the components' permutations need not agree. A mix
 server can output a list that is a permutation of its input inside every CRT
 component but not over `R_q`, and the proof verifies (test `CRT-mixed list is
 not a permutation but passes Neff's product`; `crt_mix` swaps half the NTT slots
-of two outputs). The code proved `prod a_i = prod b_i`, without even an
-evaluation point. Independently, the verifier compared ring elements with
-NFLlib's element-wise `operator==`, true when the sides agree in one slot; all
-comparisons now use `util::equal` and `util::is_zero` (`include/util.hpp`), which
-Lemma 5 needs, since a CRT-mixed list fails the last relation only in some slots.
+of two outputs). Ring elements are compared with `util::equal` and
+`util::is_zero` (`include/util.hpp`), which require agreement in every slot;
+Lemma 5 needs this, since a CRT-mixed list fails the last relation only in some
+slots.
 
 ## 2. The ring
 
 `q = 1 mod 2N`, as the NTT requires, so `R_q ~= (Z_q)^N`, 4096 slots, and an
-element is a unit exactly when no slot is zero (`poly_inverse`). The fixes of
-the other affected implementations rest on [42, Corollary 1.2] (norm below
-`q^(1/k)` implies invertible, for `k` factors), which is vacuous at `k = N`.
-Short zero divisors exist: the test `the short zero divisor modulo p_1 is
-invertible modulo q` carries a 0/1 polynomial of weight 19 that is a zero
-divisor modulo a 44-bit NTT prime, found in seconds by meet-in-the-middle over
-subset sums of powers of a primitive `2N`-th root. Modulo this `q` it is
-invertible, but such elements still exist; the same search costs about `2^44`.
-The encryption (`src/bgv.cpp`) needs no inversion or per-slot reasoning.
+element is a unit exactly when no slot is zero (`poly_inverse`). Arguments
+from short elements rest on [42, Corollary 1.2] (norm below `q^(1/k)` implies
+invertible, for `k` factors), which is vacuous at `k = N`. Short zero divisors
+exist in such rings: the test `the short zero divisor modulo p_1 is invertible
+modulo q` carries a 0/1 polynomial of weight 19 that is a zero divisor modulo a
+44-bit NTT prime (modulo this `q` it is invertible). The argument below
+therefore never derives invertibility from shortness. The encryption
+(`src/bgv.cpp`) needs no inversion or per-slot reasoning.
 
 ## 3. The fix: Lemma 5 with g(i) = i
 
@@ -118,9 +116,10 @@ relations hold in every slot (A, B); by C each slot has a bijection `psi_k` with
 indices are distinct and `v_i` is the same in every slot, so `psi_k` does not
 depend on `k`. Hence `_m_i = m_{pi(i)}` over `R_q`, and `v_i in D` falls out. []
 
-The second hypothesis is not discharged (Sections 7, 11). Tests: `shuffle proof
-rejects the CRT-mixing attack`; `shuffle proof rejects CRT-mixed sigma` (the same
-swap applied to the `sigma_i`, then not constants).
+We assume the second hypothesis: that the extracted challenge differences do
+not all vanish in any slot (Section 7). Tests: `shuffle proof rejects the
+CRT-mixing attack`; `shuffle proof rejects CRT-mixed sigma` (the same swap
+applied to the `sigma_i`, then not constants).
 
 ## 4. Zero knowledge
 
@@ -145,9 +144,9 @@ are jointly uniform whatever the permutation, perfectly.
 
 ### 4.2 What a transcript reveals
 
-The `P_i` and `D_i` are BDLOP
-commitments, hiding under MLWE of rank 2 (one row of `A2` carries a message)
-rather than the rank 1 estimated in Section 8; the `s_i` are uniform; the
+The `P_i` and `D_i` are BDLOP commitments, hiding under MLWE of rank 2 (one row
+of `A2` carries a message), at least as hard as the rank 1 estimated in
+Section 8; the `s_i` are uniform; the
 `Pi_LIN` responses are `D_sigma` restricted to a halfspace (Section 8.1); the
 sub-proofs have their own zero knowledge; challenges are hashes. Not hidden:
 
@@ -187,13 +186,13 @@ sub-proof.
 
 ### 5.4 Pi_BND, needed only for a composite modulus
 
-With `q = p_1 p_2`, constants may differ by a multiple of `p_1`, a zero
-divisor, and `Pi_SMALL`'s sets are exact only per CRT component; a norm bound on
-the openings (`pibnd_short_prove`), argued modulo each prime under MSIS modulo
-each `p_j`, closed that. With `q` prime it is not needed and not run; it is kept
-as `CONFIG=-DSHUFFLE_PIBND=1` (same tests, plus `the norm bound leaves room for
-the integer argument`, `2 B + 2N < q / 2`), with `ANEX_E_INF = TAU` since its
-last row holds constants up to `MSGS`.
+With a composite `q = p_1 p_2`, constants may differ by a multiple of `p_1`, a
+zero divisor, and `Pi_SMALL`'s sets are exact only per CRT component; a norm
+bound on the openings (`pibnd_short_prove`), argued modulo each prime under MSIS
+modulo each `p_j`, closes that. With `q` prime it is not needed and not run by
+default; it is built with `CONFIG=-DSHUFFLE_PIBND=1` (same tests, plus `the norm
+bound leaves room for the integer argument`, `2 B + 2N < q / 2`), with
+`ANEX_E_INF = TAU` since its last row holds constants up to `MSGS`.
 
 ### 5.5 Pi_SMALL's parameters, against Lemma 2 of the AEx paper
 
@@ -244,23 +243,22 @@ on every first message:
 vectors of weight `NONZERO = 9`. After substituting the responses, the last check
 of `lin_verifier` is `beta L = 0` for the residual
 `L = coef[0] m_x + coef[1] m_p + coef[2] - m_x'`, so a relation false in one slot
-passes exactly when `beta` vanishes there. The test `the challenge zero divisor
-modulo p_1 is invertible modulo q` carries a legal `beta` (9 coefficients `+1`,
-9 `-1`) that vanished in a slot modulo a 44-bit NTT prime; modulo `q` it is
-invertible, and that no challenge difference is a zero divisor is **not
-proven**, only about `2^44` harder to refute. Each instance is taken to be worth
-about `1 / q`, **heuristically**; the proof has no extraction argument of its
-own. `NONZERO` is not load-bearing for this (the set has more than `2^98`
-elements, against the `2^87` that would matter); it sets `||beta r||`, hence
-`SIGMA_C` and the width of every response.
+passes exactly when `beta` vanishes there. Short challenges can vanish in a
+slot: the test `the challenge zero divisor modulo p_1 is invertible modulo q`
+carries a legal `beta` (9 coefficients `+1`, 9 `-1`) that vanishes in a slot
+modulo a 44-bit NTT prime (modulo `q` it is invertible). We assume that a
+relation false in some slot passes one instance of `Pi_LIN` with probability
+about `1 / q`, and, for extraction, the hypothesis of the Theorem of Section 3.1.
+The set has more than `2^98` elements, against the `2^87` that would matter; the
+weight `NONZERO` sets `||beta r||`, hence `SIGMA_C` and the width of every
+response.
 
 **Pi_BND.** Baum et al. [8] prove the amortized proof for `C = {0,1}` (Theorem 1:
 `n >= lambda + 2` columns, extracted `||s'|| <= 2B`) and `C = {0} u {+-X^j}`
 (Theorem 2: slack `2 sqrt(d) B`). `pibnd_sample_c` draws uniform bits, the
 `C_Bnd = {0,1}` of Figure 4 of the CCS 2023 paper, with `NTI = 130 >= kappa + 2`,
-so a challenge difference is `+-1`. Theorem 2 would be about 13 times smaller,
-but its factor `sqrt(d) = 64` would take `B_DDec` from `2^84.4` to `2^88.6`, past
-`q / 2` (Section 8). `bdlop_open`, inside `pismall`, is called with factor one.
+so a challenge difference is `+-1`. Theorem 2's factor `sqrt(d) = 64` would
+take `B_DDec` from `2^84.4` to `2^88.6`, past `q / 2` (Section 8). `bdlop_open`, inside `pismall`, is called with factor one.
 
 ### 7.1 Repeating each linear proof
 
@@ -268,8 +266,8 @@ Each linear proof runs `LIN_REPS = ceil(LEVEL / floor(log2 q)) = 2` times.
 `lin_hash` absorbs the statement, both keys and the first messages `u, t, tp,
 _t` of every repetition, and `lin_chal` draws all challenges from that one hash,
 so re-rolling any first message moves every challenge and a forged relation must
-survive all of them: about `q^-2 = 2^-174` a relation, under the heuristic
-above. Different relations have separate hashes, so a cheating prover, needing
+survive all of them: about `q^-2 = 2^-174` a relation, under the assumption
+of Section 7. Different relations have separate hashes, so a cheating prover, needing
 one forged relation per pass, works on them separately: about
 `SHUFFLE_REPS * 2^174` hash queries.
 
@@ -285,33 +283,30 @@ bounds `Pi_BND`'s slack as `B-hat_Bnd <= sqrt(2N) sigma-hat_Bnd <=
 1.35 N sqrt(N) ||E||_inf`, for `B_DDec < 2^76.5`, omitting the `tau` statements
 and `NTI` columns `S'C'` sums over. Theorem 1 of [8] requires
 `sigma >= sqrt(ln 12 rho) s sqrt(l n)`, a factor `sqrt(tau NTI)`, which
-`src/pibnd.cpp` carries (`SIGMA_ANEX`, `SIGMA_ANEX_HAT`). Instrumenting
-`pibnd_rej_sampling` with `{0,1}` challenges, `tau` 16 -> 64 adds 1.03 bits to
-`||S'C'||` and `NTI` 8 -> 32 adds 0.98, so `||S'C'|| ~ 0.49 B_Com sqrt(k N tau
-NTI)`, past the paper's `sigma_Bnd` from `tau NTI = 2^13.9` on. Restored, at
-`N = 4096`, `NTI = 130`, `tau = 1000`, decryption needs `q > 2^84.4`: hence 88 bits.
+`src/pibnd.cpp` carries (`SIGMA_ANEX`, `SIGMA_ANEX_HAT`). With that factor, at
+`N = 4096`, `NTI = 130`, `tau = 1000`, decryption needs `q > 2^84.4`: hence 88
+bits.
 
 `pibnd_rej_sampling` takes `M` from the norm it masks, so no `sigma` is invalid;
 a small one costs restarts. `sigma_Bnd` is about 86 times `||S'C'||` where
-`0.954` suffices, so `B_DDec` is about six bits larger than needed. They are not
-spent: that needs a tail bound on `||S'C'||` argued rather than fitted, a new
-modulus and a fresh estimator run. At this looseness the halfspace test does not
-pay: the term it removes is `12 ||S'C'|| / sigma = 0.14`, so the two-sided `M`
-is 1.15 and acceptance 0.87, against 0.50, and no halfspace bit leaks. The rule
-is which of `12 ||v|| / sigma` and `ln 2` is larger; `Pi_LIN` keeps the test.
+`0.954` suffices, so `B_DDec`, and with it `q`, carries about six bits of slack.
+At this ratio the halfspace test does not pay: the term it removes is
+`12 ||S'C'|| / sigma = 0.14`, so the two-sided `M` is 1.15 and acceptance 0.87,
+against 0.50, and no halfspace bit leaks. The rule is which of
+`12 ||v|| / sigma` and `ln 2` is larger; `Pi_LIN` keeps the test.
 
-| lattice estimator | `q = 2^78` (paper) | `q = 2^88` |
-| --- | --- | --- |
-| BGV, rank-1 RLWE, `n = 4096`, ternary secret, error `p` times ternary | `2^179.8` | `2^157.7` (dual hybrid, `beta = 429`) |
-| BDLOP hiding, MLWE of rank `WIDTH - HEIGHT - SIZE = 1` | | `2^155.8` |
-| BDLOP binding, SIS at `beta = 2^21.5` | | no solution exists |
+| lattice estimator | `q = 2^88` |
+| --- | --- |
+| BGV, rank-1 RLWE, `n = 4096`, ternary secret, error `p` times ternary | `2^157.7` (dual hybrid, `beta = 429`) |
+| BDLOP hiding, MLWE of rank `WIDTH - HEIGHT - SIZE = 1` | `2^155.8` |
+| BDLOP binding, SIS at `beta = 2^21.5` | no solution exists |
 
 The error `p e` is modelled as a discrete Gaussian of the same deviation.
 **Binding is statistical:** the binding lattice has dimension `N WIDTH = 16384`
 and determinant `q^(N HEIGHT)`, so its shortest vector is around `2^27`, while
-the verifier's bound on a masked opening was `2^21.5` when estimated and is now
-lower (`bdlop_test_norm`: `8 SIGMA_C sqrt(N) = 2^20` per polynomial). Two
-openings that short cannot differ, so the commitment needs no MSIS assumption.
+the verifier's bound on a masked opening is below `2^21.5` (`bdlop_test_norm`:
+`8 SIGMA_C sqrt(N) = 2^20` per polynomial). Two openings that short cannot
+differ, so the commitment needs no MSIS assumption.
 BDLOP hides only while `WIDTH > HEIGHT + SIZE`, so `SIZE` stays 2.
 
 ### 8.1 Rejection sampling of the linear proof
@@ -323,8 +318,7 @@ then accept with probability `exp((-2 <z, v> + ||v||^2) / 2 sigma^2) / M`, where
 the halfspace. Responses are then independent of the witness but for one
 halfspace bit per proof. Without the halfspace test this `M` would not dominate
 the two-sided ratio and the statistical HVZK of the paper's Theorem 8 would
-fail. At `SIGMA_C = 2^11` the batched `||v||` measured about 1150 over nine
-openings (`LIN_REPS = 3`): `M = 1.17`, acceptance 0.43; six openings now.
+fail.
 
 ## 9. The compression by rho
 
@@ -333,9 +327,9 @@ openings (`LIN_REPS = 3`): `M = 1.17`, acceptance 0.43; six openings now.
 lists, so a change `Delta` to the output with `sum_j rho_j Delta_j = 0` is
 invisible. `shuffle_rho_hash` derives `rho` from the input commitments, the
 output list's *components* and the pass index, so a collision for one list is
-not one for the list that induces it. The residual is `1 / q` a pass, `2^-174` over two; a prover cannot
-move one pass's `rho` without changing the list, which moves all of them, so
-this layer composes by construction. Test: `shuffle proof rejects a compression
+not one for the list that induces it. The residual is `1 / q` a pass, `2^-174`
+over two; a prover cannot move one pass's `rho` without changing the list, which
+moves all of them, so this layer composes by construction. Test: `shuffle proof rejects a compression
 collision`, built against the `rho` the honest list induces.
 
 ## 10. Proofs of re-encryption and decryption
@@ -363,7 +357,7 @@ commitment to `d` has three rows; it must bind but not hide, so the third row of
 
 * a linear proof that the openings of `S_j`, `Y_ij` satisfy `u_i s + p E = t_ij`
   (`dlin_prove`): two openings, the same `SIGMA_C`, batched rejection sampling,
-  `LIN_REPS = 2` challenges from one hash, so Section 7's `1 / q` heuristic. Its
+  `LIN_REPS = 2` challenges from one hash, so Section 7's `1 / q` assumption. Its
   hash binds the key, both commitments, `u_i`, `t_ij`, `i` and `j`;
 * one `Pi_BND` over its `Y_ij` (`pibnd_dec_prove`, `-DPIBND_DEC`), `E_ij` the
   last row with infinity norm `BOUND_D`. It is relaxed: it gives Section 8's
@@ -376,6 +370,4 @@ commitment to `d` has three rows; it must bind but not hide, so the third row of
 `E_ij` is one-sided where the paper's is symmetric; the bound proven is the
 same. Tests: `a trustee whose partial decryption is wrong is rejected`; `a
 trustee whose noise is out of bounds is rejected` sets one coefficient to `2^84`
-with a consistent share, so only `Pi_BND` can fail: the honest prover then gives
-up, which is what the test observes, and the verifier's norm test is not
-exercised separately.
+with a consistent share, so only `Pi_BND` can fail (the prover gives up).

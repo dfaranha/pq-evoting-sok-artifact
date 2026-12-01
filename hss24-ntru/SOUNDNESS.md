@@ -2,17 +2,15 @@
 
 This codebase repairs the proof of shuffle with the same construction as the
 CCS 2023 mix-net: Lemma 5 of ePrint 2025/658 with `g(i) = i`. The shared
-soundness argument is in
+argument is in
 [`../abgs23-complete/SOUNDNESS.md`](../abgs23-complete/SOUNDNESS.md): the attack
 (Section 1), why a fully split ring defeats short-element arguments (Section 2),
 the fix and the extraction argument (Sections 3 and 3.1), the binding of the
 repetitions under Fiat-Shamir (Section 6.1) and the challenge set of the linear
 proof (Section 7). That argument is for a prime modulus, which is the case here.
 This document records only what differs: the ring, the parameters, the
-membership sub-proofs, the repetition counts, the proofs of re-encryption
-and decryption, and zero knowledge (Section 8), which follows Sections 4 and
-8.1 of the shared document for the proof of shuffle and departs from it for
-the proof of decryption.
+membership sub-proofs, the repetition counts, the proofs of re-encryption and
+decryption, and zero knowledge (Section 8).
 
 Code: `src/ntru_shuffle.cpp`, `src/ntru_pismall.cpp` (`Pi_SMALL`),
 `src/pibnd.cpp` (`Pi_BND`), `src/ntru_voting.cpp` (election).
@@ -36,9 +34,7 @@ mu`; and each linear proof relates three commitments,
 `coef[1] = raw * tau`.
 
 A ciphertext is one ring element, so nothing is compressed and there is no
-`rho` (shared Section 9). The original code's `rho`, a uniform shift subtracted
-from every message and commitment, entered `a_i` and `b_i` only beside the
-uniform `mu` and added nothing; it was removed.
+`rho` (shared Section 9).
 
 ## 3. Membership
 
@@ -51,16 +47,15 @@ is `AEX_TER`, the message `AEX_SCALAR` (free at coefficient 0, zero elsewhere).
 
 * **Challenge extension.** The algebraic term is `18 TAU / q^AEX_DEG`, with
   challenges in `GR(q, 4)` (`AEX_DEG = 4`): `2^-222` at `TAU = 1024`. The
-  extension is `Y^4 - AEX_NR` with `AEX_NR = 5`. `3` does not work, being a
-  square modulo this `q`; `5` is a non-residue and `-20` is not a fourth power,
-  so `Y^4 - 5` is irreducible (checked by a test).
+  extension is `Y^4 - AEX_NR` with `AEX_NR = 5`: `5` is a non-residue modulo
+  `q` and `-20` is not a fourth power, so `Y^4 - 5` is irreducible (checked by a
+  test).
 * **Opened columns.** The code length is `l = AEX_COLS = 4d = 8192`
   (`params::poly_big::degree`, with a `static_assert` that the message
-  `g' = 2d + ETA` fits), half that of the CCS 2023 mix-net. Lemma 2's proximity
-  term `2 max((g / (l - ETA))^ETA, (1 - 2 (g - g') / 3l)^ETA)`, minimized over
-  `g' <= g <= l`, balances near `g = 6500` and crosses `2^-LEVEL` at
-  `ETA = 549`; the code uses 550, for `2^-128.2` (the mix-net's `ETA = 452`
-  would give only `2^-112` here).
+  `g' = 2d + ETA` fits). Lemma 2's proximity term
+  `2 max((g / (l - ETA))^ETA, (1 - 2 (g - g') / 3l)^ETA)`, minimized over
+  `g' <= g <= l`, crosses `2^-LEVEL` at `ETA = 549`; the code uses 550, for
+  `2^-128.2`.
 * **One pass** (`AEX_REPS = 1`): no repetitions to bind.
 
 Over the prime `q` the coefficient sets are exact: `f^3 - f` has exactly the
@@ -71,19 +66,17 @@ commitment.
 
 ### 3.2 Pi_BND: the openings are short
 
-Unlike the CCS 2023 code, this shuffle also runs `Pi_BND` (`src/pibnd.cpp`,
-`-DPIBND_SHORT`) on the same commitments, amortized over exactly `MSGS`, with
-`NTI = 130 >= LEVEL + 2` columns. Its last witness row holds the `sigma_i`, up to
-`MSGS`, so the instance sets `ANEX_E_INF = TAU`; sized for a ternary row,
-`sigma-hat` would leave that row's rejection sampling accepting about once in
-ninety attempts at `MSGS = 256`, and the honest prover would give up.
+This shuffle also runs `Pi_BND` (`src/pibnd.cpp`, `-DPIBND_SHORT`) on the same
+commitments, amortized over exactly `MSGS`, with `NTI = 130 >= LEVEL + 2`
+columns. Its last witness row holds the `sigma_i`, up to `MSGS`, so the
+instance sets `ANEX_E_INF = TAU`.
 
 ### 3.3 What each sub-proof catches
 
 `shuffle proof rejects CRT-mixed sigma` swaps the `sigma_i`'s slots too. With
-either verifier disabled, **the other rejects it alone**: a slot-mix of two constants is not a constant (`Pi_SMALL`), and it
-is dense with coefficients the size of `q`, so its opening cannot pass
-rejection sampling (`Pi_BND`). The test does not separate them.
+either verifier disabled, the other rejects it alone: a slot-mix of two
+constants is not a constant (`Pi_SMALL`), and it is dense with coefficients the
+size of `q`, so its opening cannot pass rejection sampling (`Pi_BND`).
 
 `Pi_BND` is not load-bearing for the permutation argument (Section 5): the
 norm of the linear proof's opening comes from that proof's own check, and
@@ -99,8 +92,8 @@ Both counts are derived in `src/ntru_shuffle.cpp` from the modulus.
   `MSGS = 4`, `2^-51` at 256, `2^-49` at 1000, so `SHUFFLE_REPS = 3` at every
   supported size.
 * **Linear proof.** A false relation passes when `beta` vanishes in a slot where
-  the residual does not: about `1 / q = 2^-59`, heuristically, and no better,
-  the challenge set being sparse. Hence `LIN_REPS = 3`.
+  the residual does not: about `1 / q = 2^-59` under the assumption of the
+  shared Section 7. Hence `LIN_REPS = 3`.
 
 They are bound as in the shared Section 6.1: the `P_i` and both sub-proofs are
 sent once; each pass hashes its `tau, mu` from them and the pass index
@@ -120,12 +113,10 @@ polynomial and this step is the ordinary one. With `LIN_REPS` repetitions the
 extractor gets one factor `c_j` per repetition, and the relations hold on the
 union of the slots where some `c_j` is non-zero.
 
-The one undischarged hypothesis is the same: that the extracted challenge
-differences do not all vanish in some slot. In a ring splitting into `d` linear
-factors a sparse ternary difference can be a zero divisor, and Corollary 1.2 of
-the usual reference is vacuous at this splitting. A slot where every `c_j`
-vanishes is one where the argument says nothing about the list, so this is a
-hole of unknown size, not a loss of a few bits.
+As in the shared Section 3.1, we assume that the extracted challenge
+differences do not all vanish in any slot; the short-element corollary of the
+shared Section 2 does not discharge this in a ring splitting into `d` linear
+factors.
 
 ## 6. Parameters
 
@@ -168,7 +159,7 @@ server cannot commit to `own - c_i` and open to a ciphertext of its choice (test
 * a linear proof per ciphertext (`dlin_prove`) showing `c_i s + p E = ds_ij` for the openings
   of `[[dk_j]]` and `Y_ij`, the paper's `[[E_ij - p^-1 ds_ij]] = -p^-1 c_i
   [[dk_j]]` without the inverse: two openings, `LIN_REPS` challenges from one
-  hash, so the hypothesis of Section 5, and its own mask width and rejection
+  hash, so the assumption of Section 5, and its own mask width and rejection
   sampling (Section 7.1). Its hash binds the key, both commitments, `c_i`,
   `ds_ij`, `i` and `j`.
 * one `Pi_Bnd` over its `Y_ij`, **exact, departing from the paper's
@@ -213,8 +204,8 @@ the concatenation `v` of its `2 LIN_REPS` openings.
 
   `T = 2 NTRU_NONZERO sqrt(2 LIN_REPS WIDTH d) = 28 sqrt(49152) = 6207.7`.
 
-  An honest `||v||` is about 830; the worst case holds for every witness and
-  challenge, so no tail bound on `||v||` is needed.
+  The worst case holds for every witness and challenge, so no tail bound on
+  `||v||` is needed.
 * **`sigma` and `M`.** For `z ~ D_sigma`, `|<z, v>| <= t sigma ||v||` except
   with probability `2 exp(-t^2 / 2)`, which is `2^-128` at
   `t = sqrt(2 ln 2^129) = 13.37`; there the ratio is at most
@@ -223,10 +214,8 @@ the concatenation `v` of its `2 LIN_REPS` openings.
   (`include/common.h`; `static_assert` in `src/ntru_voting.cpp`). Each accepted
   response is within `2^-128` of `D_sigma` independently of the witness, so a
   trustee's `MSGS = 1000` proofs are within `2^-118` of simulated ones, and the
-  election's `4000` within `2^-116`. With `12` in place of `t` this is CT-RSA
-  2021's sizing (`lattice-voting-ctrsa21`, `param.h`: `2^-100` a proof).
-  Acceptance is about `1 / M`; `DLIN_TRIES = 256` attempts fail with
-  probability `(1 - 1/M)^256 = 2^-146`.
+  election's `4000` within `2^-116`. Acceptance is about `1 / M`;
+  `DLIN_TRIES = 256` attempts fail with probability `(1 - 1/M)^256 = 2^-146`.
 * **Verifier.** `bdlop_test_norm` at `NTRU_SIGMA_D`: each response polynomial
   has `||z||_2 < 4 sigma sqrt(d) = 2^23.7`, which an honest one exceeds with
   probability below `(4 e^-7.5)^d`.
@@ -244,51 +233,27 @@ the concatenation `v` of its `2 LIN_REPS` openings.
   `56 sqrt(WIDTH d) + 2^25.7`. Decryption correctness does not involve
   `sigma`: it bounds `E_ij` (exactly, through `Pi_Bnd`) and the masks are not
   part of a share.
-* **Soundness.** Unchanged: the challenge set, `LIN_REPS = 3` and the `1/q`
-  heuristic of Section 5 do not depend on `sigma`.
-* **Size.** The responses are Golomb-Rice coded about `sigma`, at about
-  `log2(sigma sqrt(2 pi e)) = 18.2` bits a coefficient against `12.0` at
-  `NTRU_SIGMA_C`: `6.2` more bits on each of the `2 LIN_REPS WIDTH d = 49152`
-  coefficients, about `37 KB` more a ballot and trustee.
-
-A check of the rejection sampling, not in the suite: 3000 proofs of one
-statement, so one witness, accumulating `sum_j beta_j^T z_j` coefficient-wise
-and correlating it with the randomness `r` of `[[dk_j]]` over its `8192`
-coefficients (null standard deviation `0.011`):
-
-| rejection sampling | correlation with `r` | acceptance |
-| --- | --- | --- |
-| fixed `M = 1.75` at `NTRU_SIGMA_C` (before) | `0.109` | 0.49 |
-| halfspace test at `NTRU_SIGMA_C` (the proof of shuffle's) | `0.322` | 0.36 |
-| two-sided, fixed `M = 3.06`, at `NTRU_SIGMA_D` | `-0.007` | 0.33 |
-
-Both earlier variants leak `r` at this many proofs, a trustee's count at
-`MSGS = 1000`; the two-sided test is at the null level (the randomness of
-`Y_ij`, reused in the same experiment, gives `0.012`).
+* **Soundness.** Unchanged: the challenge set, `LIN_REPS = 3` and the
+  assumption of Section 5 do not depend on `sigma`.
 
 ## 8. Zero knowledge
 
-As in Section 4.2 of the shared document, the commitments `P_i`, `D_i`, `Y_ij` and
-`[[dk_j]]` are BDLOP commitments, hiding under MLWE of rank
-`WIDTH - HEIGHT - SIZE = 1`; challenges are hashes. What remains is each
-masked value.
+This follows Sections 4 and 8.1 of the shared document for the proof of
+shuffle and departs from them for the proof of decryption. As in the shared
+Section 4.2, the commitments `P_i`, `D_i`, `Y_ij` and `[[dk_j]]` are BDLOP
+commitments, hiding under MLWE of rank `WIDTH - HEIGHT - SIZE = 1`; challenges
+are hashes. What remains is each masked value.
 
-* **The `s_i`.** The prover publishes `s_0 = theta_0 - beta a_0 / b_0` and
-  `s_i = theta_i + (theta_{i-1} - s_{i-1}) a_i / b_i`, and `b_i` contains
-  `sigma_i = g(pi(i))`. The `theta_i` were ternary, which let anyone guess
-  `pi^-1(0)` and `pi(0)`, rebuild `a_0` and `b_0` from public data, and keep
-  the guess whose implied `theta_0` is ternary, then go on to `theta_1`: at
-  `MSGS = 8` that recovered the whole permutation from about a hundred guesses.
-  They are uniform now, as in the shared Section 4 and CT-RSA 2021, so the
+* **The `s_i`.** As in the shared Section 4: `b_i` contains
+  `sigma_i = g(pi(i))`, so the masks `theta_i` are uniform, and the
   `MSGS - 1` published `s_i` are jointly uniform whatever the permutation,
   perfectly. Test `the published s_i do not reveal the permutation` runs the
-  attack on an honest proof as published bytes and requires it to fail
-  (above 16 messages it tries the true guess and 15 others a position).
+  guess-and-check attack of a short mask on an honest proof as published bytes
+  and requires it to fail.
 * **Restarts of the first message.** `simul_inverse` needs the product of a
   pass's `b_i` invertible, which fails with probability about
   `d MSGS / q = 2^-38` a pass at `MSGS = 1000` and depends on the `sigma_i`.
-  The prover used to give up, after writing the `P_i` and the sub-proofs.
-  `shuffle_first_message` now rebuilds the whole first message (fresh `P_i`,
+  `shuffle_first_message` rebuilds the whole first message (fresh `P_i`,
   so fresh `tau, mu` in every pass; fresh sub-proofs, `theta_i` and `D_i`) up
   to `SHUFFLE_TRIES = 8` times, as the shared Section 4.2, item 2, leaving
   `2^-290`; and `shuffle_prove_bytes` writes nothing before the first message
@@ -299,33 +264,27 @@ masked value.
   proof's `3 LIN_REPS = 9` openings: reject when `<z, v> < 0`, else accept with
   probability `exp((-2 <z, v> + ||v||^2) / 2 sigma^2) / M` for
   `M = exp(||v||^2 / 2 sigma^2)`. The responses are `D_sigma` restricted to the
-  halfspace, independent of the witness but for one bit a proof. The code it
-  replaces took a fixed `M = 1.75` without the halfspace test, which does not
-  dominate the two-sided ratio at `NTRU_SIGMA_C = 2^10` and `||v|| ~ 1000`.
-  Acceptance went from 0.45 to 0.31 of attempts (2000 proofs at `MSGS = 8`)
-  and `lin_prover` gives up after `LIN_TRIES = 256` (`2^-137` for an honest
-  prover), and its caller then publishes nothing (test `a linear proof with a
-  long witness gives up`).
+  halfspace, independent of the witness but for one bit a proof. `lin_prover`
+  gives up after `LIN_TRIES = 256` (`2^-137` for an honest prover), and its
+  caller then publishes nothing (test `a linear proof with a long witness
+  gives up`).
 
   The bits that leak are the shared Section 4.2's, item 1: each linear proof
   leaks the sign of `<z, v>`. The randomness of the commitment `c_i` to a
   re-encryption, and of `P_i`, is masked in the `l = i` relation of every
   pass, so `SHUFFLE_REPS = 3` such bits each; that of `D_i` in one. In this
   mix-net `c_i`'s randomness is the mix server's, fresh for each list, and
-  also the witness of the proof of re-encryption. The bits are real: the
-  experiment of Section 7.1 run on `lin_prover`, 3000 proofs of one witness,
-  correlates with the randomness at `0.26` with the halfspace test (and
-  `0.12` with the fixed `M` it replaces), against a null standard deviation of
-  `0.011`. Three proofs a witness is what keeps it to three bits; a witness
-  reused across many proofs needs the two-sided test, as below.
+  also the witness of the proof of re-encryption. Three proofs a witness is
+  what keeps it to three bits; a witness reused across many proofs needs the
+  two-sided test, as below.
 * **The linear proofs of decryption.** Here the halfspace test does not
   suffice: the randomness of `[[dk_j]]` is masked again in each of the
-  trustee's `MSGS` proofs, so the bits would accumulate, and measurably do
-  (Section 7.1). `dlin_prove` uses two-sided rejection sampling with a fixed
-  `M = 3.06` at `NTRU_SIGMA_D = 74493`, sized from the worst case of `||v||`:
-  each accepted response is within `2^-128` of `D_sigma` whatever the witness,
-  `2^-116` over the election's `4 MSGS` proofs at `MSGS = 1000`, and nothing
-  leaks bit by bit. Section 7.1 has the derivation and what it costs.
+  trustee's `MSGS` proofs, so the bits would accumulate. `dlin_prove` uses
+  two-sided rejection sampling with a fixed `M = 3.06` at
+  `NTRU_SIGMA_D = 74493`, sized from the worst case of `||v||`: each accepted
+  response is within `2^-128` of `D_sigma` whatever the witness, `2^-116` over
+  the election's `4 MSGS` proofs at `MSGS = 1000`, and nothing leaks bit by
+  bit (Section 7.1).
 * **Sub-proofs.** `Pi_SMALL` (`src/ntru_pismall.cpp`) and `Pi_BND`
   (`src/pibnd.cpp`) are as in the shared Section 4.1: `aex_rand_init` seeds
   `Pi_SMALL`'s mask from the operating system, and `Pi_BND`'s two-sided

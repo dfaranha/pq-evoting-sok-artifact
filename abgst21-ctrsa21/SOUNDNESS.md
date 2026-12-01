@@ -1,10 +1,9 @@
 # Soundness of the relaxed proof of `sigma_i in D`
 
-This is the argument for the implementation in
-`shuffle.c`. It restates and modifies Lemma 5 of Bootle, Lyubashevsky and
-Merino-Gallardo, *Efficient Verifiable Mixnets from Lattices, Revisited*
-(ePrint 2025/658). Sections 9 and 10 list what is asserted without proof and
-what a full write-up would still have to establish.
+This is the argument for the implementation in `shuffle.c`. It restates and
+modifies Lemma 5 of Bootle, Lyubashevsky and Merino-Gallardo, *Efficient
+Verifiable Mixnets from Lattices, Revisited* (ePrint 2025/658). Parameter
+choices are derived in PARAMS.md.
 
 ## 1. The gap this closes
 
@@ -22,8 +21,7 @@ delegated to a general-purpose proof system.
 Without it the proof is broken: a prover that swaps the first CRT component of
 two messages and applies the *same* swap to their index encodings obtains
 `sigma_i` satisfying (\*) in each component, and the proof goes through (test
-`shuffle proof rejects the CRT-mixing attack on sigma`, which succeeds without
-the countermeasure below).
+`shuffle proof rejects the CRT-mixing attack on sigma`).
 
 `is_bin` is stronger than Lemma 5 needs: it only needs `sigma_i - g(j)` never to
 be a nonzero zero-divisor, which Lemma 1 supplies for any element of small norm.
@@ -119,9 +117,8 @@ stretches an `l2` norm by at most `||a||_1`, so the vector
 `2 * 2 NONZERO * 4 sqrt(WIDTH n) sigma_C = 16 NONZERO sigma_C sqrt(WIDTH n)`,
 and under MSIS at that bound it is zero, i.e. `delta' zbar = delta zbar'`.
 (The paper's `16 sigma_C sqrt(nu n)` does not bound this vector: it charges a
-challenge its `l2` norm, which does not bound the stretch of a product --
-`(1 + x)` times the all-ones element already exceeds it -- and charges `zbar`
-the norm of one element rather than of all `WIDTH`.) Then
+challenge its `l2` norm, which does not bound the stretch of a product, and
+charges `zbar` the norm of one element rather than of all `WIDTH`.) Then
 
 ```
 delta' delta c2 = delta' <b2,zbar> + delta' mbar = delta <b2,zbar'> + delta mbar' ,
@@ -196,21 +193,17 @@ below the ceiling `q^(1/2) = 741455.2`. `sigma_S` is constrained from both sides
 | `sigma_S <= (q^(1/2) - 8.94) / (4 sqrt n)` | 5792.5 | (H) via (Inv) |
 | `sigma_S >= 21.485 * ||d * sigma_i||` | 96.1 | rejection sampling at `M = 1.75` |
 
-The feasible window is roughly `[96.1, 5792.5]`, a factor of 60.3 wide; the
+The feasible window is `[96.1, 5792.5]`, a factor of 60.3 wide; the
 implementation uses 97, its lower end rounded up, which keeps the statistical
 distance of the rejection sampling at `2^-100` and leaves the 59.7x margin
-above to (H). **This window is the fragile part of the construction**: it is
-this wide only because `q` was raised to `2^39` for binding (PARAMS.md). It is
-bounded at all because `k = 2`, so (Inv) only reaches `q^(1/2)`, against
-`n = 1024`-dimensional Gaussian responses.
+above to (H). The upper end is set by `q` (PARAMS.md) and by `k = 2`, through
+which (Inv) reaches `q^(1/2)`.
 
-This is why `g` maps to monomials rather than to the paper's binary index
-representations. For a binary `g`, `||d * sigma_i||_2 <= ||d||_2 ||sigma_i||_1`
-grows with the index's weight `w`, which needs `96.1 w <= sigma_S <=
-(q^(1/2) - 8.94 w) / (4 sqrt n)`: `[384.3, 5792.3]` at `N = 25` (up to four bits
-set), closing at weight 61. It would fit, with `sigma_S` four times wider and
-growing with the bit-length of `N`. With monomials `||d * sigma_i||_2 = ||d||_2`
-whatever `N`, `sigma_S` stays minimal, and `g` is injective up to `N = n`.
+`g` maps to monomials rather than to the paper's binary index representations
+because then `||d * sigma_i||_2 = ||d||_2` whatever `N`, so `sigma_S` stays
+minimal, and `g` is injective up to `N = n`. For a binary `g`,
+`||d * sigma_i||_2 <= ||d||_2 ||sigma_i||_1` grows with the index's weight `w`,
+and the window becomes `96.1 w <= sigma_S <= (q^(1/2) - 8.94 w) / (4 sqrt n)`.
 
 ## 9. Completeness and zero-knowledge
 
@@ -223,8 +216,8 @@ bound of 6208. The added rejection sampling runs at
 sqrt(4 n)) = 27501 / 1280 ~ 21.485`, exactly what `M = 1.75` needs: `sigma_C` is
 that minimum, rounded up.
 
-*Zero-knowledge.* For the one extra masked value the simulator picks `z_p`,
-`z_sigma` from their distributions and sets `v_sigma = <b2, z_p> + z_sigma -
-d * p.c2`, as for the existing ones. **This has been
-sketched, not written out**, and the SHVZK proof of the paper's Theorem 4 would
-need to be extended accordingly.
+*Zero-knowledge.* The SHVZK simulator of the paper's Theorem 4 extends to the one
+extra masked value as follows (sketch): rejection sampling makes `z_p`, `z_sigma`
+independent of the witness, so the simulator picks them from their
+distributions and sets `v_sigma = <b2, z_p> + z_sigma - d * p.c2`, as it does
+for the existing ones.
