@@ -27,7 +27,7 @@ neither FLINT nor BLAKE3.
 candidates (8 by default, at most 255). There are always 4 mix servers and 4
 trustees. For a smaller election use `-DMSGS=64` or `-DMSGS=256`. The Makefile
 records `CONFIG` and rebuilds the objects when it changes. At 1000 voters the
-run takes about an hour on one core and about 2.5 GB of memory; the mixing
+run takes about 40 minutes on one core and about 2.4 GB of memory; the mixing
 proofs dominate.
 
 ## Output
