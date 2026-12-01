@@ -1,6 +1,6 @@
 # More Efficient Post-Quantum Electronic Voting from NTRU (CiC 2024), complete protocol
 
-Code accompanying the paper "More Efficient Post-Quantum Electronic Voting
+An implementation of the paper "More Efficient Post-Quantum Electronic Voting
 from NTRU", IACR Communications in Cryptology, 2024: the mix-net of the CCS
 2023 paper transposed to NTRU encryption (ring degree 2048, `q = 2^59 + 16385`).
 
@@ -9,6 +9,11 @@ code, with its proof of shuffle repaired, plus every proof of the paper's
 Figures 5 and 6 (ballot proofs, the mix servers' proofs of re-encryption, the
 trustees' proofs of decryption) and `ntru_voting`, an election from the voters
 to a verified tally. The measured program is `ntru_voting`.
+
+The parameters are the paper's, kept for comparison. Under core-SVP (lattice
+estimator), a ciphertext gives about 81 bits, and the NTRU key (`q` about
+2^59 at degree 2048) is overstretched: a dense-sublattice attack recovers it
+at block size 151.
 
 ## Build and run
 

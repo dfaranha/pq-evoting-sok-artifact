@@ -17,6 +17,10 @@ is verified before the next server runs; the last outputs are the votes. The
 servers decrypt, so there are no trustees. The measured program is
 `evmlr_election.bin`.
 
+The parameters are the paper's. Under core-SVP (lattice estimator), the
+encryption gives 173 bits, set by its MLWR layer (the rounding `round(H s)`),
+and 244 bits for its MLWE encryption.
+
 ## Build and run
 
 Requirements: GCC, GMP, MPFR, FLINT 3.2 or later, and CMake and `unzip` for

@@ -1,6 +1,6 @@
 # voting-from-lattices, four trustees
 
-Code accompanying the paper "Lattice-Based Zero-Knowledge Proofs in Action:
+An implementation of the paper "Lattice-Based Zero-Knowledge Proofs in Action:
 Applications to Electronic Voting", Journal of Cryptology (Topical Collection
 on Modern Zero-Knowledge Protocols), 2025.
 

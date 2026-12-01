@@ -1,8 +1,7 @@
 # Lattice-based verifiable mix-net (CCS 2023), updated scheme
 
 The updated version of the mix-net of "Verifiable Mix-Nets and Distributed
-Decryption for Voting from Lattice-Based Assumptions" (Aranha, Baum, Gjøsteen
-and Silde, ACM CCS 2023) that this artifact's paper measures: module lattices of degree 256
+Decryption for Voting from Lattice-Based Assumptions" (ACM CCS 2023) that this artifact's paper measures: module lattices of degree 256
 instead of BGV at degree 4096, a key generated without a dealer, and every
 proof made with LaZer. The measured program is **`improved`** (source in
 `src/improved/` and `include/improved/`).

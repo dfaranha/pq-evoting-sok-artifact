@@ -1,8 +1,7 @@
 # Lattice-based proof of shuffle and voting (CT-RSA 2021)
 
-Code accompanying the paper "Lattice-Based Proof of Shuffle and Applications to
-Electronic Voting" by Diego F. Aranha, Carsten Baum, Kristian Gjøsteen, Tjerand
-Silde and Thor Tunge, CT-RSA 2021: a shuffle of known values, in which one
+An implementation of the paper "Lattice-Based Proof of Shuffle and Applications
+to Electronic Voting", CT-RSA 2021: a shuffle of known values, in which one
 authority opens every voter's commitment, shuffles the votes and proves the
 shuffle.
 
@@ -66,7 +65,7 @@ proof per vote. The program exits non-zero if any check failed.
 - **Verifier checks are real checks.** Norm checks were `assert`s, which
   vanish under `NDEBUG`, and could overflow on a large response.
 - **128-bit parameters.** The published parameters give 72 bits under
-  core-SVP (commitment hiding). `WIDTH`, `NONZERO`, `MODP` (now about 2^39),
+  core-SVP (commitment hiding); the new ones give 131.1, set by binding. `WIDTH`, `NONZERO`, `MODP` (now about 2^39),
   `SIGMA_C`, `SIGMA_S` and the encryption modulus were changed; derivation and
   estimates in [PARAMS.md](PARAMS.md).
 - **Ballot validity proof** (`validity.c`, with LaZer's linear proofs): the

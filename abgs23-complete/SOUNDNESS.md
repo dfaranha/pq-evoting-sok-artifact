@@ -19,7 +19,7 @@ numbers follow those the code comments cite.
 ## 1. The attack
 
 Bootle, Lyubashevsky and Merino-Gallardo (ePrint 2025/658) show that the proof
-of shuffle of Aranha, Baum, Gjøsteen, Silde and Tunge (CT-RSA 2021), which this
+of shuffle of the CT-RSA 2021 paper, which this
 mix-net extends, is not sound. It follows Neff and rests on
 
 ```

@@ -1,8 +1,7 @@
 # Lattice-based verifiable mix-net (CCS 2023), complete protocol
 
-Code accompanying the paper "Verifiable Mix-Nets and Distributed Decryption for
-Voting from Lattice-Based Assumptions" by Diego F. Aranha, Carsten Baum,
-Kristian Gjøsteen and Tjerand Silde, ACM CCS 2023: BGV ballots, mix servers
+An implementation of the paper "Verifiable Mix-Nets and Distributed Decryption
+for Voting from Lattice-Based Assumptions", ACM CCS 2023: BGV ballots, mix servers
 that re-encrypt and shuffle with BDLOP commitments and amortized proofs, and
 trustees that decrypt with noise drowning.
 

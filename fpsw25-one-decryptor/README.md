@@ -1,6 +1,6 @@
 # voting-from-lattices, one decryptor
 
-Code accompanying the paper "Lattice-Based Zero-Knowledge Proofs in Action:
+An implementation of the paper "Lattice-Based Zero-Knowledge Proofs in Action:
 Applications to Electronic Voting", Journal of Cryptology (Topical Collection
 on Modern Zero-Knowledge Protocols), 2025.
 
@@ -9,7 +9,8 @@ decryptor, at the paper's parameters (BGV, `N = 4096`,
 `q = 4611686018326724609 < 2^62`). The measured program is
 `cumulative_voting/election`: every voter encrypts a ballot and proves it
 valid, the board checks every proof, the ciphertexts are added, and the
-decryptor decrypts the sum and proves the decryption correct.
+decryptor decrypts the sum and proves the decryption correct. At these
+parameters, BGV gives about 198 bits under core-SVP (lattice estimator).
 `../fpsw25-four-trustees` is the same with four trustees.
 
 ## Layout
