@@ -1,0 +1,748 @@
+TY  - misc
+AN  - rayyan-556861372
+TI  - On {Composing} {Generic} {Voting} {Schemes} for {Improved} {Privacy}
+Y1  - 2025
+AU  - Goldhahn, Oskar
+UR  - https://eprint.iacr.org/2025/069
+KW  - e-voting
+KW  - hybrid quantum-classical
+KW  - PQC
+AB  - Hybrid encryption provides a way for schemes to distribute trust among many computational assumptions, for instance by composing existing schemes. This is increasingly relevant as quantum computing advances because it lets us get the best of both worlds from the privacy of the post quantum schemes and the more battle tested classical schemes. We show how to compose members of a very general class of voting schemes and prove that this preserves correctness and integrity and improves privacy compared to its constituent parts. We also show an example composition using a lattice based decryption mixnet where the improvement in privacy can indirectly lead to an improvement in integrity.
+N1  - Publication info: Preprint.
+ER  -
+
+TY  - misc
+AN  - rayyan-556861383
+TI  - A verifiable shuffle for the {GSW} cryptosystem
+Y1  - 2018
+AU  - Strand, Martin
+UR  - https://eprint.iacr.org/2018/027
+KW  - fully homomorphic encryption
+KW  - post-quantum
+KW  - verifiable shuffle
+AB  - We provide the first verifiable shuffle specifically for fully homomorphic schemes. A verifiable shuffle is a way to ensure that if a node receives and sends encrypted lists, the content will be the same, even though no adversary can trace individual list items through the node. Shuffles are useful in e-voting, traffic routing and other applications. We build our shuffle on the ideas and techniques of Groth's 2010 shuffle, but make necessary modifications for a less ideal setting where the randomness and ciphertexts admit no group structure. The protocol relies heavily on the properties of the so-called gadget matrices, so we have included a detailed introduction to these.
+N1  - Publication info: Published elsewhere. Minor revision. 3nd Workshop on Advances in Secure Electronic Voting Schemes
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568333023
+TI  - A Homomorphic LWE Based E-voting Scheme
+Y1  - 2016
+T2  - Lecture Notes in Computer Science
+AU  - Chillotti, Ilaria
+AU  - Gama, Nicolas
+AU  - Georgieva, Mariya
+AU  - Izabachène, Malika
+DO  - 10.1007/978-3-319-29360-8_16
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345546
+TI  - A Novel Proof of Shuffle: Exponentially Secure Cut-and-Choose.
+Y1  - 2021
+T2  - Lecture Notes in Computer Science
+AU  - Haines, Thomas
+AU  - Müller, Johannes
+DO  - 10.1007/978-3-030-90567-5_15
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345551
+TI  - More Efficient Lattice-Based Electronic Voting from NTRU
+Y1  - 2025
+T2  - IACR Communications in Cryptology
+AU  - Hough, Patrick
+AU  - Silde, Tjerand
+DO  - 10.62056/A69QUDHDJ
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345552
+TI  - Practical Quantum-Safe Voting from Lattices, Extended
+Y1  - 2022
+AU  - Black, Ian
+AU  - McFall, E.
+AU  - Whidden, Juliet
+AU  - Xie, Bryant
+AU  - Cartor, Ryann
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345556
+TI  - A Practical Multi-candidate Voting Protocol on Quantum Blockchain Adapted for Various Tally Principles
+Y1  - 2024
+T2  - Lecture Notes in Computer Science
+AU  - Sun, Xin
+AU  - Cui, A jun
+AU  - Chen, Hui
+AU  - Su, Xingchi
+DO  - 10.1007/978-981-97-0945-8_17
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345557
+TI  - Koinonia
+Y1  - 2019
+T2  - Proceedings of the 35th Annual Computer Security Applications Conference
+AU  - Ge, Huangyi
+AU  - Chau, Sze Yiu
+AU  - Gonsalves, Victor
+AU  - Li, Huian
+AU  - Wang, Tianhao
+AU  - Zou, X.
+AU  - Li, Ninghui
+DO  - 10.1145/3359789.3359804
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345558
+TI  - Epoque: Practical End-to-End Verifiable Post-Quantum-Secure E-Voting
+Y1  - 2021
+T2  - European Symposium on Security and Privacy
+AU  - Boyen, Xavier
+AU  - Haines, Thomas
+AU  - Müller, Johannes
+DO  - 10.1109/EUROSP51992.2021.00027
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345560
+TI  - Quantum-Secure Voting System: Leveraging QKD, Dual-Key Symmetric Encryption, and Receipt Verification for Practical Privacy and Integrity
+Y1  - 2025
+T2  - 2025 International Conference on Artificial Intelligence, Computer, Data Sciences and Applications (ACDSA)
+AU  - Mahmoud, T.
+AU  - Kaabouch, Naima
+DO  - 10.1109/ACDSA65407.2025.11165862
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345570
+TI  - Shorter Lattice-Based Zero-Knowledge Proofs for the Correctness of a Shuffle
+Y1  - 2021
+T2  - Lecture Notes in Computer Science
+AU  - Herranz, Javier
+AU  - Pinilla, Ramiro
+AU  - Raya, Manuel Sánchez
+DO  - 10.1007/978-3-662-63958-0_27
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345571
+TI  - DeVoS: Deniable Yet Verifiable Vote Updating
+Y1  - 2024
+T2  - Proceedings on Privacy Enhancing Technologies
+AU  - Müller, Johannes
+AU  - Pejó, Balázs
+AU  - Pryvalov, Ivan
+DO  - 10.56553/POPETS-2024-0021
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345575
+TI  - Enhanced Anonymous Credentials for E-Voting Systems
+Y1  - 2025
+T2  - arXiv (Cornell University)
+AU  - Tomasz, Truderung
+DO  - 10.48550/ARXIV.2511.10265
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345578
+TI  - A new post-quantum voting protocol based on physical laws
+Y1  - 2022
+T2  - Quantum Information Processing
+AU  - Sun, Zeyu
+AU  - Gao, Wenhua
+AU  - Dong, Hua
+AU  - Xie, Huiqin
+AU  - Yang, Li
+DO  - 10.1007/S11128-022-03628-0
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345580
+TI  - A New Quantum Resistant Electronic Voting Scheme Based on Fully Homomorphic Encryption
+Y1  - 2022
+AU  - Semmouni, Meryem Cherkaoui
+AU  - Nitaj, Abderrahmane
+AU  - Belkasmi, Mostafa
+AU  - Azougaghe, Ali
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345581
+TI  - Post-quantum Online Voting Scheme
+Y1  - 2021
+T2  - Springer eBooks
+AU  - Kaim, Guillaume
+AU  - Canard, Sébastien
+AU  - Roux-Langlois, Adeline
+AU  - Traoré, Jacques
+DO  - 10.1007/978-3-662-63958-0_25
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345582
+TI  - A voting scheme with post-quantum security based on physical laws
+Y1  - 2018
+T2  - arXiv: Cryptography and Security
+AU  - Dong, Hua
+AU  - Yang, Li
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345584
+TI  - Lattice-Based Proof of a Shuffle
+Y1  - 2020
+T2  - Lecture Notes in Computer Science
+AU  - Costa, Núria
+AU  - Ramiro, Martinez
+AU  - Paz, Morillo
+DO  - 10.1007/978-3-030-43725-1_23
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345585
+TI  - A Homomorphic LWE-Based Verifiable Electronic Voting System
+Y1  - 2018
+T2  - 2018 IEEE Conference on Dependable and Secure Computing (DSC)
+AU  - Chen, Wu
+AU  - Tang, Shaohua
+AU  - Yan, Xingfu
+DO  - 10.1109/DESEC.2018.8625100
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345588
+TI  - SoK: Secure E-Voting with Everlasting Privacy
+Y1  - 2023
+T2  - Proceedings on Privacy Enhancing Technologies
+AU  - Haines, Thomas H.
+AU  - Mosaheb, Rafieh
+AU  - Müller, Johannes
+AU  - Pryvalov, Ivan
+DO  - 10.56553/POPETS-2023-0017
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345590
+TI  - VeriVoting: A decentralized, verifiable and privacy-preserving scheme for weighted voting
+Y1  - 2023
+T2  - IACR Cryptology ePrint Archive
+AU  - Yue, Xiaohan
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345592
+TI  - A Post-Quantum Secure End-to-End Verifiable E-Voting Protocol Based on Multivariate Polynomials
+Y1  - 2025
+T2  - arXiv (Cornell University)
+AU  - Srivastava, Vikas
+AU  - Roy, Debasish
+AU  - Mesnager, Sihem
+AU  - Kundu, Nibedita
+AU  - Debnath, Sumit Kumar
+AU  - Mukhopadhyay, Sourav
+DO  - 10.48550/ARXIV.2512.17613
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345593
+TI  - SoK: Techniques for Verifiable Mix Nets
+Y1  - 2020
+T2  - IEEE Computer Security Foundations Symposium
+AU  - Haines, Thomas
+AU  - Müller, Johannes
+DO  - 10.1109/CSF49147.2020.00012
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345596
+TI  - A Review of Cryptographic Electronic Voting
+Y1  - 2022
+T2  - Symmetry
+AU  - Kho, Yun-Xing
+AU  - Heng, Swee‐Huay
+AU  - Chin, Ji‐Jian
+DO  - 10.3390/SYM14050858
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345597
+TI  - Quantum-Resistant Electronic Voting System Using Lattice Cryptography Techniques
+Y1  - 2025
+T2  - Communications in computer and information science
+AU  - Sekar, P.
+AU  - Idhikash, J.
+AU  - Agrawal, Pankaj
+AU  - Aarthy, J. R.
+DO  - 10.1007/978-3-032-05144-8_19
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345598
+TI  - Efficient Verifiable Mixnets from Lattices, Revisited
+Y1  - 2025
+T2  - Lecture notes in computer science
+AU  - Bootle, Jonathan
+AU  - Lyubashevsky, Vadim
+AU  - Merino-Gallardo, Antonio
+DO  - 10.1007/978-3-031-91823-0_8
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345601
+TI  - Experimental Quantum Electronic Voting
+Y1  - 2025
+AU  - Laurent-Puig, Nicolas
+AU  - Baroni, Matilde
+AU  - Centrone, Federico
+AU  - Diamanti, Eleni
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345603
+TI  - A Certified-Input Mixnet from Two-Party Mercurial Signatures on Randomizable Ciphertexts
+Y1  - 2025
+T2  - Lecture notes in computer science
+AU  - Abe, Masayuki
+AU  - Nanri, Masaya
+AU  - Ohkubo, Miyako
+AU  - Kempner, Octavio Pérez
+AU  - Slamanig, Daniel
+AU  - Tibouchi, Mehdi
+DO  - 10.1007/978-3-032-07891-9_1
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345605
+TI  - Quantum-Resistant Zero-Knowledge Proof Blockchain Electronic Voting System
+Y1  - 2025
+T2  - Computer Fraud & Security
+AU  - Yu, Philip S.
+DO  - 10.52710/CFS.606
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345607
+TI  - E2Easy: a Simple Lattice-Based in-Person End-to-End Voting Scheme
+Y1  - 2025
+T2  - Lecture notes in computer science
+AU  - Cominetti, Eduardo Lopes
+AU  - Simplício, Marcos A.
+AU  - Aranha, Diego F.
+AU  - Matias, Paulo
+AU  - Araújo, Roberto
+DO  - 10.1007/978-3-032-00495-6_16
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345608
+TI  - An Improved Secure and Efficient E-Voting Scheme Based on Blockchain Systems
+Y1  - 2024
+T2  - IEEE Internet of Things Journal
+AU  - Zhang, Jingyu
+AU  - Wu, C X
+AU  - Sherratt, R. Simon
+AU  - Wang, Jin
+DO  - 10.1109/JIOT.2024.3507366
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345611
+TI  - Shuffle Arguments Based on Subset-Checking
+Y1  - 2024
+T2  - Lecture notes in computer science
+AU  - Abdolmaleki, Behzad
+AU  - Fauzi, Prastudy
+AU  - Krips, Toomas
+AU  - Siim, Janno
+DO  - 10.1007/978-3-031-71070-4_16
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345618
+TI  - Binary-Tree-Fed Mixnet: An Efficient Symmetric Encryption Solution
+Y1  - 2024
+T2  - Applied Sciences
+AU  - García, Diego
+AU  - Torreglosa, Juan P.
+AU  - Vera, David
+AU  - Raya, Manuel Sánchez
+DO  - 10.3390/APP14030966
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568347968
+TI  - Post-{Quantum} {Crystography} {System} for {Secure} {Electronic} {Voting}
+Y1  - 2019
+T2  - Open Comput. Sci.
+VL  - 9
+IS  - 1
+SP  - 292--298
+AU  - Gabriel, Arome Junior
+AU  - Alese, Boniface Kayode
+AU  - Adetunmbi, Adebayo O.
+AU  - Adewale, Olumide Sunday
+AU  - Sarumi, Oluwafemi A.
+UR  - https://doi.org/10.1515/comp-2019-0018
+DO  - 10.1515/COMP-2019-0018
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568347969
+TI  - A {Post}-{Quantum} {Secure} {End}-to-{End} {Verifiable} {E}-{Voting} {Protocol} {Based} on {Multivariate} {Polynomials}
+Y1  - 2025
+T2  - CoRR
+AU  - Srivastava, Vikas
+AU  - Roy, Debasish
+AU  - Mesnager, Sihem
+AU  - Kundu, Nibedita
+AU  - Debnath, Sumit Kumar
+AU  - Mukhopadhyay, Sourav
+UR  - https://doi.org/10.48550/arXiv.2512.17613
+N1  - arXiv: 2512.17613
+DO  - 10.48550/ARXIV.2512.17613
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568347974
+TI  - Coercion-{Resistant} {Voting} in {Linear} {Time} via {Fully} {Homomorphic} {Encryption}: {Towards} a {Quantum}-{Safe} {Scheme}
+Y1  - 2019
+T2  - CoRR
+AU  - Rønne, Peter B.
+AU  - Atashpendar, Arash
+AU  - Gjøsteen, Kristian
+AU  - Ryan, Peter Y. A.
+UR  - http://arxiv.org/abs/1901.02560
+N1  - arXiv: 1901.02560
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-568347975
+TI  - Practical {Quantum}-{Safe} {Voting} from {Lattices} - Proceedings of the 2017 {ACM} {SIGSAC} {Conference} on {Computer} and {Communications} {Security}, {CCS} 2017, {Dallas}, {TX}, {USA}, {October} 30 - {November} 03, 2017
+Y1  - 2017
+SP  - 1565--1581
+AU  - Pino, Rafaël del
+AU  - Lyubashevsky, Vadim
+AU  - Neven, Gregory
+AU  - Seiler, Gregor
+PB  - ACM
+DO  - 10.1145/3133956.3134101
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568347976
+TI  - Practical {Quantum}-{Safe} {Voting} from {Lattices}
+Y1  - 2017
+T2  - IACR Cryptol. ePrint Arch.
+VL  - 2017
+SP  - 1235
+AU  - Pino, Rafaël del
+AU  - Lyubashevsky, Vadim
+AU  - Neven, Gregory
+AU  - Seiler, Gregor
+UR  - http://eprint.iacr.org/2017/1235
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568347977
+TI  - Lattice-{Based} {Zero}-{Knowledge} {Proofs} in {Action}: {Applications} to {Electronic} {Voting}
+Y1  - 2025
+T2  - J. Cryptol.
+VL  - 38
+IS  - 1
+SP  - 6
+AU  - Farzaliyev, Valeh
+AU  - Pärn, Calvin
+AU  - Saarse, Heleen
+AU  - Willemson, Jan
+UR  - https://doi.org/10.1007/s00145-024-09530-5
+DO  - 10.1007/S00145-024-09530-5
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568347980
+TI  - Concrete {NTRU} {Security} and {Advances} in {Practical} {Lattice}-{Based} {Electronic} {Voting}
+Y1  - 2023
+T2  - IACR Cryptol. ePrint Arch.
+VL  - 2023
+SP  - 933
+AU  - Hough, Patrick
+AU  - Sandsbråten, Caroline
+AU  - Silde, Tjerand
+UR  - https://eprint.iacr.org/2023/933
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568347981
+TI  - Ring {Signature} {Scheme} {Based} on {Lattice} and {Its} {Application} on {Anonymous} {Electronic} {Voting}
+Y1  - 2022
+T2  - KSII Trans. Internet Inf. Syst.
+VL  - 16
+IS  - 1
+SP  - 287--304
+AU  - Zhou, Yihua
+AU  - Dong, Songshou
+AU  - Yang, Yuguang
+UR  - https://doi.org/10.3837/tiis.2022.01.016
+DO  - 10.3837/TIIS.2022.01.016
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-568347982
+TI  - Lattice-{Based} {Proof} of {Shuffle} and {Applications} to {Electronic} {Voting} - Topics in {Cryptology} - {CT}-{RSA} 2021 - {Cryptographers}' {Track} at the {RSA} {Conference} 2021, {Virtual} {Event}, {May} 17-20, 2021, {Proceedings}
+Y1  - 2021
+SP  - 227--251
+AU  - Aranha, Diego F.
+AU  - Baum, Carsten
+AU  - Gjøsteen, Kristian
+AU  - Silde, Tjerand
+AU  - Tunge, Thor
+UR  - https://doi.org/10.1007/978-3-030-75539-3\_10
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-030-75539-3_10
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-568347983
+TI  - Improved {Lattice}-{Based} {Mix}-{Nets} for {Electronic} {Voting} - Information {Security} and {Cryptology} - {ICISC} 2021 - 24th {International} {Conference}, {Seoul}, {South} {Korea}, {December} 1-3, 2021, {Revised} {Selected} {Papers}
+Y1  - 2021
+SP  - 119--136
+AU  - Farzaliyev, Valeh
+AU  - Willemson, Jan
+AU  - Kaasik, Jaan Kristjan
+UR  - https://doi.org/10.1007/978-3-031-08896-4\_6
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-031-08896-4_6
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568347986
+TI  - Logarithmic certificate-less linkable ring signature over lattices and application in electronic voting systems
+Y1  - 2026
+T2  - Comput. Stand. Interfaces
+VL  - 96
+SP  - 104081
+AU  - Gao, Wen
+AU  - Jin, Shixuan
+AU  - Fu, Tianyou
+AU  - Ren, Simeng
+AU  - Dong, Xiaoli
+AU  - Qin, Baodong
+AU  - Wang, Baocang
+UR  - https://doi.org/10.1016/j.csi.2025.104081
+DO  - 10.1016/J.CSI.2025.104081
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568347987
+TI  - An efficient rejection-free threshold ring signature from lattices and its application in receipt-free cloud e-voting
+Y1  - 2025
+T2  - Comput. Stand. Interfaces
+VL  - 94
+SP  - 104008
+AU  - Wu, Chunhui
+AU  - Zhou, Youkang
+AU  - Zhang, Fangguo
+AU  - Du, Yusong
+AU  - Lin, Qiping
+UR  - https://doi.org/10.1016/j.csi.2025.104008
+DO  - 10.1016/J.CSI.2025.104008
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-568347989
+TI  - From {ElGamal} to {Lattice}-{Based}: {Enhancing} {Helios} {Voting} with {Quantum}-{Safe} {Cryptography} - Applied {Cryptography} and {Network} {Security} - 23rd {International} {Conference}, {ACNS} 2025, {Munich}, {Germany}, {June} 23-26, 2025, {Proceedings}, {Part} {III}
+Y1  - 2025
+SP  - 29--49
+AU  - Barbosa, João Pedro Cardoso
+AU  - Zambonin, Gustavo
+AU  - Idalino, Thaís Bardini
+AU  - Custódio, Ricardo Felipe
+UR  - https://doi.org/10.1007/978-3-031-95767-3\_2
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-031-95767-3_2
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-568347990
+TI  - Blockchain-{Based} {Economic} {Voting} with {Posterior} {Security} from {Lattices} - Advances in {Information} and {Computer} {Security} - 20th {International} {Workshop} on {Security}, {IWSEC} 2025, {Fukuoka}, {Japan}, {November} 25-27, 2025, {Proceedings}
+Y1  - 2025
+SP  - 247--266
+AU  - Abapour, Navid
+AU  - Goharshady, Amir
+AU  - Dragan, Catalin
+AU  - Mahdavi, Mahdi
+UR  - https://doi.org/10.1007/978-981-95-4674-9\_13
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-981-95-4674-9_13
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568347993
+TI  - Depth {Optimized} {Circuits} for {Lattice} {Based} {Voting} with {Large} {Candidate} {Sets}
+Y1  - 2024
+T2  - IACR Cryptol. ePrint Arch.
+VL  - 2024
+SP  - 1513
+AU  - Goldhahn, Oskar
+AU  - Gjøsteen, Kristian
+UR  - https://eprint.iacr.org/2024/1513
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568347995
+TI  - Certificateless ring signature from {NTRU} lattice for electronic voting
+Y1  - 2023
+T2  - J. Inf. Secur. Appl.
+VL  - 75
+SP  - 103496
+AU  - Yu, Huifang
+AU  - Hui, Wenxuan
+UR  - https://doi.org/10.1016/j.jisa.2023.103496
+DO  - 10.1016/J.JISA.2023.103496
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568348000
+TI  - Practical {Quantum}-{Safe} {Voting} from {Lattices}, {Extended}
+Y1  - 2022
+T2  - IACR Cryptol. ePrint Arch.
+VL  - 2022
+SP  - 1686
+AU  - Black, Ian
+AU  - McFall, Emma
+AU  - Whidden, Juliet
+AU  - Xie, Bryant
+AU  - Cartor, Ryann
+UR  - https://eprint.iacr.org/2022/1686
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568348008
+TI  - More {Efficient} {Lattice}-{Based} {Electronic} {Voting} from {NTRU}
+Y1  - 2024
+T2  - IACR Commun. Cryptol.
+VL  - 1
+IS  - 4
+SP  - 10
+AU  - Hough, Patrick
+AU  - Sandsbråten, Caroline
+AU  - Silde, Tjerand
+UR  - https://doi.org/10.62056/a69qudhdj
+DO  - 10.62056/A69QUDHDJ
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-568348012
+TI  - A {Homomorphic} {LWE}-{Based} {Verifiable} {Electronic} {Voting} {System} - {IEEE} {Conference} on {Dependable} and {Secure} {Computing}, {DSC} 2018, {Kaohsiung}, {Taiwan}, {December} 10-13, 2018
+Y1  - 2018
+SP  - 1--8
+AU  - Wu, Chen
+AU  - Tang, Shaohua
+AU  - Yan, Xingfu
+PB  - IEEE
+DO  - 10.1109/DESEC.2018.8625100
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-568348013
+TI  - A {Homomorphic} {LWE} {Based} {E}-voting {Scheme} - Post-{Quantum} {Cryptography} - 7th {International} {Workshop}, {PQCrypto} 2016, {Fukuoka}, {Japan}, {February} 24-26, 2016, {Proceedings}
+Y1  - 2016
+SP  - 245--265
+AU  - Chillotti, Ilaria
+AU  - Gama, Nicolas
+AU  - Georgieva, Mariya
+AU  - Izabachène, Malika
+UR  - https://doi.org/10.1007/978-3-319-29360-8\_16
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-319-29360-8_16
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-568348014
+TI  - Verifiable {Mix}-{Nets} and {Distributed} {Decryption} for {Voting} from {Lattice}-{Based} {Assumptions} - Proceedings of the 2023 {ACM} {SIGSAC} {Conference} on {Computer} and {Communications} {Security}, {CCS} 2023, {Copenhagen}, {Denmark}, {November} 26-30, 2023
+Y1  - 2023
+SP  - 1467--1481
+AU  - Aranha, Diego F.
+AU  - Baum, Carsten
+AU  - Gjøsteen, Kristian
+AU  - Silde, Tjerand
+PB  - ACM
+DO  - 10.1145/3576915.3616683
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568348016
+TI  - Improved lattice-based mix-nets for electronic voting
+Y1  - 2023
+T2  - IET Inf. Secur.
+VL  - 17
+IS  - 1
+SP  - 18--34
+AU  - Farzaliyev, Valeh
+AU  - Willemson, Jan
+AU  - Kaasik, Jaan Kristjan
+UR  - https://doi.org/10.1049/ise2.12089
+DO  - 10.1049/ISE2.12089
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-568348021
+TI  - A {Verifiable} and {Practical} {Lattice}-{Based} {Decryption} {Mix} {Net} with {External} {Auditing} - Computer {Security} - {ESORICS} 2020 - 25th {European} {Symposium} on {Research} in {Computer} {Security}, {ESORICS} 2020, {Guildford}, {UK}, {September} 14-18, 2020, {Proceedings}, {Part} {II}
+Y1  - 2020
+SP  - 336--356
+AU  - Boyen, Xavier
+AU  - Haines, Thomas
+AU  - Müller, Johannes
+UR  - https://doi.org/10.1007/978-3-030-59013-0\_17
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-030-59013-0_17
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568348023
+TI  - Lattice {Based} {Mix} {Network} for {Location} {Privacy} in {Mobile} {System}
+Y1  - 2015
+T2  - Mob. Inf. Syst.
+VL  - 2015
+SP  - 963628:1--963628:9
+AU  - Singh, Kunwar
+AU  - Rangan, C. Pandu
+AU  - Banerjee, A. K.
+DO  - 10.1155/2015/963628
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236623
+TI  - End-{To}-{End} {Verifiable} {Internet} {Voting} with {Partially} {Private} {Bulletin} {Boards} - Electronic {Voting} - 10th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2025, {Nancy}, {France}, {October} 1-3, 2025, {Proceedings}
+Y1  - 2025
+SP  - 73--89
+AU  - Farzaliyev, Valeh
+AU  - Willemson, Jan
+UR  - https://doi.org/10.1007/978-3-032-05036-6\_5
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-032-05036-6_5
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236699
+TI  - Improvements in {Everlasting} {Privacy}: {Efficient} and {Secure} {Zero} {Knowledge} {Proofs} - Electronic {Voting} - 4th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2019, {Bregenz}, {Austria}, {October} 1-4, 2019, {Proceedings}
+Y1  - 2019
+SP  - 116--133
+AU  - Haines, Thomas
+AU  - Gritti, Clémentine
+UR  - https://doi.org/10.1007/978-3-030-30625-0\_8
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-030-30625-0_8
+ER  -
+
