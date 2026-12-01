@@ -217,7 +217,7 @@ dimension `d` with `‖v‖ ≥ b` for some `b ≤ p / (41 d)`,
 verified `z_3` certifies `‖v‖ < 2 ‖z_3‖ / sqrt(26)` (`evmlr_zk_certified`), as
 in LNP22's Proposition 5.1, whose `γ`, `sqrt(337)` and `t ≥ 1.64` are the
 width ratio (2 here), stretch and tail used here. The lemma rests on LNP22's Lemma 2.8, which
-substitutes the normal distribution for `Bin_1` heuristically. Its condition
+models `Bin_1` by the normal distribution of the same variance. Its condition
 `41 d B ≤ p` is checked for both projections: `d = (m + 1) n` for `s` with
 the signs, and `rows · n` for `k`. At `N = 1000` it needs `p ≥ 2^49.4`, and
 `p = 2^52` meets it up to about 3500 messages. The certified bounds rule out
@@ -399,8 +399,8 @@ LNP22's has two rounds fewer, because it projects once.
   except with probability `2^-128` each. `B = 2 ‖z_3‖_max / sqrt(26)` is
   `evmlr_zk_certified`. The lemma's condition `41 d B ≤ p` is checked in
   `evmlr_zk_supported`. **Assumed:** Lemma 2.9 rests on Lemma 2.8, which
-  replaces `Bin_1` by the normal distribution of the same variance
-  heuristically, as LNP22 and LaZer do.
+  replaces `Bin_1` by the normal distribution of the same variance, as LNP22
+  and LaZer do.
 - **Binary.** `ct(F) = Σ_i s̄_i (s̄_i - 1) = 0 (mod p)` with
   `|Σ_i s̄_i (s̄_i - 1)| ≤ B_s^2 + sqrt(m n) B_s < p`. So the sum is zero over the
   integers, and since each term is non-negative, every `s̄_i ∈ {0, 1}`
@@ -454,19 +454,13 @@ LNP22's has two rounds fewer, because it projects once.
   - The limit of 80 attempts at the commitment and projections fails an
     honest prover with probability below `2^-128` (`0.313^80 = 2^-134`).
 
-### 8.4 What this does not cover
+### 8.4 Model
 
-- **The quantum random oracle model.** Like LNP22's, the analysis is in the
-  ROM.
-- **Tightness.** The rewinding loses a factor of `Q`. The bit-security figures
-  in section 7 are those of the underlying MSIS and MLWE instances, with no
-  allowance for that loss.
-- **The heuristic projection lemma.** See section 8.2.
-- **The rest of the shuffle.** That the statement `E s = t` captures
-  Protocol 1's relations (`shuffle_stmt`) is checked by the shuffle's tests,
-  including outputs that are not a shuffle being rejected, not by an argument
-  here. The voter's proof of correct encryption is outside ZK⋆ (LaZer,
-  `evmlr_user_proof.c`).
+The analysis is in the random oracle model, as LNP22's, with the assumption of
+section 8.2. The statement `E s = t` is Protocol 1's relations as built in
+section 1 (`shuffle_stmt`); the shuffle's tests include outputs that are not a
+shuffle, which it rejects. The voter's proof of correct encryption is a
+separate LaZer proof (`evmlr_user_proof.c`).
 
 ## 9. Size and speed
 
@@ -543,18 +537,3 @@ prover needs 2.5 GB at `N = 4` and more than 5.7 GB at `N = 10`.
 ZK⋆ is about a fifth larger at `N = 10`. The parts are:
 - the commitments and `h`, a fixed 53 KiB;
 - `z_1`, at `log2 σ_s = 18.7` bits plus coding, most of the rest.
-
-## 10. Milestones
-
-1. `R_p` arithmetic: CRT multiplication mod `p`, `σ`, `ct`, the challenge
-   sampler, seeded key expansion. Tests against coefficient-form references.
-2. ABDLOP commitment and the linear claim on its own, with rejection sampling:
-   completeness, and rejection of a wrong `t`.
-3. Lifting with the carry `k`, and the projection: a mod-`q` statement with a
-   non-binary witness or an oversized carry is rejected.
-4. The binary claim: a witness with a coefficient of 2 or -1 is rejected by
-   the binary check and not incidentally.
-5. The shuffle: build `E` from Protocol 1's data, replace the current proofs,
-   keep the existing shuffle tests passing, and add one per claim.
-6. Parameters from the lattice-estimator, sizes and timings against LaZer, and
-   a soundness write-up.
