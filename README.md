@@ -77,6 +77,7 @@ ballots between runs. At 1000 voters, give the container at least 12 GB.
 
 ## Directories
 
+- `parameters/README.md`: the scripts that compute the parameters, security levels and sizes of the updated CCS 2023 scheme and of JoC 2025 over MLWE, with their caches and reference outputs.
 - `abgst21-ctrsa21/README.md`: the CT-RSA 2021 shuffle, its soundness repair and 128-bit parameters.
 - `abgs23-complete/README.md`: the CCS 2023 mix-net, complete protocol with every proof.
 - `abgs23-updated/README.md`: the updated CCS 2023 scheme (`improved`), module lattices of degree 256 and LaZer proofs throughout.
