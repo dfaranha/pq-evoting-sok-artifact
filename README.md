@@ -71,5 +71,6 @@ regenerate the LaZer proof parameters or to rerun parameter searches.
 The soundness of the repaired proofs of shuffle, for the CCS 2023, CiC 2024
 and CT-RSA 2021 codebases, is argued in the paper's appendices; the mixing
 proof of `improved` is described in `abgs23-updated/README.md`.
-Comments in the code, and `abgst21-ctrsa21/PARAMS.md`, cite sections of a
-`SOUNDNESS.md` that the paper's appendices supersede; it is not included.
+Comments in the code cite sections of a `SOUNDNESS.md`, and of a `PARAMS.md`
+for the CT-RSA 2021 parameters, that the paper's appendices supersede; they are
+not included.
