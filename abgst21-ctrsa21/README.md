@@ -60,8 +60,8 @@ proof per vote. The program exits non-zero if any check failed.
   with `g(i) = x^i` and committed `sigma_i = g(pi(i))`. Instead of the binary
   membership proof of their Protocol 1, the shortness of `sigma_i` is proven
   by a norm bound on a masked response (`SIGMA_S`), which is a relaxed
-  statement; the adapted soundness argument is in the paper's appendices.
-  Tests in `shuffle.c` mount both attacks and
+  statement; the adapted soundness and zero-knowledge arguments are in
+  [SOUNDNESS.md](SOUNDNESS.md). Tests in `shuffle.c` mount both attacks and
   check that they are rejected.
 - **Verifier checks are real checks.** Norm checks were `assert`s, which
   vanish under `NDEBUG`, and could overflow on a large response.

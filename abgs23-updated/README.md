@@ -10,9 +10,9 @@ proof made with LaZer. The measured program is **`improved`** (source in
 The other binaries (`voting`, `shuffle`, `bdlop`, `bgv`, `pismall`, `pibnd`)
 are the complete protocol of `../abgs23-complete` with the trustees' noise
 drowning replaced by Gaussian flooding (`q` of 61 bits); the paper does not
-measure them. They build and run as described in `../abgs23-complete/README.md`
-(here at the 61-bit `q`, with three passes and three repetitions per linear
-proof instead of two).
+measure them. They build and run as described in `../abgs23-complete/README.md`,
+whose SOUNDNESS.md covers their proof of shuffle (here at the 61-bit `q`, with
+three passes and three repetitions per linear proof instead of two).
 
 ## Build and run
 
