@@ -17,6 +17,7 @@ says how to apply them to upstream LaZer.
 | `abgs23-complete/` | CCS 2023 mix-net, complete protocol | `make CONFIG="-DMSGS=1000 -DNCAND=8 -DMIXERS=4 -DPARTIES=4" voting` | `./voting` |
 | `abgs23-updated/` | CCS 2023 mix-net, updated scheme | `make CONFIG="-DMSGS=1000 -DNCAND=8" improved` | `./improved` |
 | `hss24-ntru/` | CiC 2024 NTRU mix-net, complete protocol | `make CONFIG="-DMSGS=1000 -DNCAND=8 -DMIXERS=4 -DPARTIES=4" ntru_voting` | `./ntru_voting` |
+| `blm25-evmlr/` | PKC 2025 decryption mix-net, complete protocol | `make evmlr_election.bin CONFIG="-DMSGS=1000 -DNCAND=8 -DMIXERS=4 -DPARTIES=0"` | `./evmlr_election.bin` |
 | `fpsw25-one-decryptor/` | JoC 2025 homomorphic tallying, one decryptor | `cd cumulative_voting && make CONFIG="-DMSGS=1000 -DNCAND=8 -DLC=1 -DLS=1 -DMIXERS=0 -DPARTIES=1" election` | `./election` |
 | `fpsw25-four-trustees/` | JoC 2025 homomorphic tallying, four trustees | `cd cumulative_voting && make CONFIG="-DMSGS=1000 -DNCAND=8 -DLC=1 -DLS=1 -DMIXERS=0 -DPARTIES=4" election` | `./election` |
 | `aih26-t-evolve/` | T-EVOLVE, 128-bit core-SVP parameters | `make election` | `./build/election -nv 1000 -L 8` |
@@ -39,7 +40,10 @@ tests are `make test`.
 Smaller elections: replace `MSGS=1000` (or `-nv 1000`) by 64 or 256. The
 build-time constants are compiled in; after changing `CONFIG`, run `make clean`
 first. The large proofs may need `ulimit -s unlimited` (`hss24-ntru` does). An election of 1000
-votes can take several GB of memory and more than an hour.
+votes can take several GB of memory and more than an hour. In `blm25-evmlr`,
+casting 1000 ballots takes about 4 hours, so `EVMLR_BALLOT_CACHE=file` writes the
+cast ballots to `file` on the first run and reads them on later runs, the board
+still verifying every ballot proof.
 
 Measured on an Intel Xeon Silver 4314 (2.4 GHz, Turbo Boost off), GCC 15.2,
 one core per program, vector instructions capped at AVX2.
@@ -50,7 +54,7 @@ GCC with C11 and C++17 support (x86-64; the code is built with
 `-march=native`), GNU make, GMP and MPFR. LaZer's build also needs CMake (for
 its bundled HEXL), `unzip` and `patch`. FLINT 3.1 or later is needed by `abgst21-ctrsa21`,
 `abgs23-complete`, `abgs23-updated` (not by `improved`), `hss24-ntru` and
-`fpsw25-four-trustees`. The CCS 2023 and NTRU codebases also need libquadmath
+`fpsw25-four-trustees`; `blm25-evmlr` needs FLINT 3.2 or later. The CCS 2023 and NTRU codebases also need libquadmath
 (shipped with GCC) and the MPC header (`libmpc-dev`). SageMath is needed only to
 regenerate the LaZer proof parameters or to rerun parameter searches.
 
@@ -60,6 +64,7 @@ regenerate the LaZer proof parameters or to rerun parameter searches.
 - `abgs23-complete/README.md`: the CCS 2023 mix-net, complete protocol with every proof.
 - `abgs23-updated/README.md`: the updated CCS 2023 scheme (`improved`), module lattices of degree 256 and LaZer proofs throughout.
 - `hss24-ntru/README.md`: the CiC 2024 NTRU mix-net, complete protocol.
+- `blm25-evmlr/README.md`: the PKC 2025 decryption mix-net, completed into an election; `SHUFFLE-ZK.md` there specifies the servers' proof system.
 - `fpsw25-one-decryptor/README.md` and `cumulative_voting/README.md` there: the JoC 2025 homomorphic tally with the paper's single decryptor.
 - `fpsw25-four-trustees/README.md` and `cumulative_voting/README.md` there: the same with four trustees and threshold decryption.
 - `aih26-t-evolve/README.md`: T-EVOLVE, the authors' README plus what this copy adds.
