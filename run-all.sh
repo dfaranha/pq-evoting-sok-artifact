@@ -15,8 +15,8 @@
 #                    casting (about 15 s a ballot); its board still verifies
 #                    every ballot.
 #
-# Memory: at 1000 voters abgs23-complete needs about 10 GB, blm25-evmlr and
-# hss24-ntru about 7 GB; at 64 voters every codebase fits in 6 GB.
+# Memory: at 1000 voters abgs23-complete needs about 10 GB, blm25-evmlr about
+# 7 GB and hss24-ntru about 6 GB; at 64 voters every codebase fits in 8 GB.
 
 set -u
 cd "$(dirname "$0")"

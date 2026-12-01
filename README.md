@@ -37,16 +37,38 @@ check failed. T-EVOLVE's `bench_protocol` prints one row per measurement
 (median and interquartile range) and appends it to `results/bench.csv`; its
 tests are `make test`.
 
+The attacks on the proofs of shuffle themselves, including the swap of CRT
+components of ePrint 2025/658, are tested by the shuffle programs, which print
+their tests first and then benchmarks: `make CONFIG=-DMSGS=16 shuffle &&
+./shuffle` in `abgs23-complete` (and `abgs23-updated`), `make
+CONFIG=-DMSGS=16 ntru_shuffle && ./ntru_shuffle` in `hss24-ntru`, and
+`./shuffle test` in `abgst21-ctrsa21` (built by `make`).
+
 Smaller elections: replace `MSGS=1000` (or `-nv 1000`) by 64 or 256. The
 build-time constants are compiled in; after changing `CONFIG`, run `make clean`
 first. The large proofs may need `ulimit -s unlimited` (`hss24-ntru` does). An election of 1000
 votes can take several GB of memory and more than an hour. In `blm25-evmlr`,
 casting 1000 ballots takes about 4 hours, so `EVMLR_BALLOT_CACHE=file` writes the
 cast ballots to `file` on the first run and reads them on later runs, the board
-still verifying every ballot proof.
+still verifying every ballot proof. Its ballots are independent of each other,
+so the paper's times to cast and to check a ballot come from an election of 64
+freshly cast ballots (`MSGS=64`), and the servers' times from 1000 cached
+ballots.
 
 Measured on an Intel Xeon Silver 4314 (2.4 GHz, Turbo Boost off), GCC 15.2,
-one core per program, vector instructions capped at AVX2.
+one core per program, vector instructions capped at AVX2. At 1000 voters, as in
+the paper:
+
+| Directory | Wall time | Peak memory |
+|---|---|---|
+| `abgst21-ctrsa21/` | 16 min | 1.2 GB |
+| `abgs23-complete/` | 1 h 18 min | 10.2 GB |
+| `abgs23-updated/` | 40 min | 2.4 GB |
+| `hss24-ntru/` | 42 min | 6.0 GB |
+| `blm25-evmlr/` | 2 h 10 min from cached ballots; about 4 h more to cast them | 6.8 GB (7.4 GB while casting) |
+| `fpsw25-one-decryptor/` | 1 min 17 s | 0.15 GB |
+| `fpsw25-four-trustees/` | 2 min 28 s | 0.38 GB |
+| `aih26-t-evolve/` | 6 min 26 s | 1.8 GB |
 
 ## Requirements
 

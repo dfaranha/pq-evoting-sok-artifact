@@ -27,7 +27,7 @@ builds LaZer from `../lazer`.
 trustees (only 4: `q` is sized for them). For a smaller election use `-DMSGS=64` or `-DMSGS=256`. The Makefile
 records `CONFIG` and rebuilds the objects when it changes. The large buffers
 are on the heap, so the stack limit need not be raised. Memory grows linearly
-with `MSGS`; the proof of shuffle alone needs about 14 MiB per message.
+with `MSGS`: at 1000 voters the run peaks at about 10 GB.
 
 `make` also builds `bdlop`, `bgv`, `pismall`, `pibnd` and `shuffle`, which test
 and benchmark the commitment, the distributed BGV, the two amortized proofs and

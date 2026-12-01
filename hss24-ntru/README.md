@@ -80,10 +80,9 @@ It exits non-zero if any check failed.
 - **Serialization** of everything the board holds; every check reads only
   published bytes.
 - **Zero knowledge of the provers** (SOUNDNESS.md, Section 8). The masks
-  `theta_i` of the proof of shuffle were ternary, which let anyone recover the
-  permutation from the published `s_i` by guessing positions; they are now
-  uniform, so the `s_i` are uniform whatever the permutation (`ntru_shuffle`
-  tests that the attack fails on an honest proof). The shuffle's linear proofs
+  `theta_i` of the proof of shuffle are uniform, so the published `s_i` are
+  uniform whatever the permutation (`ntru_shuffle` tests that guessing
+  positions recovers nothing from an honest proof). The shuffle's linear proofs
   use halfspace rejection sampling, which leaks one bit (the sign of
   `<z, v>`) per proof by design, and give up after `LIN_TRIES = 256`
   attempts. The trustees' proofs of decryption mask the same key-share
