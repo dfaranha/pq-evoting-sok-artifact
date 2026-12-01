@@ -69,7 +69,9 @@ non-zero if any check failed.
 - **One 88-bit prime `q = 2^88 - 25 * 2^16 + 1`** instead of two 44-bit
   primes and the paper's 78 bits: the paper's decryption budget omits a factor
   that the amortized proof's correctness needs. `N = 4096` stays; BGV is
-  estimated at 158 bits and the commitment's hiding at 156. NFLlib is replaced
+  about 125 bits under core-SVP (lattice estimator, ternary secret and error,
+  dual hybrid at block size 428), and so is the commitment's hiding, an
+  instance of the same shape. NFLlib is replaced
   by in-repo arithmetic (`include/zq.hpp`).
 - **Added proofs:** a LaZer ballot proof per voter (a one-of-`NCAND` vote
   under short ternary randomness, bound to the election and the voter, at a

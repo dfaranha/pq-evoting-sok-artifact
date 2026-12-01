@@ -295,11 +295,11 @@ At this ratio the halfspace test does not pay: the term it removes is
 against 0.50, and no halfspace bit leaks. The rule is which of
 `12 ||v|| / sigma` and `ln 2` is larger; `Pi_LIN` keeps the test.
 
-| lattice estimator | `q = 2^88` |
-| --- | --- |
-| BGV, rank-1 RLWE, `n = 4096`, ternary secret, error `p` times ternary | `2^157.7` (dual hybrid, `beta = 429`) |
-| BDLOP hiding, MLWE of rank `WIDTH - HEIGHT - SIZE = 1` | `2^155.8` |
-| BDLOP binding, SIS at `beta = 2^21.5` | no solution exists |
+| lattice estimator, `q = 2^88` | core-SVP | full cost |
+| --- | --- | --- |
+| BGV, rank-1 RLWE, `n = 4096`, ternary secret, error `p` times ternary | 125 bits (dual hybrid, `beta = 428`) | `2^157.7` |
+| BDLOP hiding, MLWE of rank `WIDTH - HEIGHT - SIZE = 1` | about 125 bits (same shape) | `2^155.8` |
+| BDLOP binding, SIS at `beta = 2^21.5` | no solution exists | |
 
 The error `p e` is modelled as a discrete Gaussian of the same deviation.
 **Binding is statistical:** the binding lattice has dimension `N WIDTH = 16384`
