@@ -25,9 +25,9 @@ LIBS     = -lgmp -lmpfr -lquadmath
 FLINT    = -lflint
 
 # LaZer, for the voter's ballot proof (src/ntru_ballot.c), is the submodule
-# third_party/lazer: branch skip-zeros of dfaranha/lazer, LaZer with fixes and
-# speed-ups. Its own Makefile builds it on first use, HEXL included; fetch it
-# with git submodule update --init third_party/lazer. The ballot proof is C,
+# third_party/lazer, LaZer with fixes and
+# speed-ups. Its own Makefile builds it on first use, HEXL included; in this
+# artifact it is ../lazer. The ballot proof is C,
 # compiled with CC against LaZer's headers; the C++ code calls it through
 # include/ntru_ballot.h.
 CC       = gcc

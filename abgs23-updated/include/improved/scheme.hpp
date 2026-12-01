@@ -4,7 +4,7 @@
  * The improved [ABGS23] scheme, stages 1 and 2: MLWE (Regev-style) encryption
  * over R_q^7, R_q = Z_q[X]/(X^256 + 1), key generation without a dealer, the
  * voter's verifiable encryption and threshold decryption with flooding
- * (pq-evoting-sok/improved-scheme/improved-scheme.tex, "Key generation (no
+ * (the paper's updated scheme: "Key generation (no
  * dealer)", "Casting", "Decryption and tally" and "Without LaBRADOR"), with
  * the parameters of the plain-LNP stack without return codes (params.sage
  * --proofs lnp --no-return-codes, results/params_no_rc.md):
