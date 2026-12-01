@@ -1,0 +1,60 @@
+
+** End-to-end test of the mix-net:
+
+Testing if the key-share commitments and the ballots read back from their bytes...    [PASS]
+Testing if every voter proves its ballot...                                   [PASS]
+Testing if the board accepts every voter's ballot proof...                    [PASS]
+Testing if a ballot proof does not verify for another voter...                [PASS]
+Testing if a ballot changed after its proof is rejected...                    [PASS]
+Testing if a ballot for two candidates cannot be proven...                    [PASS]
+Testing if a ballot for a candidate past the last is rejected...              [PASS]
+Testing if every commitment to a re-encryption is the homomorphic one...      [PASS]
+Testing if every mix server's proof of re-encryption verifies...              [PASS]
+Testing if every mix server's proof of shuffle verifies...                    [PASS]
+Testing if every trustee proves each of its partial decryptions...            [PASS]
+Testing if every trustee's linear proofs of decryption verify...              [PASS]
+Testing if every trustee's proof that its noise is bounded verifies...        [PASS]
+Testing if the decrypted ballots are valid votes...                           [PASS]
+Testing if the tally is the votes cast...                                     [PASS]
+Testing if a mix server's publication reads back and verifies...              [PASS]
+Testing if a mix server that changes an output is rejected...                 [PASS]
+Testing if a mix server that replaces a ballot is rejected...                 [PASS]
+Testing if a mix server's publication with a byte appended is refused...      [PASS]
+Testing if a mix server that commits to other than a zero is rejected...      ERROR: Commit opening failed test for c2 (postition 1)
+[PASS]
+Testing if a trustee whose partial decryption is wrong is rejected...         [PASS]
+Testing if a trustee whose noise is out of bounds is rejected...              [PASS]
+
+    1000 voters, 4 mix servers, 4 trustees; tally: 103 128 129 112 126 124 146 132
+    ballot proof 62.0 KB on average
+    timing, wall clock: key generation 0.02 s; voting (encrypt and prove) 1105.15 s, 1105.15 ms per ballot; board check 602.63 s, 602.63 ms per ballot
+    timing, per mix server: re-encryption and commitments 7.13 s, prove 244.74 s, verify 41.72 s, both (compression) 0.00 s
+    timing, per mix server: proof of re-encryption, prove 88.19 s, verify 2.45 s
+    sizes, as published: key-share commitments 352.0 KB in all; ballot ciphertext 88.0 KB
+    sizes, per mix server and ballot: 1075.8 KB in all = output 88.0 + commitments to the E_i 132.0 + proof of re-encryption 106.7 + proof of shuffle 749.1
+    timing, per trustee: partial decryptions and their proofs 98.72 s, 98.72 ms per ballot; verify them 13.44 s, 13.44 ms per ballot
+    decryption, per ballot and trustee: share 44.0 KB, proof 205.9 KB (commitment to the noise, linear proof, share of Pi_BND)
+    timing: combining the shares 1.10 s, 1.10 ms per ballot (4 trustees)
+	Command being timed: "taskset -c 5 ./voting"
+	User time (seconds): 4638.97
+	System time (seconds): 22.30
+	Percent of CPU this job got: 99%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:17:41
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 10207456
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 12647715
+	Voluntary context switches: 2
+	Involuntary context switches: 11729
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 80
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

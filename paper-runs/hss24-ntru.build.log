@@ -1,0 +1,45 @@
+rm -rf obj ntru ntru_bdlop ntru_pibnd ntru_pismall ntru_shuffle ntru_voting *.d
+mkdir -p obj
+g++ -std=gnu++17 -O3 -march=native -mtune=native -flto -Wall -Wframe-larger-than=4194304 -ggdb -I include  -DMSGS=1000 -DNCAND=8 -DMIXERS=4 -DPARTIES=4 -MMD -MP -c src/ntru.cpp -o obj/ntru.o
+g++ -std=gnu++17 -O3 -march=native -mtune=native -flto -Wall -Wframe-larger-than=4194304 -ggdb -I include  -DMSGS=1000 -DNCAND=8 -DMIXERS=4 -DPARTIES=4 -MMD -MP -c src/ntru_bdlop.cpp -o obj/ntru_bdlop.o
+g++ -std=gnu++17 -O3 -march=native -mtune=native -flto -Wall -Wframe-larger-than=4194304 -ggdb -I include  -DMSGS=1000 -DNCAND=8 -DMIXERS=4 -DPARTIES=4 -MMD -MP -UTAU -DTAU='AEX_PAD2(MSGS)' -c src/ntru_pismall.cpp -o obj/pismall-const.o
+src/ntru_pismall.cpp:675:13: warning: ‘void aex_col_sym(fmpz*, const uint8_t*, size_t)’ defined but not used [-Wunused-function]
+  675 | static void aex_col_sym(fmpz_t out, const uint8_t * col, size_t r) {
+      |             ^~~~~~~~~~~
+src/ntru_pismall.cpp:585:13: warning: ‘void aex_tree_build(aex_tree_t&)’ defined but not used [-Wunused-function]
+  585 | static void aex_tree_build(aex_tree_t & t) {
+      |             ^~~~~~~~~~~~~~
+g++ -std=gnu++17 -O3 -march=native -mtune=native -flto -Wall -Wframe-larger-than=4194304 -ggdb -I include  -DMSGS=1000 -DNCAND=8 -DMIXERS=4 -DPARTIES=4 -MMD -MP -UTAU -DTAU='AEX_PAD2(MSGS)' -DPISMALL_MIX \
+	-DPISMALL_V='(WIDTH+2)' -c src/ntru_pismall.cpp -o obj/pismall-mix.o
+src/ntru_pismall.cpp:675:13: warning: ‘void pismall_mix_impl::aex_col_sym(fmpz*, const uint8_t*, size_t)’ defined but not used [-Wunused-function]
+  675 | static void aex_col_sym(fmpz_t out, const uint8_t * col, size_t r) {
+      |             ^~~~~~~~~~~
+src/ntru_pismall.cpp:585:13: warning: ‘void pismall_mix_impl::aex_tree_build(aex_tree_t&)’ defined but not used [-Wunused-function]
+  585 | static void aex_tree_build(aex_tree_t & t) {
+      |             ^~~~~~~~~~~~~~
+g++ -std=gnu++17 -O3 -march=native -mtune=native -flto -Wall -Wframe-larger-than=4194304 -ggdb -I include  -DMSGS=1000 -DNCAND=8 -DMIXERS=4 -DPARTIES=4 -MMD -MP -UTAU -DTAU='AEX_PAD2(MSGS)' -DPISMALL_DEC \
+	-DPISMALL_V='(WIDTH+36)' -c src/ntru_pismall.cpp -o obj/pismall-dec.o
+src/ntru_pismall.cpp:675:13: warning: ‘void pismall_dec_impl::aex_col_sym(fmpz*, const uint8_t*, size_t)’ defined but not used [-Wunused-function]
+  675 | static void aex_col_sym(fmpz_t out, const uint8_t * col, size_t r) {
+      |             ^~~~~~~~~~~
+src/ntru_pismall.cpp:585:13: warning: ‘void pismall_dec_impl::aex_tree_build(aex_tree_t&)’ defined but not used [-Wunused-function]
+  585 | static void aex_tree_build(aex_tree_t & t) {
+      |             ^~~~~~~~~~~~~~
+g++ -std=gnu++17 -O3 -march=native -mtune=native -flto -Wall -Wframe-larger-than=4194304 -ggdb -I include  -DMSGS=1000 -DNCAND=8 -DMIXERS=4 -DPARTIES=4 -MMD -MP -DPIBND_SHORT -c src/pibnd.cpp -o obj/pibnd-short.o
+g++ -std=gnu++17 -O3 -march=native -mtune=native -flto -Wall -Wframe-larger-than=4194304 -ggdb -I include  -DMSGS=1000 -DNCAND=8 -DMIXERS=4 -DPARTIES=4 -MMD -MP -c src/sample_z_small.c -o obj/sample_z_small.o
+g++ -std=gnu++17 -O3 -march=native -mtune=native -flto -Wall -Wframe-larger-than=4194304 -ggdb -I include  -DMSGS=1000 -DNCAND=8 -DMIXERS=4 -DPARTIES=4 -MMD -MP -c src/sample_z_large.c -o obj/sample_z_large.o
+gcc -O3 -march=native -mtune=native -Wall -Wextra -ggdb -I include -I ../lazer -c src/ntru_ballot.c -o obj/ntru_ballot.o
+g++ -std=gnu++17 -O3 -march=native -mtune=native -flto -Wall -Wframe-larger-than=4194304 -ggdb -I include  -DMSGS=1000 -DNCAND=8 -DMIXERS=4 -DPARTIES=4 -MMD -MP -c src/test.c -o obj/test.o
+g++ -std=gnu++17 -O3 -march=native -mtune=native -flto -Wall -Wframe-larger-than=4194304 -ggdb -I include  -DMSGS=1000 -DNCAND=8 -DMIXERS=4 -DPARTIES=4 -MMD -MP -c src/bench.c -o obj/bench.o
+g++ -std=gnu++17 -O3 -march=native -mtune=native -flto -Wall -Wframe-larger-than=4194304 -ggdb -I include  -DMSGS=1000 -DNCAND=8 -DMIXERS=4 -DPARTIES=4 -MMD -MP -c src/cpucycles.c -o obj/cpucycles.o
+g++ -std=gnu++17 -O3 -march=native -mtune=native -flto -Wall -Wframe-larger-than=4194304 -ggdb -I include  -DMSGS=1000 -DNCAND=8 -DMIXERS=4 -DPARTIES=4 -MMD -MP -c src/fastrandombytes.cpp -o obj/fastrandombytes.o
+g++ -std=gnu++17 -O3 -march=native -mtune=native -flto -Wall -Wframe-larger-than=4194304 -ggdb -I include  -DMSGS=1000 -DNCAND=8 -DMIXERS=4 -DPARTIES=4 -MMD -MP -c src/randombytes.cpp -o obj/randombytes.o
+g++ -std=gnu++17 -O3 -march=native -mtune=native -flto -Wall -Wframe-larger-than=4194304 -ggdb -I include  -DMSGS=1000 -DNCAND=8 -DMIXERS=4 -DPARTIES=4 -MMD -MP -r -nostdlib src/blake3/blake3.c src/blake3/blake3_dispatch.c src/blake3/blake3_portable.c src/blake3/blake3_sse2_x86-64_unix.S src/blake3/blake3_sse41_x86-64_unix.S src/blake3/blake3_avx2_x86-64_unix.S src/blake3/blake3_avx512_x86-64_unix.S -o obj/blake3.o
+/usr/bin/x86_64-linux-gnu-ld.bfd: warning: incremental linking of LTO and non-LTO objects; using -flinker-output=nolto-rel which will bypass whole program optimization
+g++ -std=gnu++17 -O3 -march=native -mtune=native -flto -Wall -Wframe-larger-than=4194304 -ggdb -I include  -DMSGS=1000 -DNCAND=8 -DMIXERS=4 -DPARTIES=4 -MMD -MP src/ntru_voting.cpp obj/ntru.o obj/ntru_bdlop.o \
+	obj/pismall-const.o obj/pismall-mix.o obj/pismall-dec.o \
+	obj/pibnd-short.o obj/sample_z_small.o \
+	obj/sample_z_large.o obj/ntru_ballot.o obj/test.o obj/bench.o obj/cpucycles.o obj/fastrandombytes.o obj/randombytes.o obj/blake3.o -o ntru_voting \
+	-lgmp -lmpfr -lquadmath ../lazer/liblazer.a ../lazer/third_party/hexl-development/build/hexl/lib64/libhexl.a -lmpfr -lgmp -lstdc++ -lflint
+lto-wrapper: warning: using serial compilation of 6 LTRANS jobs
+lto-wrapper: note: see the ‘-flto’ option documentation for more information

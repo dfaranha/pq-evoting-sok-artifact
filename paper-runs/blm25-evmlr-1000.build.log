@@ -1,0 +1,22 @@
+rm -f *.o *.d *.so *.bin
+gcc -O3 -march=native -mtune=native -Wall -ggdb -pthread  -DMSGS=1000 -DNCAND=8 -DMIXERS=4 -DPARTIES=0 -DEVMLR_LAZER -I../lazer -I. -MMD -MP -c evmlr_shuffle.c -o evmlr_shuffle.o
+gcc -O3 -march=native -mtune=native -Wall -ggdb -pthread  -DMSGS=1000 -DNCAND=8 -DMIXERS=4 -DPARTIES=0 -DEVMLR_LAZER -I../lazer -I. -MMD -MP -c evmlr_hpke.c -o evmlr_hpke.o
+gcc -O3 -march=native -mtune=native -Wall -ggdb -pthread  -DMSGS=1000 -DNCAND=8 -DMIXERS=4 -DPARTIES=0 -DEVMLR_LAZER -I../lazer -I. -MMD -MP -c evmlr_commit.c -o evmlr_commit.o
+gcc -O3 -march=native -mtune=native -Wall -ggdb -pthread  -DMSGS=1000 -DNCAND=8 -DMIXERS=4 -DPARTIES=0 -DEVMLR_LAZER -I../lazer -I. -MMD -MP -c evmlr_mlpke.c -o evmlr_mlpke.o
+gcc -O3 -march=native -mtune=native -Wall -ggdb -pthread  -DMSGS=1000 -DNCAND=8 -DMIXERS=4 -DPARTIES=0 -DEVMLR_LAZER -I../lazer -I. -MMD -MP -c evmlr_otse.c -o evmlr_otse.o
+gcc -O3 -march=native -mtune=native -Wall -ggdb -pthread  -DMSGS=1000 -DNCAND=8 -DMIXERS=4 -DPARTIES=0 -DEVMLR_LAZER -I../lazer -I. -MMD -MP -c sha224-256.c -o sha224-256.o
+gcc -O3 -march=native -mtune=native -Wall -ggdb -pthread  -DMSGS=1000 -DNCAND=8 -DMIXERS=4 -DPARTIES=0 -DEVMLR_LAZER -I../lazer -I. -MMD -MP -c evmlr_challenge.c -o evmlr_challenge.o
+gcc -O3 -march=native -mtune=native -Wall -ggdb -pthread  -DMSGS=1000 -DNCAND=8 -DMIXERS=4 -DPARTIES=0 -DEVMLR_LAZER -I../lazer -I. -MMD -MP -c evmlr_ballot.c -o evmlr_ballot.o
+gcc -O3 -march=native -mtune=native -Wall -ggdb -pthread  -DMSGS=1000 -DNCAND=8 -DMIXERS=4 -DPARTIES=0 -DEVMLR_LAZER -I../lazer -I. -MMD -MP -c evmlr_user_proof.c -o evmlr_user_proof.o
+gcc -O3 -march=native -mtune=native -Wall -ggdb -pthread  -DMSGS=1000 -DNCAND=8 -DMIXERS=4 -DPARTIES=0 -DEVMLR_LAZER -I../lazer -I. -MMD -MP -c evmlr_zk_proof.c -o evmlr_zk_proof.o
+gcc -O3 -march=native -mtune=native -Wall -ggdb -pthread  -DMSGS=1000 -DNCAND=8 -DMIXERS=4 -DPARTIES=0 -DEVMLR_LAZER -I../lazer -I. -MMD -MP -c evmlr_utils.c -o evmlr_utils.o
+gcc -O3 -march=native -mtune=native -Wall -ggdb -pthread  -DMSGS=1000 -DNCAND=8 -DMIXERS=4 -DPARTIES=0 -DEVMLR_LAZER -I../lazer -I. -MMD -MP -c evmlr_crt.c -o evmlr_crt.o
+gcc -O3 -march=native -mtune=native -Wall -ggdb -pthread  -DMSGS=1000 -DNCAND=8 -DMIXERS=4 -DPARTIES=0 -DEVMLR_LAZER -I../lazer -I. -MMD -MP -c test.c -o test.o
+gcc -O3 -march=native -mtune=native -Wall -ggdb -pthread  -DMSGS=1000 -DNCAND=8 -DMIXERS=4 -DPARTIES=0 -DEVMLR_LAZER -I../lazer -I. -MMD -MP -c bench.c -o bench.o
+gcc -O3 -march=native -mtune=native -Wall -ggdb -pthread  -DMSGS=1000 -DNCAND=8 -DMIXERS=4 -DPARTIES=0 -DEVMLR_LAZER -I../lazer -I. -MMD -MP -c cpucycles.c -o cpucycles.o
+gcc -O3 -march=native -mtune=native -Wall -ggdb -pthread  -DMSGS=1000 -DNCAND=8 -DMIXERS=4 -DPARTIES=0 -DEVMLR_LAZER -I../lazer -I. -MMD -MP -c randombytes.c -o randombytes.o
+gcc -O3 -march=native -mtune=native -Wall -ggdb -pthread  -DMSGS=1000 -DNCAND=8 -DMIXERS=4 -DPARTIES=0 -DEVMLR_LAZER -I../lazer -I. -MMD -MP -DMAIN -c evmlr_election.c -o evmlr_election.main.o
+gcc -O3 -march=native -mtune=native -Wall -ggdb -pthread -maes -msse4.1 -DMSGS=1000 -DNCAND=8 -DMIXERS=4 -DPARTIES=0 -DEVMLR_LAZER -I../lazer -I. -MMD -MP -c fastrandombytes.c -o fastrandombytes.o
+g++ -O3 -march=native -mtune=native -Wall -ggdb -pthread -msse4.1 -DMSGS=1000 -DNCAND=8 -DMIXERS=4 -DPARTIES=0 -DEVMLR_LAZER -I../lazer -I. -MMD -MP -c gaussian.cpp -o gaussian.o
+gcc -O3 -march=native -mtune=native -Wall -ggdb -pthread -mavx2 -DMSGS=1000 -DNCAND=8 -DMIXERS=4 -DPARTIES=0 -DEVMLR_LAZER -I../lazer -I. -MMD -MP -c evmlr_zk.c -o evmlr_zk.o
+gcc -O3 -march=native -mtune=native -Wall -ggdb -pthread  -DMSGS=1000 -DNCAND=8 -DMIXERS=4 -DPARTIES=0 -DEVMLR_LAZER -I../lazer -I. evmlr_election.main.o evmlr_shuffle.o evmlr_hpke.o evmlr_commit.o evmlr_mlpke.o evmlr_otse.o sha224-256.o fastrandombytes.o evmlr_challenge.o evmlr_ballot.o evmlr_user_proof.o gaussian.o evmlr_zk.o evmlr_zk_proof.o evmlr_utils.o evmlr_crt.o test.o bench.o cpucycles.o randombytes.o -o evmlr_election.bin ../lazer/liblazer.a ../lazer/third_party/hexl-development/build/hexl/lib64/libhexl.a -lmpfr -lflint -lgmp -lstdc++ -lm

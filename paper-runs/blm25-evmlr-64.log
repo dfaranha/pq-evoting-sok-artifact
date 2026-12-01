@@ -1,0 +1,41 @@
+Testing if election: every ballot reads back from its published bytes...      [PASS]
+Testing if election: the board accepts every voter's ballot...                [PASS]
+Testing if election: the board refuses a ballot changed after its proof...    [PASS]
+Testing if election: the board refuses a ballot copied by another voter...    [PASS]
+Testing if election: a server's proof fails for an output it changed...       [PASS]
+Testing if election: a server's proof fails for a ballot it replaced...       [PASS]
+Testing if election: a server's publication with a byte appended is refused... [PASS]
+Testing if election: every server's proof verifies...                         [PASS]
+Testing if election: every output is a valid vote...                          [PASS]
+Testing if election: the tally is the votes cast...                           [PASS]
+
+    64 voters, 8 candidates, 4 servers; tally: 6 7 7 6 13 11 5 9
+    timing, wall clock: setup 0.02 s; casting 964.14 s, 15064.62 ms per ballot; board check 482.47 s, 7538.60 ms per ballot
+    sizes: ballot 9.8 KiB and its proof 303.0 KiB on average; per server, outputs and proof, KiB per ballot: 161.6 161.6 161.6 161.6
+    timing, server 1: mix 3.90 s (decryption 0.24 Gcycles, proof 8.67 Gcycles), verify 1.27 s
+    timing, server 2: mix 3.52 s (decryption 0.20 Gcycles, proof 7.81 Gcycles), verify 1.27 s
+    timing, server 3: mix 3.52 s (decryption 0.20 Gcycles, proof 7.82 Gcycles), verify 1.29 s
+    timing, server 4: mix 3.59 s (decryption 0.21 Gcycles, proof 7.98 Gcycles), verify 1.26 s
+	Command being timed: "taskset -c 15 ./evmlr_election.bin"
+	User time (seconds): 1335.58
+	System time (seconds): 148.76
+	Percent of CPU this job got: 99%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 24:44.44
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 7399052
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 81837074
+	Voluntary context switches: 132
+	Involuntary context switches: 2289
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 24
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

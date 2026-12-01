@@ -1,0 +1,48 @@
+
+** End-to-end test of the voting protocol:
+
+Testing if every voter casts a ballot...                                      [PASS]
+Testing if every ballot reads back from its published bytes...                [PASS]
+Testing if a published ballot with a byte appended is refused...              [PASS]
+Testing if a published ballot with a residue past q is refused...             [PASS]
+Testing if the board accepts every ballot against its commitment...           [PASS]
+Testing if a ballot copied onto another voter's commitment is rejected...     [PASS]
+Testing if a validity proof does not verify for another voter...              [PASS]
+Testing if a vote for two candidates cannot be cast...                        [PASS]
+Testing if a vote for a candidate past the last is rejected...                [PASS]
+Testing if the authority opens every commitment from its ballot...            [PASS]
+Testing if the shuffle proof verifies from its published bytes...             [PASS]
+Testing if the tally of the published votes is the votes cast...              [PASS]
+Testing if a changed published vote is rejected...                            [PASS]
+Testing if a corrupted proof is rejected...                                   [PASS]
+Testing if a substituted vote cannot be proven...                             [PASS]
+
+    1000 voters, 8 candidates; tally: 130 131 136 106 143 118 117 119
+    shuffle proof 52033481 bytes, 50.8 KB per vote
+    validity proof 30.8 KB on average
+    published ballot, besides the validity proof: 201.2 KB on average (commitment 9.8 KB, verifiable encryption 191.4 KB)
+    timing, wall clock: key generation 0.01 s; casting (and proving the vote valid) 550.66 s, 550.66 ms per ballot; board check 234.46 s, 234.46 ms per ballot
+    timing: authority opens the ballots 26.12 s, 26.12 ms per ballot; shuffle prove 54.38 s, verify 4.64 s
+	Command being timed: "taskset -c 4 ./voting"
+	User time (seconds): 930.46
+	System time (seconds): 26.76
+	Percent of CPU this job got: 99%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 15:57.27
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 1158472
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 15430954
+	Voluntary context switches: 1
+	Involuntary context switches: 3034
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 40
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

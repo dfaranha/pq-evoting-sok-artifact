@@ -1,0 +1,18 @@
+rm -rf obj bdlop bgv shuffle pismall pibnd voting improved
+mkdir -p obj
+g++ -std=gnu++17 -O3 -march=native -mtune=native -flto -Wall -Wframe-larger-than=4194304 -ggdb -I include  -DMSGS=1000 -DNCAND=8 -MMD -MP -c src/improved/rq.cpp -o obj/improved-rq.o
+g++ -std=gnu++17 -O3 -march=native -mtune=native -flto -Wall -Wframe-larger-than=4194304 -ggdb -I include  -DMSGS=1000 -DNCAND=8 -MMD -MP -c src/improved/scheme.cpp -o obj/improved-scheme.o
+g++ -std=gnu++17 -O3 -march=native -mtune=native -flto -Wall -Wframe-larger-than=4194304 -ggdb -I include  -DMSGS=1000 -DNCAND=8 -MMD -MP -c src/improved/flood.cpp -o obj/improved-flood.o
+g++ -std=gnu++17 -O3 -march=native -mtune=native -flto -Wall -Wframe-larger-than=4194304 -ggdb -I include  -DMSGS=1000 -DNCAND=8 -MMD -MP -c src/improved/mix.cpp -o obj/improved-mix.o
+gcc -O3 -march=native -mtune=native -Wall -Wextra -ggdb -I include -I ../lazer -c src/improved/lnp.c -o obj/improved-lnp.o
+gcc -O3 -march=native -mtune=native -Wall -Wextra -ggdb -I include -I ../lazer -c src/improved/mixlnp.c -o obj/improved-mixlnp.o
+g++ -std=gnu++17 -O3 -march=native -mtune=native -flto -Wall -Wframe-larger-than=4194304 -ggdb -I include  -DMSGS=1000 -DNCAND=8 -MMD -MP -c src/sample_z_small.c -o obj/sample_z_small.o
+g++ -std=gnu++17 -O3 -march=native -mtune=native -flto -Wall -Wframe-larger-than=4194304 -ggdb -I include  -DMSGS=1000 -DNCAND=8 -MMD -MP -c src/test.c -o obj/test.o
+g++ -std=gnu++17 -O3 -march=native -mtune=native -flto -Wall -Wframe-larger-than=4194304 -ggdb -I include  -DMSGS=1000 -DNCAND=8 -MMD -MP -c src/bench.c -o obj/bench.o
+g++ -std=gnu++17 -O3 -march=native -mtune=native -flto -Wall -Wframe-larger-than=4194304 -ggdb -I include  -DMSGS=1000 -DNCAND=8 -MMD -MP -c src/cpucycles.c -o obj/cpucycles.o
+g++ -std=gnu++17 -O3 -march=native -mtune=native -flto -Wall -Wframe-larger-than=4194304 -ggdb -I include  -DMSGS=1000 -DNCAND=8 -MMD -MP -c src/fastrandombytes.cpp -o obj/fastrandombytes.o
+g++ -std=gnu++17 -O3 -march=native -mtune=native -flto -Wall -Wframe-larger-than=4194304 -ggdb -I include  -DMSGS=1000 -DNCAND=8 -MMD -MP -c src/randombytes.cpp -o obj/randombytes.o
+g++ -std=gnu++17 -O3 -march=native -mtune=native -flto -Wall -Wframe-larger-than=4194304 -ggdb -I include  -DMSGS=1000 -DNCAND=8 -MMD -MP src/improved/improved.cpp obj/improved-rq.o obj/improved-scheme.o obj/improved-flood.o obj/improved-mix.o obj/improved-lnp.o obj/improved-mixlnp.o \
+	obj/sample_z_small.o obj/test.o obj/bench.o obj/cpucycles.o obj/fastrandombytes.o obj/randombytes.o -o improved -lgmp -lmpfr -lquadmath ../lazer/liblazer.a ../lazer/third_party/hexl-development/build/hexl/lib64/libhexl.a -lmpfr -lgmp -lstdc++
+lto-wrapper: warning: using serial compilation of 2 LTRANS jobs
+lto-wrapper: note: see the ‘-flto’ option documentation for more information

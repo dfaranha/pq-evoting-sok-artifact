@@ -1,0 +1,42 @@
+rm -f *.o commit encrypt vericrypt shuffle voting fuzz_serial .config
+g++ -O3 -march=native -mtune=native -Wall -ggdb -pthread -DMSGS=1000 -DNCAND=8 -DMIXERS=1 -DPARTIES=1 -Ddiscrete_gaussian=discrete_gaussian_e -c vericrypt.c -o vericrypt_v.o
+vericrypt.c: In function ‘void vericrypt_hash(uint8_t*, publickey_t*, fmpz_mod_poly_struct (*)[1], fmpz_mod_poly_struct*, veritext_t*, ciphertext_t*, fmpz_mod_poly_struct*)’:
+vericrypt.c:255:25: warning: unused variable ‘ctx’ [-Wunused-variable]
+  255 |         fmpz_mod_ctx_t *ctx = encrypt_large_modulus_ctx();
+      |                         ^~~
+vericrypt.c:257:15: warning: unused variable ‘str’ [-Wunused-variable]
+  257 |         char *str = NULL;
+      |               ^~~
+g++ -O3 -march=native -mtune=native -Wall -ggdb -pthread -DMSGS=1000 -DNCAND=8 -DMIXERS=1 -DPARTIES=1 -c encrypt.c -o encrypt.o
+g++ -O3 -march=native -mtune=native -Wall -ggdb -pthread -DMSGS=1000 -DNCAND=8 -DMIXERS=1 -DPARTIES=1 -DSIGMA_PARAM=SIGMA_E \
+	-Ddiscrete_gaussian=discrete_gaussian_e -c gaussian_ct.cpp -o gaussian_ev.o
+gcc -O3 -march=native -mtune=native -Wall -Wextra -ggdb -I ../lazer -c validity.c -o validity.o
+g++ -O3 -march=native -mtune=native -Wall -ggdb -pthread -DMSGS=1000 -DNCAND=8 -DMIXERS=1 -DPARTIES=1 -DSIGMA_PARAM=SIGMA_C -c gaussian_ct.cpp -o gaussian_c.o
+g++ -O3 -march=native -mtune=native -Wall -ggdb -pthread -DMSGS=1000 -DNCAND=8 -DMIXERS=1 -DPARTIES=1 -DSIGMA_PARAM=SIGMA_S \
+	-Ddiscrete_gaussian=discrete_gaussian_small -c gaussian_ct.cpp -o gaussian_s.o
+g++ -O3 -march=native -mtune=native -Wall -ggdb -pthread -DMSGS=1000 -DNCAND=8 -DMIXERS=1 -DPARTIES=1 voting.c commit.c serial.c sha224-256.c vericrypt_v.o encrypt.o gaussian_c.o gaussian_s.o gaussian_ev.o validity.o fastrandombytes.c randombytes.c test.c bench.c cpucycles.c -o voting -lflint -lgmp ../lazer/liblazer.a ../lazer/third_party/hexl-development/build/hexl/lib64/libhexl.a -lmpfr -lgmp -lstdc++
+sha224-256.c: In function ‘int SHA256Input(SHA256Context*, const uint8_t*, unsigned int)’:
+sha224-256.c:68:58: warning: suggest parentheses around assignment used as truth value [-Wparentheses]
+   68 |   (addTemp = (context)->Length_Low, (context)->Corrupted =  \
+      |                                     ~~~~~~~~~~~~~~~~~~~~~^~~~
+   69 |     ((((context)->Length_Low += (length)) < addTemp) &&     \
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   70 |      (++(context)->Length_High == 0)) ? shaInputTooLong :   \
+      |      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   71 |     (context)->Corrupted)
+      |     ~~~~~~~~~~~~~~~~~~~~                                  
+sha224-256.c:245:22: note: in expansion of macro ‘SHA224_256AddLength’
+  245 |                 if (!SHA224_256AddLength(context, 8 * n) &&
+      |                      ^~~~~~~~~~~~~~~~~~~
+sha224-256.c:68:58: warning: suggest parentheses around assignment used as truth value [-Wparentheses]
+   68 |   (addTemp = (context)->Length_Low, (context)->Corrupted =  \
+      |                                     ~~~~~~~~~~~~~~~~~~~~~^~~~
+   69 |     ((((context)->Length_Low += (length)) < addTemp) &&     \
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   70 |      (++(context)->Length_High == 0)) ? shaInputTooLong :   \
+      |      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   71 |     (context)->Corrupted)
+      |     ~~~~~~~~~~~~~~~~~~~~                                  
+sha224-256.c:254:22: note: in expansion of macro ‘SHA224_256AddLength’
+  254 |                 if (!SHA224_256AddLength(context, 8) &&
+      |                      ^~~~~~~~~~~~~~~~~~~

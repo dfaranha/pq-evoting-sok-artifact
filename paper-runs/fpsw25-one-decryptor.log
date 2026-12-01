@@ -1,0 +1,57 @@
+
+** End-to-end test of cumulative voting with homomorphic tallying:
+
+    1000 voters, 8 candidates, at most 1 votes to one, 1 votes each
+    ballot proof: 766.017 KiB as published (1120.06 KiB in memory)
+
+Testing if every ballot proof is published as bytes...                        [PASS]
+Testing if the board accepts every voter's ballot proof...                    [PASS]
+Testing if a published ballot proof with a byte appended is refused...        [PASS]
+Testing if a published ballot proof with a response past its bound is refused...[PASS]
+Testing if a ballot proof moved to another voter is rejected...               [PASS]
+Testing if a ballot proof moved to another election is rejected...            [PASS]
+Testing if the board rejects a second ballot from the same voter...           [PASS]
+Testing if a ballot over the vote budget is rejected...                       [PASS]
+Testing if a ballot with more than LC votes to one candidate is rejected...   [PASS]
+Testing if a ballot with a vote past the last candidate is rejected...        [PASS]
+Testing if a ballot changed after its proof is rejected...                    [PASS]
+Testing if the decrypted tally is the votes cast...                           [PASS]
+Testing if the decryption proof is published as bytes...                      [PASS]
+Testing if the proof of correct decryption verifies...                        [PASS]
+Testing if a published decryption proof with a byte appended is refused...    [PASS]
+Testing if the decryption proof does not verify for another tally...          [PASS]
+Testing if the decryption proof does not verify for another ciphertext...     [PASS]
+Testing if a shortness proof with a challenge of its own is rejected...       [PASS]
+Testing if a linear proof with a challenge of its own is rejected...          [PASS]
+Testing if a shortness proof with a long noise row is rejected...             [PASS]
+
+    tally: 114 132 130 97 130 134 136 127
+    log2 of the tally's noise: 36.0171
+    timing, wall clock: keys 0.0191205 s; voting 41.2722 s, 41.2722 ms per ballot; board check 29.9666 s, 29.9666 ms per ballot
+    timing: decryption 0.146828 ms; its proof 2.79724 s to prove, 0.268478 s to verify
+    sizes: ballot proof (ciphertext included) 766.017 KiB; decryption proof 16437.3 KiB
+
+All checks passed: 20 of 20
+	Command being timed: "taskset -c 8 ./election"
+	User time (seconds): 76.83
+	System time (seconds): 0.13
+	Percent of CPU this job got: 99%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:16.97
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 150444
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 68567
+	Voluntary context switches: 1
+	Involuntary context switches: 72
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 8
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

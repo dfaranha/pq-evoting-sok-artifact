@@ -1,0 +1,20 @@
+rm -rf obj vericrypt election verdec-test verdec-oracle
+mkdir -p obj
+gcc -O3 -march=native -mtune=native -Wall -I lib -c lib/fips202.c -o obj/fips202.o
+gcc -O3 -march=native -mtune=native -Wall -I lib -c lib/sp800-185.c -o obj/sp800-185.o
+gcc -O3 -march=native -mtune=native -Wall -I lib -c lib/cpucycles.c -o obj/cpucycles.o
+g++ -std=c++17 -O3 -march=native -mtune=native -Wall -I include -I lib -c src/verdec_bridge.cpp -o obj/verdec_bridge.o
+g++ -std=c++17 -O3 -march=native -mtune=native -Wall -I include -I lib -DMSGS=1000 -DNCAND=8 -DLC=1 -DLS=1 -DMIXERS=0 -DPARTIES=1 election.cpp src/vericrypt.cpp obj/fips202.o obj/sp800-185.o obj/cpucycles.o \
+	obj/verdec_bridge.o -o election -lgmpxx -lgmp -lm
+In file included from include/vericrypt.hpp:22,
+                 from election.cpp:34:
+include/BGV.hpp: In instantiation of ‘double BGV::noise(const SK&, const PK&, const C&) [with SK = sk_t; PK = pk_t; C = ciphertext_t]’:
+election.cpp:363:59:   required from here
+  363 |         cout << "\n    log2 of the tally's noise: " << BGV::noise(sk, pk, tally) << "\n";
+      |                                                        ~~~~~~~~~~^~~~~~~~~~~~~~~
+include/BGV.hpp:381:45: warning: unused variable ‘tmpMax2’ [-Wunused-variable]
+  381 |         P::signed_value_type tmp, tmpMax=0, tmpMax2=0;
+      |                                             ^~~~~~~
+include/BGV.hpp:383:16: warning: unused variable ‘logMax2’ [-Wunused-variable]
+  383 |         double logMax2 = 0.0;
+      |                ^~~~~~~

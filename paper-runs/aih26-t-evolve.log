@@ -1,0 +1,104 @@
+
+** End-to-end test of T-EVOLVE (threshold, homomorphic tally):
+
+    1000 voters (+2 dishonest), 8 candidates, 1-of-L votes; n = 4 authorities, t = 3
+Testing if the parameters are the SoK's set (d = 8, q = 2^41 - 111)...        [PASS]
+    d = 8, q = 2199023255441 (41 bits), mu = 24, sigma_J = 2^15.98
+Testing if the encryption's ring R'_{q'} (N' = 2048, q' = 9123495937) initializes...[PASS]
+Testing if the NTT product in R'_{q'} equals the schoolbook product...        [PASS]
+Testing if every authority's keys read back from their bytes (VerKey)...      [PASS]
+Testing if a key with a coefficient >= q' fails VerKey...                     [PASS]
+Testing if a seed encrypted to authority 1 decrypts with its key...           [PASS]
+Testing if it does not decrypt with the key of another label...               [PASS]
+Testing if the ballot with a wrong seed for authority 2 passes the board (its proof does not cover the seed)...[PASS]
+Testing if the ballot with a bad ciphertext for authority 3 passes the board...[PASS]
+Testing if every voter's ballot is made and published as bytes...             [PASS]
+Testing if the board accepts every voter's ballot from its bytes...           [PASS]
+Testing if a ballot's bytes posted by another voter are refused...            [PASS]
+Testing if a ballot moved to another voter (its identity rewritten) is refused...[PASS]
+Testing if a ballot moved to another election (same seed and parameters) is refused...[PASS]
+Testing if (without tv_pub_bind, a ballot of one election verifies in another with the same seed)...[PASS]
+Testing if a ballot with a commitment altered after its proof is refused...   [PASS]
+Testing if a ballot with a seed ciphertext altered after its proof is refused...[PASS]
+Testing if a ballot with a response altered after its proof is refused...     [PASS]
+Testing if a ballot with a byte appended is refused...                        [PASS]
+Testing if a truncated ballot is refused...                                   [PASS]
+Testing if the unaltered ballot is accepted by the empty board...             [PASS]
+Testing if a replay of the same ballot is refused...                          [PASS]
+Testing if a second, valid ballot from a voter who has voted is refused...    [PASS]
+Testing if a vote for two candidates is refused by the prover and its forged proof by the board...[PASS]
+Testing if a blank vote (no candidate) is refused by the prover and its forged proof by the board...[PASS]
+Testing if a vote of 2 for one candidate and -1 for another (weight 1) is refused by the prover and its forged proof by the board...[PASS]
+Testing if a vote of -1, 1, 1 (weight 1, not binary) is refused by the prover and its forged proof by the board...[PASS]
+Testing if authority 2 complains about the wrong seed and 3 about the bad ciphertext, no one else...[PASS]
+Testing if both complaints verify from their public evidence (Judge, then the share check)...[PASS]
+Testing if a complaint of authority 1 against an honest ballot, with its true key, is rejected...[PASS]
+Testing if a complaint with a key that is not valid for the label is rejected (Judge fails)...[PASS]
+Testing if authority 2's complaint posted as authority 1's is rejected...     [PASS]
+Testing if authority 2's complaint posted by authority 1 is rejected...       [PASS]
+Testing if the accepted ballots are exactly the NV honest ones...             [PASS]
+    aggregation: fanin=30 k=500 ell=517 kappa=4 C2=signed logQ=64 E=6 (open 3, zero 3) nodes=1037
+  T1=2^17.05 T2=2^17.30 sigma1=2^21.86 sigma2=2^22.12
+    tally round 1: authorities with a non-aborting attempt: 1 2 3 4
+Testing if every authority builds its tree and round-1 message...             [PASS]
+Testing if every round-1 message reads back from its bytes...                 [PASS]
+Testing if at least t authorities complete round 2...                         [PASS]
+Testing if every successful authority's round-2 message reads back from its bytes...[PASS]
+Testing if VerAgg accepts every successful authority's messages...            [PASS]
+Testing if every quorum of t verified authorities combines to the votes cast...[PASS]
+Testing if Verify accepts the tally with its quorum...                        [PASS]
+Testing if an authority's response Z1 with one entry changed is rejected by VerAgg...[PASS]
+Testing if an authority's response Z2 with one entry changed is rejected by VerAgg...[PASS]
+Testing if an authority's root opening changed is rejected by VerAgg...       [PASS]
+Testing if an authority's announced attempt changed is rejected by VerAgg...  [PASS]
+Testing if the unaltered messages, decoded again, are accepted (control)...   [PASS]
+Testing if an authority's round-2 bytes with a bit flipped are refused or rejected...[PASS]
+Testing if an authority's column sum V changed (one vote moved) is rejected by VerAgg...[PASS]
+Testing if (that V would have changed the combined tally)...                  [PASS]
+Testing if an authority's committed first messages h changed are rejected by VerAgg...[PASS]
+Testing if an authority's messages posted as another authority's are rejected by VerAgg...[PASS]
+Testing if an authority's messages verified against another BB_1 (tally round) are rejected...[PASS]
+Testing if an aggregation checked against the board without its last ballot is rejected...[PASS]
+Testing if a tally with one count changed is rejected...                      [PASS]
+Testing if a tally from t - 1 authorities is rejected...                      [PASS]
+Testing if (t - 1 column sums interpolate to no valid tally)...               [PASS]
+Testing if a tally from a quorum with a repeated authority is rejected...     [PASS]
+Testing if a tally whose quorum includes an authority that failed VerAgg is rejected...[PASS]
+
+    tally: 131 124 101 118 147 122 139 118 (1000 accepted ballots; votes cast: 131 124 101 118 147 122 139 118)
+    setup, per authority: master key h 8.5 KiB; label keys 8.5 KiB per voter (stand-in, see eo.h), 8.32 MiB for the roll; keys 0.46 s (0.46 ms per voter, 1.000 samples per key)
+    sizes, per ballot: 426.5 KiB = commitments 102.5 + seed ciphertexts 38.2 (4 x 9792 B) + proof 285.8 + identity 0.008
+    timing, per ballot: cast 116.6 ms (of which seed encryption 0.97 ms; 3.05 attempts on average); board (decode, verify) 28.3 ms
+    timing, checking phase per authority: 2.56 s, 2.55 ms per ballot (read c_k and e_k, user key 0.27 ms, decrypt, check_share)
+    complaints: 2, evidence 5.3 KiB each on average; VerComplaint 1.6 ms each
+    aggregation: 1 tally round(s); 4 of 4 authorities succeeded in the last
+    timing, aggregation per authority per round: round 1 25.85 s, round 2 7.48 s (encoding included)
+    timing, VerAgg per authority (decoding included) 6.35 s; combine 0.018 ms per quorum (4 quorums)
+    sizes, per authority: round 1 768.9 KiB per round, round 2 76150.2 KiB; 76.9 KiB per ballot
+    total per vote: ballot 426.5 KiB + 4 x 76.9 KiB (authorities) = 734.2 KiB
+    wall time 386.3 s; peak memory 1.72 GB
+
+All checks passed: 58 of 58
+	Command being timed: "taskset -c 13 ./build/election -nv 1000 -L 8"
+	User time (seconds): 383.49
+	System time (seconds): 2.86
+	Percent of CPU this job got: 99%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 6:26.39
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 1805252
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 1682651
+	Voluntary context switches: 1
+	Involuntary context switches: 2437
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 48
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

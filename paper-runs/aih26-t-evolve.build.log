@@ -1,0 +1,2 @@
+mkdir -p build
+gcc -O3 -march=native -std=gnu11 -Wall -Wextra -Wno-unused-function -Iinclude '-DGIT_COMMIT="unknown"' '-DBUILD_FLAGS="gcc -O3 -march=native"' -DMSGS=32 -DNCAND=8 -o build/election election/election.c src/keccak.c src/ring.c src/sample.c src/params.c src/bdlop.c src/shamir.c src/codec.c src/ballot.c src/agg.c src/tally.c src/evolve.c src/eo.c -lm
