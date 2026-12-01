@@ -1,0 +1,277 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Anonymous <anonymous@example.org>
+Date: Thu, 1 Jan 1970 00:00:00 +0000
+Subject: [PATCH 16/20] lin-proofs, lnp-tbox: retry toolbox proofs that fail
+ the verifier's bounds
+
+An honest toolbox proof failed verification with probability up to about
+2^-3 (the codegen's "correctness error"), and neither lin_prover_prove nor
+lnp_tbox_prove reported it, so every caller had to verify its own proofs
+and retry. The two provers now check the only bounds an honest proof can
+fail, those on the masked openings (l2 of z1 as lnp_quad_verify, l2 of z3
+and linf of z4 as __lnp_tbox_check_z34; lnp_tbox_norms_ok), and make the
+proof again from the same commitment and transcript hash until they pass,
+up to LNP_TBOX_PROVE_ATTEMPTS = 128 attempts. Attempt 0 uses the caller's
+seed and attempt i > 0 SHAKE128("lazer/prove-attempt" || seed || i), so a
+proof that passes at once is unchanged, byte for byte. The check depends
+only on the openings, which rejection sampling makes independent of the
+witness, so retrying keeps the proofs zero-knowledge. lnp_tbox_prove now
+returns whether the proof passed (0 only if all attempts fail).
+
+A reproducer (r3_complete, 64 witness elements bounded in l2): 0 of 200
+honest proofs fail to verify, against 6 of 60 before. make check: 24 of 25
+(sage-test.sh needs sage). lattice-verifiable-mixnet improved (64 votes,
+whose mixing proof calls lnp_tbox_prove directly): 42/42.
+---
+ src/lazer-in2.h  |   9 ++-
+ src/lin-proofs.c | 142 ++++++++++++++++++++++++++++++++++++++++++++++-
+ src/lnp-tbox.c   |  42 +++++++++++++-
+ 3 files changed, 186 insertions(+), 7 deletions(-)
+
+diff --git a/src/lazer-in2.h b/src/lazer-in2.h
+index f66fa69..6108798 100644
+--- a/src/lazer-in2.h
++++ b/src/lazer-in2.h
+@@ -1499,7 +1499,14 @@ int lnp_quad_eval_verify (uint8_t hash[32], polyvec_t h, poly_t c,
+                           poly_ptr rprime0i[], unsigned int M,
+                           const lnp_quad_eval_params_t params);
+ 
+-void lnp_tbox_prove (uint8_t hash[32], polyvec_t tB, polyvec_t h, poly_t c,
++/* Number of attempts of a toolbox proof (see _lnp_tbox_prove, lin-proofs.c):
++ * one fails with probability about 2^-3 at most, so all do below 2^-256. */
++#define LNP_TBOX_PROVE_ATTEMPTS 128
++int lnp_tbox_norms_ok (polyvec_t z1, polyvec_t z3, polyvec_t z4,
++                       const lnp_tbox_params_t params);
++void lnp_tbox_attempt_seed (uint8_t out[32], const uint8_t seed[32],
++                            unsigned int i);
++int lnp_tbox_prove (uint8_t hash[32], polyvec_t tB, polyvec_t h, poly_t c,
+                      polyvec_t z1, polyvec_t z21, polyvec_t hint, polyvec_t z3,
+                      polyvec_t z4, polyvec_t s1, polyvec_t m, polyvec_t s2,
+                      polyvec_t tA2, polymat_t A1, polymat_t A2prime,
+diff --git a/src/lin-proofs.c b/src/lin-proofs.c
+index 4c69d0f..4d1819d 100644
+--- a/src/lin-proofs.c
++++ b/src/lin-proofs.c
+@@ -194,6 +194,100 @@ ___check_coeff0 (UNUSED spolymat_ptr Rprime2i[],
+ }
+ #endif
+ 
++/*
++ * Whether the masked openings of a toolbox proof are within the verifier's
++ * bounds: l2(z1) as in lnp_quad_verify, l2(z3) and linf(z4) as in
++ * __lnp_tbox_check_z34. They are the only checks of the verifier that an
++ * honest proof can fail: the challenge is recovered from the hints (they give
++ * HighBits(w + z) - HighBits(w)), the hints are centred below m/2, the low
++ * bits' norm is bounded by abdlop_prove's own rejection loop, and the zero
++ * coefficients and the equations hold by construction. The norms are taken
++ * on copies, centred as the proof encodes them.
++ */
++int
++lnp_tbox_norms_ok (polyvec_t z1, polyvec_t z3, polyvec_t z4,
++                   const lnp_tbox_params_t params)
++{
++  abdlop_params_srcptr quad = params->quad_eval->quad_many;
++  polyring_srcptr Rq = quad->ring;
++  const unsigned int d = polyring_get_deg (Rq);
++  const unsigned int nlimbs = int_get_nlimbs (polyring_get_mod (Rq));
++  INT_T (l2sqr, 2 * nlimbs);
++  INT_T (bnd, 2 * nlimbs);
++  INT_T (linf, nlimbs);
++  INT_T (tmp, 1);
++  polyvec_t zc;
++  int ok = 1;
++
++  /* l2(z1)^2 <= 1.55^2 * 2^(2 log2stdev1) * 2 m1 d, as lnp_quad_verify */
++  int_set_i64 (tmp, 400);
++  int_set_i64 (bnd, 2 * quad->m1 * d * 962);
++  int_lshift (bnd, bnd, 2 * quad->log2stdev1);
++  int_div (bnd, tmp, bnd, tmp);
++  polyvec_alloc (zc, Rq, polyvec_get_nelems (z1));
++  polyvec_set (zc, z1);
++  polyvec_fromcrt (zc);
++  polyvec_mod (zc, zc);
++  polyvec_redc (zc, zc);
++  polyvec_l2sqr (l2sqr, zc);
++  ok &= int_le (l2sqr, bnd);
++  polyvec_free (zc);
++
++  if (ok && params->nex > 0)
++    {
++      polyvec_alloc (zc, Rq, polyvec_get_nelems (z3));
++      polyvec_set (zc, z3);
++      polyvec_fromcrt (zc);
++      polyvec_mod (zc, zc);
++      polyvec_redc (zc, zc);
++      polyvec_l2sqr (l2sqr, zc);
++      ok &= !int_gt (l2sqr, params->Bz3sqr);
++      polyvec_free (zc);
++    }
++  if (ok && params->nprime > 0)
++    {
++      polyvec_alloc (zc, Rq, polyvec_get_nelems (z4));
++      polyvec_set (zc, z4);
++      polyvec_fromcrt (zc);
++      polyvec_mod (zc, zc);
++      polyvec_redc (zc, zc);
++      polyvec_linf (linf, zc);
++      ok &= !int_gt (linf, params->Bz4);
++      polyvec_free (zc);
++    }
++  return ok;
++}
++
++/*
++ * The seed of attempt i of a toolbox proof: the caller's seed for i = 0 (so a
++ * proof that passes at once is the same as without retries), else
++ * SHAKE128("lazer/prove-attempt" || seed || i).
++ */
++void
++lnp_tbox_attempt_seed (uint8_t out[32], const uint8_t seed[32],
++                       unsigned int i)
++{
++  static const char dom[] = "lazer/prove-attempt";
++  shake128_state_t hstate;
++  uint8_t ibuf[4];
++
++  if (i == 0)
++    {
++      memcpy (out, seed, 32);
++      return;
++    }
++  ibuf[0] = i & 0xff;
++  ibuf[1] = (i >> 8) & 0xff;
++  ibuf[2] = (i >> 16) & 0xff;
++  ibuf[3] = (i >> 24) & 0xff;
++  shake128_init (hstate);
++  shake128_absorb (hstate, (const uint8_t *)dom, sizeof (dom) - 1);
++  shake128_absorb (hstate, seed, 32);
++  shake128_absorb (hstate, ibuf, 4);
++  shake128_squeeze (hstate, out, 32);
++  shake128_clear (hstate);
++}
++
+ /*
+  * hash hash of tA1, tB
+  * s1 = (s1_,upsilon)
+@@ -202,9 +296,9 @@ ___check_coeff0 (UNUSED spolymat_ptr Rprime2i[],
+  * R2,r1,r0 are N+2+lambda/2 arrays
+  * R2 is 2*(m1+l)+lambda x 2*(m1+l)+lambda
+  */
+-void
+-_lnp_tbox_prove (uint8_t hash[32], polyvec_t tB, polyvec_t h, poly_t c,
+-                 polyvec_t z1, polyvec_t z21, polyvec_t hint, polyvec_t z3,
++static void
++__lin_tbox_prove_attempt (uint8_t hash[32], polyvec_t tB, polyvec_t h,
++                 poly_t c, polyvec_t z1, polyvec_t z21, polyvec_t hint, polyvec_t z3,
+                  polyvec_t z4, polyvec_t s1, polyvec_t m, polyvec_t s2,
+                  polyvec_t tA2, polymat_t A1, polymat_t A2prime,
+                  polymat_t Bprime, const unsigned int *const *const Es,
+@@ -767,6 +861,48 @@ _lnp_tbox_prove (uint8_t hash[32], polyvec_t tB, polyvec_t h, poly_t c,
+   DEBUG_PRINTF (DEBUG_PRINT_FUNCTION_RETURN, "%s", "_lnp_tbox_prove end");
+ }
+ 
++/*
++ * A toolbox proof that passes the verifier. One attempt fails the bounds on
++ * the masked openings with small probability (the codegen's "correctness
++ * error"), which the attempt does not report; the proof is then made again,
++ * from the same commitment and transcript hash, with the next attempt's seed.
++ * The check is a function of the openings alone, which rejection sampling
++ * has made independent of the witness, so retrying keeps the proof
++ * zero-knowledge. Returns 0 if LNP_TBOX_PROVE_ATTEMPTS attempts all fail
++ * (probability below 2^-256 for the generated parameters), with the last
++ * attempt's proof in the outputs.
++ */
++int
++_lnp_tbox_prove (uint8_t hash[32], polyvec_t tB, polyvec_t h, poly_t c,
++                 polyvec_t z1, polyvec_t z21, polyvec_t hint, polyvec_t z3,
++                 polyvec_t z4, polyvec_t s1, polyvec_t m, polyvec_t s2,
++                 polyvec_t tA2, polymat_t A1, polymat_t A2prime,
++                 polymat_t Bprime, const unsigned int *const *const Es,
++                 const unsigned int *Es_nrows,
++                 const unsigned int *const *const Em,
++                 const unsigned int *Em_nrows, const unsigned int *const Ps,
++                 const unsigned int Ps_nrows, polymat_t Ds, polymat_t Dm,
++                 polyvec_t u, const uint8_t seed[32],
++                 const lnp_tbox_params_t params)
++{
++  uint8_t hash0[32], seedi[32];
++  unsigned int i;
++  int ok = 0;
++
++  memcpy (hash0, hash, 32);
++  for (i = 0; i < LNP_TBOX_PROVE_ATTEMPTS && !ok; i++)
++    {
++      memcpy (hash, hash0, 32);
++      lnp_tbox_attempt_seed (seedi, seed, i);
++      __lin_tbox_prove_attempt (hash, tB, h, c, z1, z21, hint, z3, z4, s1, m,
++                                s2, tA2, A1, A2prime, Bprime, Es, Es_nrows, Em,
++                                Em_nrows, Ps, Ps_nrows, Ds, Dm, u, seedi,
++                                params);
++      ok = lnp_tbox_norms_ok (z1, z3, z4, params);
++    }
++  return ok;
++}
++
+ int
+ _lnp_tbox_verify (uint8_t hash[32], polyvec_t h, poly_t c, polyvec_t z1,
+                   polyvec_t z21, polyvec_t hint, polyvec_t z3, polyvec_t z4,
+diff --git a/src/lnp-tbox.c b/src/lnp-tbox.c
+index fa79d96..59de071 100644
+--- a/src/lnp-tbox.c
++++ b/src/lnp-tbox.c
+@@ -167,9 +167,9 @@ __check_coeff0 (UNUSED spolymat_ptr Rprime2i[], UNUSED spolyvec_ptr rprime1i[],
+  * R2,r1,r0 are N+2+lambda/2 arrays
+  * R2 is 2*(m1+l)+lambda x 2*(m1+l)+lambda
+  */
+-void
+-lnp_tbox_prove (uint8_t hash[32], polyvec_t tB, polyvec_t h, poly_t c,
+-                polyvec_t z1, polyvec_t z21, polyvec_t hint, polyvec_t z3,
++static void
++__lnp_tbox_prove_attempt (uint8_t hash[32], polyvec_t tB, polyvec_t h,
++                poly_t c, polyvec_t z1, polyvec_t z21, polyvec_t hint, polyvec_t z3,
+                 polyvec_t z4, polyvec_t s1, polyvec_t m, polyvec_t s2,
+                 polyvec_t tA2, polymat_t A1, polymat_t A2prime,
+                 polymat_t Bprime, spolymat_ptr R2[], spolyvec_ptr r1[],
+@@ -834,6 +834,42 @@ lnp_tbox_prove (uint8_t hash[32], polyvec_t tB, polyvec_t h, poly_t c,
+   DEBUG_PRINTF (DEBUG_PRINT_FUNCTION_RETURN, "%s", "lnp_tbox_prove end");
+ }
+ 
++/*
++ * A toolbox proof that passes the verifier: attempts as __lnp_tbox_prove_attempt
++ * until the masked openings are within the verifier's bounds, as
++ * _lnp_tbox_prove in lin-proofs.c (see there). Returns 0 if
++ * LNP_TBOX_PROVE_ATTEMPTS attempts all fail, with the last one's proof.
++ */
++int
++lnp_tbox_prove (uint8_t hash[32], polyvec_t tB, polyvec_t h, poly_t c,
++                polyvec_t z1, polyvec_t z21, polyvec_t hint, polyvec_t z3,
++                polyvec_t z4, polyvec_t s1, polyvec_t m, polyvec_t s2,
++                polyvec_t tA2, polymat_t A1, polymat_t A2prime,
++                polymat_t Bprime, spolymat_ptr R2[], spolyvec_ptr r1[],
++                unsigned int N, spolymat_ptr R2prime[], spolyvec_ptr r1prime[],
++                poly_ptr r0prime[], unsigned int M, polymat_ptr Es[],
++                polymat_ptr Em[], polyvec_ptr v[], polymat_t Ps, polymat_t Pm,
++                polyvec_t f, polymat_t Ds, polymat_t Dm, polyvec_t u,
++                const uint8_t seed[32], const lnp_tbox_params_t params)
++{
++  uint8_t hash0[32], seedi[32];
++  unsigned int i;
++  int ok = 0;
++
++  memcpy (hash0, hash, 32);
++  for (i = 0; i < LNP_TBOX_PROVE_ATTEMPTS && !ok; i++)
++    {
++      memcpy (hash, hash0, 32);
++      lnp_tbox_attempt_seed (seedi, seed, i);
++      __lnp_tbox_prove_attempt (hash, tB, h, c, z1, z21, hint, z3, z4, s1, m,
++                                s2, tA2, A1, A2prime, Bprime, R2, r1, N,
++                                R2prime, r1prime, r0prime, M, Es, Em, v, Ps,
++                                Pm, f, Ds, Dm, u, seedi, params);
++      ok = lnp_tbox_norms_ok (z1, z3, z4, params);
++    }
++  return ok;
++}
++
+ int
+ lnp_tbox_verify (uint8_t hash[32], polyvec_t h, poly_t c, polyvec_t z1,
+                  polyvec_t z21, polyvec_t hint, polyvec_t z3, polyvec_t z4,

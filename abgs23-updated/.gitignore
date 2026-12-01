@@ -1,0 +1,17 @@
+# Build outputs
+obj/
+bdlop
+bgv
+shuffle
+pismall
+pibnd
+voting
+/improved
+*.o
+*.d
+
+# The other branches build NFLlib out of tree into deps/; this one does not use it
+deps/
+
+# Stray benchmark output
+saida.txt

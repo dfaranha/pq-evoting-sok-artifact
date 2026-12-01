@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Anonymous <anonymous@example.org>
+Date: Thu, 1 Jan 1970 00:00:00 +0000
+Subject: [PATCH 08/20] lnp-tbox-codegen: let the parameter file set the target
+ root Hermite factor
+
+DELTA128 = 1.0044 is fixed, and lin-codegen re-runs this script with its
+own globals, so a statement could not ask for more. A parameter file may
+now set DELTA_TARGET; without it the target is 1.0044 as before. The
+lattice-estimator puts 1.0044 at about 102 bits core-SVP for a 64-degree
+ring at an 84-bit modulus; 1.0036 reaches 136-141 bits there.
+---
+ scripts/lnp-tbox-codegen.sage | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/scripts/lnp-tbox-codegen.sage b/scripts/lnp-tbox-codegen.sage
+index 02ffa67..8748cfb 100644
+--- a/scripts/lnp-tbox-codegen.sage
++++ b/scripts/lnp-tbox-codegen.sage
+@@ -61,7 +61,7 @@ def Bound():
+ 
+ # constants, dont change
+ KAPPA = 128    # security param, bit security
+-DELTA128 = 1.0044  # root hermite factor for 128-bit security
++DELTA128 = globals().get("DELTA_TARGET", 1.0044)  # root hermite factor for 128-bit security; a parameter file may set DELTA_TARGET
+ # number of irreducible factors of X^d + 1 modulo each q_i,  q_i = 2l+1 (mod 4l)
+ L = 2
+ T = 1.64  # for KAPPA=128

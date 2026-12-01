@@ -1,0 +1,128 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Anonymous <anonymous@example.org>
+Date: Thu, 1 Jan 1970 00:00:00 +0000
+Subject: [PATCH 17/20] lnp-tbox: size the accumulation scratch matrices by
+ their content
+
+__schwartz_zippel_accumulate and its unscaled variant allocated three (two)
+sparse n x n scratch matrices for the whole upper triangle, (n^2 - n) / 2 + n
+elements, on every call: cleared on allocation and walked element by
+element on release, they cost more than the sums they hold. A sum of
+sparse matrices has at most as many elements as its terms together, so
+they are now sized by R2i's elements plus the equations' (capped at the
+triangle); the sums, and so the proofs, are unchanged. The spolymat
+copies (scale, scale2, mod, lrot) asserted room for the source's capacity
+where they need room for its elements; they now assert the latter.
+
+lattice-verifiable-mixnet improved, 64 votes: mixing proof
+verification 153-158 to 105 ms a ballot, proving about 25% faster, the
+election 4:51 to 4:00; 42/42. make check: 24 of 25 (sage-test.sh needs
+sage); lnp-tbox, lnp-quad-eval and lnp-quad-many tests also pass with
+assertions enabled.
+---
+ src/lnp-tbox.c | 37 ++++++++++++++++++++++++++++++++-----
+ src/spolymat.c |  8 ++++----
+ 2 files changed, 36 insertions(+), 9 deletions(-)
+
+diff --git a/src/lnp-tbox.c b/src/lnp-tbox.c
+index 59de071..82f698a 100644
+--- a/src/lnp-tbox.c
++++ b/src/lnp-tbox.c
+@@ -2126,6 +2126,29 @@ __shuffleauto2x2submatssparse (spolymat_t a)
+   DEBUG_PRINTF (DEBUG_PRINT_FUNCTION_RETURN, "%s end", __func__);
+ }
+ 
++/*
++ * Room for the sum of R2i and the equations Rprime2i[0..M): the sum of
++ * sparse matrices has at most as many elements as its terms together, so
++ * scratch matrices of this size hold every partial sum. Allocating them for
++ * the whole upper triangle, (n^2 - n) / 2 + n elements, cleared on
++ * allocation and walked on release, cost more than the sums themselves.
++ */
++static unsigned int
++__sum_nelems_bound (spolymat_ptr R2i, spolymat_ptr Rprime2i[], unsigned int M,
++                    unsigned int n)
++{
++  const size_t full = ((size_t)n * n - n) / 2 + n;
++  size_t c = R2i->nelems;
++  unsigned int j;
++
++  for (j = 0; j < M; j++)
++    if (Rprime2i[j] != NULL)
++      c += Rprime2i[j]->nelems;
++  if (c > full)
++    c = full;
++  return c > 0 ? (unsigned int)c : 1;
++}
++
+ static void
+ __schwartz_zippel_accumulate (spolymat_ptr R2i, spolyvec_ptr r1i, poly_ptr r0i,
+                               spolymat_ptr Rprime2i[], spolyvec_ptr rprime1i[],
+@@ -2158,9 +2181,11 @@ __schwartz_zippel_accumulate (spolymat_ptr R2i, spolyvec_ptr r1i, poly_ptr r0i,
+   spolyvec_alloc (u2, Rq, n, n);
+   if (has_r2)
+     {
+-      spolymat_alloc (t0, Rq, n, n, (n * n - n) / 2 + n);
+-      spolymat_alloc (t1, Rq, n, n, (n * n - n) / 2 + n);
+-      spolymat_alloc (t2, Rq, n, n, (n * n - n) / 2 + n);
++      const unsigned int cap = __sum_nelems_bound (R2i, Rprime2i, M, n);
++
++      spolymat_alloc (t0, Rq, n, n, cap);
++      spolymat_alloc (t1, Rq, n, n, cap);
++      spolymat_alloc (t2, Rq, n, n, cap);
+ 
+       /* R2i */
+ 
+@@ -2242,8 +2267,10 @@ __schwartz_zippel_accumulate_ (spolymat_ptr R2i, spolyvec_ptr r1i,
+ 
+   spolyvec_alloc (u0, Rq, n, n);
+   spolyvec_alloc (u2, Rq, n, n);
+-  spolymat_alloc (t0, Rq, n, n, (n * n - n) / 2 + n);
+-  spolymat_alloc (t2, Rq, n, n, (n * n - n) / 2 + n);
++  const unsigned int cap = __sum_nelems_bound (R2i, Rprime2i, M, n);
++
++  spolymat_alloc (t0, Rq, n, n, cap);
++  spolymat_alloc (t2, Rq, n, n, cap);
+ 
+   /* R2i */
+ 
+diff --git a/src/spolymat.c b/src/spolymat.c
+index 95e73cb..6c565e0 100644
+--- a/src/spolymat.c
++++ b/src/spolymat.c
+@@ -218,7 +218,7 @@ spolymat_lrot (spolymat_t r, spolymat_t b, unsigned int n)
+   poly_ptr ri, bi;
+   unsigned int brow, bcol, i;
+ 
+-  ASSERT_ERR (r->nelems_max >= b->nelems_max);
++  ASSERT_ERR (r->nelems_max >= b->nelems); /* b's elements are copied */
+ 
+   r->nelems = 0;
+   _SMAT_FOREACH_ELEM (b, i)
+@@ -241,7 +241,7 @@ spolymat_mod (spolymat_ptr r, spolymat_ptr b)
+   poly_ptr ri, bi;
+   unsigned int brow, bcol, i;
+ 
+-  ASSERT_ERR (r->nelems_max >= b->nelems_max);
++  ASSERT_ERR (r->nelems_max >= b->nelems); /* b's elements are copied */
+ 
+   r->nelems = 0;
+   _SMAT_FOREACH_ELEM (b, i)
+@@ -264,7 +264,7 @@ spolymat_scale (spolymat_t r, const int_t a, spolymat_t b)
+   poly_ptr ri, bi;
+   unsigned int brow, bcol, i;
+ 
+-  ASSERT_ERR (r->nelems_max >= b->nelems_max);
++  ASSERT_ERR (r->nelems_max >= b->nelems); /* b's elements are copied */
+ 
+   r->nelems = 0;
+   _SMAT_FOREACH_ELEM (b, i)
+@@ -287,7 +287,7 @@ spolymat_scale2 (spolymat_t r, poly_t a, spolymat_t b)
+   poly_ptr ri, bi;
+   unsigned int brow, bcol, i;
+ 
+-  ASSERT_ERR (r->nelems_max >= b->nelems_max);
++  ASSERT_ERR (r->nelems_max >= b->nelems); /* b's elements are copied */
+ 
+   r->nelems = 0;
+   _SMAT_FOREACH_ELEM (b, i)

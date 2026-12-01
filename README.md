@@ -1,0 +1,77 @@
+# Artifact: lattice-based e-voting codebases
+
+The codebases benchmarked in the paper, as measured. They share one copy of
+LaZer in `lazer/`; their Makefiles use `../lazer` when it exists, so no
+submodule is needed, and the first build of a program that needs it builds
+LaZer too.
+
+`lazer/` is upstream LaZer with the patches in `lazer-patches/` applied:
+20 patches (correctness, security, performance, build and interface fixes),
+each listed with a one-line summary in `lazer-patches/README.md`, which also
+says how to apply them to upstream LaZer.
+
+| Directory | Scheme | Build | Run |
+|---|---|---|---|
+| `lazer/` | LaZer, with the patches of `lazer-patches/` | `make liblazer.a` | (library) |
+| `abgst21-ctrsa21/` | CT-RSA 2021 shuffle of known values, 128-bit parameters | `make CONFIG="-DMSGS=1000 -DNCAND=8 -DMIXERS=1 -DPARTIES=1" voting` | `./voting` |
+| `abgs23-complete/` | CCS 2023 mix-net, complete protocol | `make CONFIG="-DMSGS=1000 -DNCAND=8 -DMIXERS=4 -DPARTIES=4" voting` | `./voting` |
+| `abgs23-updated/` | CCS 2023 mix-net, updated scheme | `make CONFIG="-DMSGS=1000 -DNCAND=8" improved` | `./improved` |
+| `hss24-ntru/` | CiC 2024 NTRU mix-net, complete protocol | `make CONFIG="-DMSGS=1000 -DNCAND=8 -DMIXERS=4 -DPARTIES=4" ntru_voting` | `./ntru_voting` |
+| `fpsw25-one-decryptor/` | JoC 2025 homomorphic tallying, one decryptor | `cd cumulative_voting && make CONFIG="-DMSGS=1000 -DNCAND=8 -DLC=1 -DLS=1 -DMIXERS=0 -DPARTIES=1" election` | `./election` |
+| `fpsw25-four-trustees/` | JoC 2025 homomorphic tallying, four trustees | `cd cumulative_voting && make CONFIG="-DMSGS=1000 -DNCAND=8 -DLC=1 -DLS=1 -DMIXERS=0 -DPARTIES=4" election` | `./election` |
+| `aih26-t-evolve/` | T-EVOLVE, 128-bit core-SVP parameters | `make election` | `./build/election -nv 1000 -L 8` |
+
+T-EVOLVE's benchmarks (`make`), with `Q=$((2**41 - 111))`:
+
+    ./build/bench_protocol -ballot 4,3,8,1 -d 8 -q $Q -reps 30
+    ./build/bench_protocol -only-agg -nv 1000 -L 8 -d 8 -q $Q
+
+## What the programs print
+
+Every election program runs a full election, from the voters to a verified
+tally, as a sequence of checks: the honest protocol, then attacks that each
+proof must reject. It prints one line per check, ending in `[PASS]` or
+`[FAIL]`, then the tally, the sizes and the timings, and exits non-zero if any
+check failed. T-EVOLVE's `bench_protocol` prints one row per measurement
+(median and interquartile range) and appends it to `results/bench.csv`; its
+tests are `make test`.
+
+Smaller elections: replace `MSGS=1000` (or `-nv 1000`) by 64 or 256. The
+build-time constants are compiled in; after changing `CONFIG`, run `make clean`
+first. The large proofs may need `ulimit -s unlimited` (`hss24-ntru` does). An election of 1000
+votes can take several GB of memory and more than an hour.
+
+Measured on an Intel Xeon Silver 4314 (2.4 GHz, Turbo Boost off), GCC 15.2,
+one core per program, vector instructions capped at AVX2.
+
+## Requirements
+
+GCC with C11 and C++17 support (x86-64; the code is built with
+`-march=native`), GNU make, GMP and MPFR. LaZer's build also needs CMake (for
+its bundled HEXL), `unzip` and `patch`. FLINT 3.1 or later is needed by `abgst21-ctrsa21`,
+`abgs23-complete`, `abgs23-updated` (not by `improved`), `hss24-ntru` and
+`fpsw25-four-trustees`. The CCS 2023 and NTRU codebases also need libquadmath
+(shipped with GCC) and the MPC header (`libmpc-dev`). SageMath is needed only to
+regenerate the LaZer proof parameters or to rerun parameter searches.
+
+## Directories
+
+- `abgst21-ctrsa21/README.md`: the CT-RSA 2021 shuffle, its soundness repair and 128-bit parameters.
+- `abgs23-complete/README.md`: the CCS 2023 mix-net, complete protocol with every proof.
+- `abgs23-updated/README.md`: the updated CCS 2023 scheme (`improved`), module lattices of degree 256 and LaZer proofs throughout.
+- `hss24-ntru/README.md`: the CiC 2024 NTRU mix-net, complete protocol.
+- `fpsw25-one-decryptor/README.md` and `cumulative_voting/README.md` there: the JoC 2025 homomorphic tally with the paper's single decryptor.
+- `fpsw25-four-trustees/README.md` and `cumulative_voting/README.md` there: the same with four trustees and threshold decryption.
+- `aih26-t-evolve/README.md`: T-EVOLVE, the authors' README plus what this copy adds.
+- `lazer/README.md`: LaZer's own documentation.
+- `lazer-patches/README.md`: the patches that turn upstream LaZer into `lazer/`.
+
+## Soundness arguments
+
+The repaired proofs of shuffle are argued in `abgs23-complete/SOUNDNESS.md`,
+which `abgs23-complete` and the inherited binaries of `abgs23-updated` share;
+`hss24-ntru/SOUNDNESS.md` gives what differs for the NTRU ring, and argues
+the zero knowledge of that codebase's provers. The CT-RSA 2021
+repair is argued in `abgst21-ctrsa21/SOUNDNESS.md`, and the mixing proof of
+`improved` in `abgs23-updated/README.md`. These arguments have not been peer
+reviewed.

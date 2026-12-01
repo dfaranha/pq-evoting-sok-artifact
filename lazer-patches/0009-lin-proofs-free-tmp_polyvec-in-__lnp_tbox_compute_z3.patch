@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Anonymous <anonymous@example.org>
+Date: Thu, 1 Jan 1970 00:00:00 +0000
+Subject: [PATCH 09/20] lin-proofs: free tmp_polyvec in __lnp_tbox_compute_z34
+ (F5 for the lin copy)
+
+The linear-proof front end has its own copy of the toolbox prover, with
+the leak F5 fixed in lnp-tbox.c: tmp_polyvec (max(nex, nprime)
+polynomials) was allocated and never freed, 343 KB per proof for
+ntru_voting_impl's ballot proof, 343 MB over a 1000-voter election.
+---
+ src/lin-proofs.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/src/lin-proofs.c b/src/lin-proofs.c
+index 3afbfcb..ea9ee7c 100644
+--- a/src/lin-proofs.c
++++ b/src/lin-proofs.c
+@@ -1732,6 +1732,7 @@ __lnp_tbox_compute_z34 (uint8_t hash[32], polyvec_t tB, polyvec_t z3,
+   polyvec_free (y4);
+   polyvec_free (z3_);
+   polyvec_free (z4_);
++  polyvec_free (tmp_polyvec); /* F5: was leaked on every proof */
+ }
+ 
+ static int

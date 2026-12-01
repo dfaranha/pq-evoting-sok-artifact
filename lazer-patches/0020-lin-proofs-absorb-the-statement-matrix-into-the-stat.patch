@@ -1,0 +1,221 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Anonymous <anonymous@example.org>
+Date: Thu, 1 Jan 1970 00:00:00 +0000
+Subject: [PATCH 20/20] lin-proofs: absorb the statement matrix into the
+ statement hash once
+
+The hash of the toolbox's arp statement is SHAKE128 over the encoding of
+(Ds, Dm, u), recomputed on every lin_prover_prove and lin_verifier_verify.
+Ds and Dm come from the statement matrix A and come first in the encoding,
+and their encoding ends on a byte boundary, so the SHAKE state after them is
+the same for every proof under the same A. Callers that set A once and only
+t per proof re-encoded and re-hashed the unchanged matrix every time.
+
+lin_{prover,verifier}_set_statement_A now absorb (Ds, Dm) once and keep the
+SHAKE state; each hash of the statement copies it and encodes and absorbs
+only u. The hashed bytes are unchanged, so proofs are byte-identical and
+verify under either version. Ds and Dm are still reduced on every hash, as
+before, so they are left in the same representation. The uncached path is
+kept for when the prefix would not end on a byte boundary and for states
+whose Ds, Dm were not set through set_statement_A.
+---
+ src/lazer-in2.h  |   6 +++
+ src/lin-proofs.c | 122 +++++++++++++++++++++++++++++++++++++++++++----
+ 2 files changed, 120 insertions(+), 8 deletions(-)
+
+diff --git a/src/lazer-in2.h b/src/lazer-in2.h
+index aa00007..cbf2631 100644
+--- a/src/lazer-in2.h
++++ b/src/lazer-in2.h
+@@ -675,6 +675,12 @@ typedef struct
+   polyvec_ptr u;
+   /* hashes of (sub)statements */
+   uint8_t hash_arp[32];
++  /* SHAKE state after absorbing the encoding of (Ds, Dm), which precedes u
++     in the hash of the arp statement. Set when the lin front end sets the
++     statement matrix, so that only u is encoded and absorbed per proof. */
++  shake128_state_t hstate_arp_DsDm;
++  polymat_srcptr hstate_arp_Ds, hstate_arp_Dm;
++  int hstate_arp_set;
+   /* init */
+   int statement_l2_set;
+   int statement_bin_set;
+diff --git a/src/lin-proofs.c b/src/lin-proofs.c
+index 829fbf0..f4c2579 100644
+--- a/src/lin-proofs.c
++++ b/src/lin-proofs.c
+@@ -3922,6 +3922,84 @@ _prep_lineqs (polymat_t out, const unsigned *in, unsigned int nrows,
+ }
+ #endif
+ 
++/*
++ * Absorb the encoding of (Ds, Dm) into hstate, the prefix of the encoding
++ * hashed by __lnp_hash_statement_arp. Returns 0 if the prefix does not end
++ * on a byte boundary (the encoding of u would then share a byte with it),
++ * in which case nothing is absorbed.
++ */
++static int
++__lnp_absorb_statement_arp_DsDm (__lnp_state_t state,
++                                 shake128_state_t hstate, polymat_t Ds,
++                                 polymat_t Dm)
++{
++  lnp_tbox_params_srcptr params = state->params;
++  abdlop_params_srcptr tbox = params->tbox;
++  polyring_srcptr Rq = tbox->ring;
++  int_srcptr q = Rq->q;
++  const unsigned int log2q = Rq->log2q;
++  const unsigned int d = Rq->d;
++  const unsigned int Z = params->Z;
++  const unsigned int m1 = tbox->m1 - Z;
++  const unsigned int l = tbox->l;
++  const unsigned int nprime = params->nprime;
++  const size_t buflen = CEIL ((m1 * nprime + l * nprime) * d * log2q, 8) + 1;
++  coder_state_t cstate;
++  size_t len;
++  uint8_t *buf;
++
++  buf = _alloc (buflen);
++
++  coder_enc_begin (cstate, buf);
++  if (Ds != NULL)
++    {
++      polymat_redp (Ds, Ds);
++      coder_enc_urandom4 (cstate, Ds, q, log2q);
++    }
++  if (Dm != NULL)
++    {
++      polymat_redp (Dm, Dm);
++      coder_enc_urandom4 (cstate, Dm, q, log2q);
++    }
++  len = coder_get_offset (cstate);
++  if (len % 8 != 0)
++    {
++      _free (buf, buflen);
++      return 0;
++    }
++  len >>= 3; /* nbits to nbytes */
++  ASSERT_ERR (len <= buflen);
++
++  shake128_absorb (hstate, buf, len);
++
++  _free (buf, buflen);
++  return 1;
++}
++
++/*
++ * Absorb (Ds, Dm) once into state->hstate_arp_DsDm, for the statement matrix
++ * set by the lin front end. Later hashes of the arp statement with the same
++ * Ds, Dm copy this SHAKE state and only encode and absorb u. The caller must
++ * call this again whenever the contents of Ds or Dm change.
++ */
++static void
++__lnp_cache_statement_arp_DsDm (__lnp_state_t state, polymat_t Ds,
++                                polymat_t Dm)
++{
++  state->hstate_arp_set = 0;
++  shake128_init (state->hstate_arp_DsDm);
++  if (__lnp_absorb_statement_arp_DsDm (state, state->hstate_arp_DsDm, Ds, Dm))
++    {
++      state->hstate_arp_Ds = Ds;
++      state->hstate_arp_Dm = Dm;
++      state->hstate_arp_set = 1;
++    }
++  else
++    {
++      shake128_clear (state->hstate_arp_DsDm);
++    }
++}
++
+ static void
+ __lnp_hash_statement_arp (__lnp_state_t state)
+ {
+@@ -3935,8 +4013,12 @@ __lnp_hash_statement_arp (__lnp_state_t state)
+   const unsigned int m1 = tbox->m1 - Z;
+   const unsigned int l = tbox->l;
+   const unsigned int nprime = params->nprime;
++  const int cached = state->hstate_arp_set
++                     && state->Ds == state->hstate_arp_Ds
++                     && state->Dm == state->hstate_arp_Dm;
+   const size_t buflen
+-      = CEIL ((m1 * nprime + l * nprime + nprime) * d * log2q, 8) + 1;
++      = cached ? CEIL (nprime * d * log2q, 8) + 1
++               : CEIL ((m1 * nprime + l * nprime + nprime) * d * log2q, 8) + 1;
+   shake128_state_t hstate;
+   coder_state_t cstate;
+   size_t len;
+@@ -3945,15 +4027,29 @@ __lnp_hash_statement_arp (__lnp_state_t state)
+   buf = _alloc (buflen);
+ 
+   coder_enc_begin (cstate, buf);
+-  if (state->Ds != NULL)
++  if (cached)
+     {
+-      polymat_redp (state->Ds, state->Ds);
+-      coder_enc_urandom4 (cstate, state->Ds, q, log2q);
++      /* (Ds, Dm) were absorbed when they were set and end on a byte
++         boundary, so the bytes absorbed below continue the same message.
++         They are still reduced as in the uncached path, which leaves them
++         in the same representation. */
++      if (state->Ds != NULL)
++        polymat_redp (state->Ds, state->Ds);
++      if (state->Dm != NULL)
++        polymat_redp (state->Dm, state->Dm);
+     }
+-  if (state->Dm != NULL)
++  else
+     {
+-      polymat_redp (state->Dm, state->Dm);
+-      coder_enc_urandom4 (cstate, state->Dm, q, log2q);
++      if (state->Ds != NULL)
++        {
++          polymat_redp (state->Ds, state->Ds);
++          coder_enc_urandom4 (cstate, state->Ds, q, log2q);
++        }
++      if (state->Dm != NULL)
++        {
++          polymat_redp (state->Dm, state->Dm);
++          coder_enc_urandom4 (cstate, state->Dm, q, log2q);
++        }
+     }
+   if (state->u != NULL)
+     {
+@@ -3966,7 +4062,10 @@ __lnp_hash_statement_arp (__lnp_state_t state)
+   ASSERT_ERR (len / 8 <= buflen);
+   len >>= 3; /* nbits to nbytes */
+ 
+-  shake128_init (hstate);
++  if (cached)
++    memcpy (hstate, state->hstate_arp_DsDm, sizeof (shake128_state_t));
++  else
++    shake128_init (hstate);
+   shake128_absorb (hstate, buf, len);
+   shake128_squeeze (hstate, state->hash_arp, 32);
+   shake128_clear (hstate);
+@@ -4230,6 +4329,9 @@ _lnp_verifier_set_statement_arp (_lnp_verifier_state_t state, polymat_t Ds,
+ static void
+ __lnp_clear (__lnp_state_t state)
+ {
++  if (state->hstate_arp_set)
++    shake128_clear (state->hstate_arp_DsDm);
++  state->hstate_arp_set = 0;
+   polymat_free (state->A1);
+   polymat_free (state->A2prime);
+   polymat_free (state->Bprime);
+@@ -4885,6 +4987,8 @@ lin_prover_set_statement_A (lin_prover_state_t state, polymat_t A)
+ {
+   DEBUG_PRINTF (DEBUG_PRINT_FUNCTION_ENTRY, "%s begin", __func__);
+   _lin_set_statement_A (state->state, A);
++  __lnp_cache_statement_arp_DsDm (state->lnp_state->state, state->state->Ds,
++                                  state->state->Dm);
+   DEBUG_PRINTF (DEBUG_PRINT_FUNCTION_RETURN, "%s end", __func__);
+ }
+ 
+@@ -5048,6 +5152,8 @@ lin_verifier_set_statement_A (lin_verifier_state_t state, polymat_t A)
+ {
+   DEBUG_PRINTF (DEBUG_PRINT_FUNCTION_ENTRY, "%s begin", __func__);
+   _lin_set_statement_A (state->state, A);
++  __lnp_cache_statement_arp_DsDm (state->lnp_state->state, state->state->Ds,
++                                  state->state->Dm);
+   DEBUG_PRINTF (DEBUG_PRINT_FUNCTION_RETURN, "%s end", __func__);
+ }
+ 

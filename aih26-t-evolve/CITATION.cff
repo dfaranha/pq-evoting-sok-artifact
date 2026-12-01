@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the paper and the software as below."
+title: "T-EVOLVE: reference implementation"
+authors:
+  - family-names: Alizadeh
+    given-names: Jalal
+    affiliation: "Azerbaijan Technical University"
+license: MIT
+repository-code: "https://github.com/futures1mple/t-evolve-cryptoalg"
+version: "1.1"
+date-released: "2026-10-18"
+preferred-citation:
+  type: report
+  title: "Threshold Post-Quantum E-Voting from Lattice Commitments"
+  authors:
+    - family-names: Alizadeh
+      given-names: Jalal
+      affiliation: "Azerbaijan Technical University"
+    - family-names: Imamverdiyev
+      given-names: Yadigar
+      affiliation: "Azerbaijan Technical University"
+    - family-names: Huseynli
+      given-names: Ali
+      affiliation: "Azerbaijan Technical University"
+  year: 2026
+  publisher:
+    name: "IACR Cryptology ePrint Archive"
+  number: "2026/2500"
+  url: "https://eprint.iacr.org/2026/2500"

@@ -1,0 +1,34 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Anonymous <anonymous@example.org>
+Date: Thu, 1 Jan 1970 00:00:00 +0000
+Subject: [PATCH 04/20] Configure HEXL so that it builds with CMake 4 and lands
+ in lib64
+
+Two problems with the HEXL configure step on a current toolchain:
+
+- CMake 4 refuses projects that ask for compatibility with CMake older
+  than 3.5, and a dependency HEXL fetches (cpu-features) does, so the
+  configure fails. CMAKE_POLICY_VERSION_MINIMUM=3.5 lets it through;
+  older CMake versions ignore the variable.
+- HEXL installs its library under CMAKE_INSTALL_LIBDIR, which is lib on
+  some distributions, while the Makefile and the demos link
+  build/hexl/lib64/libhexl.a. Setting the directory to lib64 makes the
+  build land where every link line looks.
+---
+ Makefile | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/Makefile b/Makefile
+index 0b73b91..e92a3ea 100644
+--- a/Makefile
++++ b/Makefile
+@@ -176,7 +176,8 @@ HEXL_ZIP = $(HEXL_DIR).zip
+ 
+ $(HEXL_DIR): $(HEXL_ZIP)
+ 	cd $(THIRD_PARTY_DIR) && unzip $(HEXL_SUBDIR).zip
+-	cd $(HEXL_DIR) && cmake -S . -B build -DHEXL_BENCHMARK=OFF -DHEXL_TESTING=OFF
++	cd $(HEXL_DIR) && cmake -S . -B build -DHEXL_BENCHMARK=OFF -DHEXL_TESTING=OFF \
++		-DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_INSTALL_LIBDIR=lib64
+ 	cd $(HEXL_DIR) && cmake --build build
+ #	cd $(HEXL_DIR) && cmake -S . -B build -DHEXL_SHARED_LIB=ON
+ #	cd $(HEXL_DIR) && cmake --build build

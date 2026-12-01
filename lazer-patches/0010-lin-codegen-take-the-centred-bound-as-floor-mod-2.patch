@@ -1,0 +1,27 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Anonymous <anonymous@example.org>
+Date: Thu, 1 Jan 1970 00:00:00 +0000
+Subject: [PATCH 10/20] lin-codegen: take the centred bound as floor(mod/2)
+
+P is meant to bound the centred coefficients of a statement mod `mod`,
+and was computed as (mod-1)/2, which is that bound only for odd moduli:
+for an even modulus, such as a statement scaled to hold modulo a product
+with a power of two, it is a non-integer half below it. floor(mod/2) is
+the bound for either parity and is unchanged for odd moduli.
+---
+ scripts/lin-codegen.sage | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/scripts/lin-codegen.sage b/scripts/lin-codegen.sage
+index e3efa15..9a6a33a 100644
+--- a/scripts/lin-codegen.sage
++++ b/scripts/lin-codegen.sage
+@@ -61,7 +61,7 @@ else:
+     wlinf = max(1, max(wl2))
+ 
+ k = deg/d
+-P = (mod-1)/2
++P = floor(mod/2)  # the centred bound; (mod-1)/2 is not an integer for an even mod
+ # t = As+e
+ S = wlinf  # bound on linf(s)
+ E = 0   # bound on linf(e), n/a here

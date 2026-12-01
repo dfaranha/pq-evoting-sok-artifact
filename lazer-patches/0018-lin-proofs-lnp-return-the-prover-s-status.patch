@@ -1,0 +1,221 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Anonymous <anonymous@example.org>
+Date: Thu, 1 Jan 1970 00:00:00 +0000
+Subject: [PATCH 18/20] lin-proofs, lnp: return the prover's status
+
+lin_prover_prove, lin_prover_prove_ctx and lnp_prover_prove discarded the
+result of the toolbox proof's retry loop and returned void, so a caller could
+not tell a proof that passes the verifier's norm checks from one whose
+LNP_TBOX_PROVE_ATTEMPTS attempts all failed, and would publish the latter.
+They now return int: 1 if the proof written passes the verifier's norm
+checks, 0 if the prover gave up (the proof is still written, but does not
+verify). C callers that ignore the result build unchanged. The Python
+wrapper raises RuntimeError on 0 instead of returning a proof that does not
+verify.
+
+make check: 24 of 25 (sage-test.sh needs sage).
+---
+ python/lazer.py            |  6 ++++--
+ python/lazer_cffi_build.py | 10 +++++-----
+ src/lazer-in2.h            | 14 +++++++-------
+ src/lin-proofs.c           | 24 ++++++++++++++++--------
+ src/lnp.c                  |  8 ++++++--
+ 5 files changed, 38 insertions(+), 24 deletions(-)
+
+diff --git a/python/lazer.py b/python/lazer.py
+index f5be9db..6bb7e93 100644
+--- a/python/lazer.py
++++ b/python/lazer.py
+@@ -2741,9 +2741,11 @@ class lin_prover_state_t:
+         proof = ffi.new(f"char[{expected_prooflen}]")
+         prooflen = ffi.new("size_t[1]")
+         if ctx is None:
+-            lib.lin_prover_prove(self.ptr, proof, prooflen, coins)
++            ok = lib.lin_prover_prove(self.ptr, proof, prooflen, coins)
+         else:
+-            lib.lin_prover_prove_ctx(self.ptr, proof, prooflen, coins, ctx, len(ctx))
++            ok = lib.lin_prover_prove_ctx(self.ptr, proof, prooflen, coins, ctx, len(ctx))
++        if ok != 1:
++            raise RuntimeError("lin_prover_prove: all attempts failed the verifier's norm checks.")
+         return ffi.unpack(proof, prooflen[0])
+ 
+ 
+diff --git a/python/lazer_cffi_build.py b/python/lazer_cffi_build.py
+index a4d5171..c59f6b5 100644
+--- a/python/lazer_cffi_build.py
++++ b/python/lazer_cffi_build.py
+@@ -346,11 +346,11 @@ void lin_prover_set_statement_t (lin_prover_state_t state, polyvec_t t);
+ void lin_prover_set_statement (lin_prover_state_t state, polymat_t A,
+                                polyvec_t t);
+ void lin_prover_set_witness (lin_prover_state_t state, polyvec_t w);
+-void lin_prover_prove (lin_prover_state_t state, uint8_t *proof, size_t *len,
+-                       const uint8_t coins[32]);
+-void lin_prover_prove_ctx (lin_prover_state_t state, uint8_t *proof,
+-                           size_t *len, const uint8_t coins[32],
+-                           const uint8_t *ctx, size_t ctxlen);
++int lin_prover_prove (lin_prover_state_t state, uint8_t *proof, size_t *len,
++                      const uint8_t coins[32]);
++int lin_prover_prove_ctx (lin_prover_state_t state, uint8_t *proof,
++                          size_t *len, const uint8_t coins[32],
++                          const uint8_t *ctx, size_t ctxlen);
+ void lin_prover_clear (lin_prover_state_t state);
+ void lin_verifier_init (lin_verifier_state_t state, const uint8_t ppseed[32],
+                         const lin_params_t params);
+diff --git a/src/lazer-in2.h b/src/lazer-in2.h
+index 6108798..aa00007 100644
+--- a/src/lazer-in2.h
++++ b/src/lazer-in2.h
+@@ -1564,8 +1564,8 @@ void lnp_prover_set_statement_arp (lnp_prover_state_t state, polymat_t Ds,
+ void lnp_verifier_set_statement_arp (lnp_verifier_state_t state, polymat_t Ds,
+                                      polymat_t Dm, polyvec_t u);
+ 
+-void lnp_prover_prove (lnp_prover_state_t state_, uint8_t *proof, size_t *len,
+-                       const uint8_t seed[32]);
++int lnp_prover_prove (lnp_prover_state_t state_, uint8_t *proof, size_t *len,
++                      const uint8_t seed[32]);
+ int lnp_verifier_verify (lnp_verifier_state_t state_, const uint8_t *proof,
+                          size_t *len);
+ 
+@@ -1600,11 +1600,11 @@ void lin_prover_set_statement_t (lin_prover_state_t state, polyvec_t t);
+ void lin_prover_set_statement (lin_prover_state_t state, polymat_t A,
+                                polyvec_t t);
+ void lin_prover_set_witness (lin_prover_state_t state, polyvec_t w);
+-void lin_prover_prove (lin_prover_state_t state, uint8_t *proof, size_t *len,
+-                       const uint8_t coins[32]);
+-void lin_prover_prove_ctx (lin_prover_state_t state, uint8_t *proof,
+-                           size_t *len, const uint8_t coins[32],
+-                           const uint8_t *ctx, size_t ctxlen);
++int lin_prover_prove (lin_prover_state_t state, uint8_t *proof, size_t *len,
++                      const uint8_t coins[32]);
++int lin_prover_prove_ctx (lin_prover_state_t state, uint8_t *proof,
++                          size_t *len, const uint8_t coins[32],
++                          const uint8_t *ctx, size_t ctxlen);
+ void lin_prover_clear (lin_prover_state_t state);
+ void lin_verifier_init (lin_verifier_state_t state, const uint8_t ppseed[32],
+                         const lin_params_t params);
+diff --git a/src/lin-proofs.c b/src/lin-proofs.c
+index 4d1819d..829fbf0 100644
+--- a/src/lin-proofs.c
++++ b/src/lin-proofs.c
+@@ -4578,7 +4578,7 @@ __verify_statement (_lnp_prover_state_t state_, const lin_params_t lparam)
+ }
+ #endif
+ 
+-static void
++static int
+ _lin_prover_prove (lin_prover_state_t state__, uint8_t *proof, size_t *len,
+                    const uint8_t seed[32], const uint8_t *ctx, size_t ctxlen)
+ {
+@@ -4592,6 +4592,7 @@ _lin_prover_prove (lin_prover_state_t state__, uint8_t *proof, size_t *len,
+   const uint8_t *seedsubproto = expseed + 32;
+   shake128_state_t hstate;
+   size_t prooflen;
++  int ok;
+   INT_T (lo, 1);
+   INT_T (hi, 1);
+ 
+@@ -4627,7 +4628,7 @@ _lin_prover_prove (lin_prover_state_t state__, uint8_t *proof, size_t *len,
+   abdlop_hashcomm (hash, state->tA1, state->tB, tbox);
+ 
+   /* generate proof */
+-  _lnp_tbox_prove (hash, state->tB, state->h, state->c, state->z1, state->z21,
++  ok = _lnp_tbox_prove (hash, state->tB, state->h, state->c, state->z1, state->z21,
+                    state->hint, state->z3, state->z4, state_->s1, state_->m,
+                    state_->s2, state->tA2, state->A1, state->A2prime,
+                    state->Bprime, linparam->Es, linparam->Es_nrows,
+@@ -4645,6 +4646,7 @@ _lin_prover_prove (lin_prover_state_t state__, uint8_t *proof, size_t *len,
+ 
+   STOPWATCH_STOP (stopwatch_lnp_prover_prove);
+   DEBUG_PRINTF (DEBUG_PRINT_FUNCTION_RETURN, "%s end", __func__);
++  return ok;
+ }
+ 
+ static int
+@@ -4969,17 +4971,21 @@ lin_prover_set_witness (lin_prover_state_t state, polyvec_t w)
+   //                             lin_state->u);
+ }
+ 
+-void
++/* Returns 1 if the proof written to proof passes the verifier's norm
++   checks, 0 if the prover gave up after LNP_TBOX_PROVE_ATTEMPTS attempts
++   (the proof is then still written, but does not verify and must not be
++   published). */
++int
+ lin_prover_prove (lin_prover_state_t state, uint8_t *proof, size_t *len,
+                   const uint8_t coins[32])
+ {
+-  lin_prover_prove_ctx (state, proof, len, coins, NULL, 0);
++  return lin_prover_prove_ctx (state, proof, len, coins, NULL, 0);
+ }
+ 
+ /* As lin_prover_prove, but binds the proof to the context ctx (ctxlen bytes,
+    absorbed into the Fiat-Shamir hash). The proof verifies only with
+-   lin_verifier_verify_ctx and the same context. */
+-void
++   lin_verifier_verify_ctx and the same context. Returns as lin_prover_prove. */
++int
+ lin_prover_prove_ctx (lin_prover_state_t state, uint8_t *proof, size_t *len,
+                       const uint8_t coins[32], const uint8_t *ctx,
+                       size_t ctxlen)
+@@ -4987,6 +4993,7 @@ lin_prover_prove_ctx (lin_prover_state_t state, uint8_t *proof, size_t *len,
+   _lnp_prover_state_ptr __lnp_state = state->lnp_state;
+   _lin_state_ptr lin_state = state->state;
+   uint8_t coins_[32];
++  int ok;
+ 
+   DEBUG_PRINTF (DEBUG_PRINT_FUNCTION_ENTRY, "%s begin", __func__);
+ 
+@@ -4997,10 +5004,11 @@ lin_prover_prove_ctx (lin_prover_state_t state, uint8_t *proof, size_t *len,
+   // XXX do this earlier ?
+   _lnp_prover_set_statement_arp (__lnp_state, lin_state->Ds, lin_state->Dm,
+                                  lin_state->u);
+-  _lin_prover_prove (state, proof, len, coins != NULL ? coins : coins_, ctx,
+-                     ctxlen);
++  ok = _lin_prover_prove (state, proof, len, coins != NULL ? coins : coins_,
++                          ctx, ctxlen);
+ 
+   DEBUG_PRINTF (DEBUG_PRINT_FUNCTION_RETURN, "%s end", __func__);
++  return ok;
+ }
+ 
+ void
+diff --git a/src/lnp.c b/src/lnp.c
+index 2c909e5..d668bfe 100644
+--- a/src/lnp.c
++++ b/src/lnp.c
+@@ -1401,7 +1401,9 @@ _verify_statement (lnp_prover_state_t state_)
+ }
+ #endif
+ 
+-void
++/* Returns 1 if the proof passes the verifier's norm checks, 0 if the prover
++   gave up after LNP_TBOX_PROVE_ATTEMPTS attempts (see lin_prover_prove). */
++int
+ lnp_prover_prove (lnp_prover_state_t state_, uint8_t *proof, size_t *len,
+                   const uint8_t seed[32])
+ {
+@@ -1413,6 +1415,7 @@ lnp_prover_prove (lnp_prover_state_t state_, uint8_t *proof, size_t *len,
+   const uint8_t *seedsubproto = expseed + 32;
+   shake128_state_t hstate;
+   size_t prooflen;
++  int ok;
+   INT_T (lo, 1);
+   INT_T (hi, 1);
+ 
+@@ -1448,7 +1451,7 @@ lnp_prover_prove (lnp_prover_state_t state_, uint8_t *proof, size_t *len,
+   abdlop_hashcomm (hash, state->tA1, state->tB, tbox);
+ 
+   /* generate proof */
+-  lnp_tbox_prove (
++  ok = lnp_tbox_prove (
+       hash, state->tB, state->h, state->c, state->z1, state->z21, state->hint,
+       state->z3, state->z4, state_->s1, state_->m, state_->s2, state->tA2,
+       state->A1, state->A2prime, state->Bprime, state->R2, state->r1, state->N,
+@@ -1466,6 +1469,7 @@ lnp_prover_prove (lnp_prover_state_t state_, uint8_t *proof, size_t *len,
+ 
+   STOPWATCH_STOP (stopwatch_lnp_prover_prove);
+   DEBUG_PRINTF (DEBUG_PRINT_FUNCTION_RETURN, "%s end", __func__);
++  return ok;
+ }
+ 
+ int

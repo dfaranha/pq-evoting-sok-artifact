@@ -1,0 +1,62 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Anonymous <anonymous@example.org>
+Date: Thu, 1 Jan 1970 00:00:00 +0000
+Subject: [PATCH 15/20] codegen, int_binexp: refuse exact l2 bounds with B^2 >=
+ 2^d
+
+The provers write B^2 in binary into the d coefficients of one ring
+element (int_binexp), which wrote past the element when B^2 had more than
+d bits: lin-codegen accepted such a bound and the prover segfaulted in the
+first proof. The toolbox codegen (and so lin-codegen) now refuses it, saying
+to use d = 128 or split the subvector, and int_binexp stops at d (with an
+assertion that B < 2^d) instead of writing past the element. For valid
+bounds nothing changes: no bit at or above d is set, and improved_ballot.h
+of lattice-verifiable-mixnet regenerates byte for byte.
+
+A reproducer of the overflow (B = 4870432825, B^2 = 2^64.36 at d = 64) is now refused
+by lin-codegen. make check: 24 of 25 (sage-test.sh needs sage).
+---
+ scripts/lnp-tbox-codegen.sage |  5 +++++
+ src/int.c                     | 13 ++++++++++++-
+ 2 files changed, 17 insertions(+), 1 deletion(-)
+
+diff --git a/scripts/lnp-tbox-codegen.sage b/scripts/lnp-tbox-codegen.sage
+index da3fdff..4b8f804 100644
+--- a/scripts/lnp-tbox-codegen.sage
++++ b/scripts/lnp-tbox-codegen.sage
+@@ -354,6 +354,11 @@ for i in range(len(B)):
+     if not q > 3 * B[i] ** 2 + Barp ** 2:
+         err(
+             f"protocol not knowledge-sound: cannot prove l2(Es[{i}] * s1 + Em[{i}] * m +  v[{i}]) <= B[{i}]")
++    # the provers write B[i]^2 in binary into the d coefficients of one ring
++    # element (int_binexp), so it must have at most d bits
++    if int(mp.nint(B[i] ** 2)).bit_length() > d:
++        err(
++            f"exact l2 bound B[{i}] too large: B[{i}]^2 has more than d = {d} bits (use d = 128 or split the subvector)")
+ eknow = mpf(1)/mpf(2*Csize) + mpf(q1) ** (mpf(-d)/mpf(L)) + mpf(
+     q1) ** (mpf(-lmbda)) + mpf(2) ** (mpf(-128)) + mpf(2) ** (mpf(-256))
+ printv(
+diff --git a/src/int.c b/src/int.c
+index 559654a..852e5b4 100644
+--- a/src/int.c
++++ b/src/int.c
+@@ -276,7 +276,18 @@ int_binexp (poly_t upsilon, poly_t powB, int_srcptr B)
+   if (powB != NULL)
+     poly_set_zero (powB);
+ 
+-  for (i = Rq->log2q - 1; i >= 0; i--)
++  /* B is written in binary into the d coefficients of one ring element, so
++   * it must be below 2^d (the codegens refuse larger exact l2 bounds); the
++   * loop stops at d either way, rather than write past the element. */
++#if ASSERT == ASSERT_ENABLED
++  if (Rq->log2q > Rq->d)
++    {
++      int_set_one (pow2);
++      int_lshift (pow2, pow2, Rq->d);
++      ASSERT_ERR (int_lt (B, pow2));
++    }
++#endif
++  for (i = MIN (Rq->log2q, Rq->d) - 1; i >= 0; i--)
+     {
+       int_set_one (pow2);
+       int_lshift (pow2, pow2, i);

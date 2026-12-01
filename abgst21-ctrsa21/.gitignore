@@ -1,0 +1,13 @@
+# Build artifacts
+*.o
+commit
+encrypt
+vericrypt
+shuffle
+voting
+.config
+fuzz_serial
+fuzz-corpus/
+crash-*
+leak-*
+timeout-*

@@ -1,0 +1,43 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Anonymous <anonymous@example.org>
+Date: Thu, 1 Jan 1970 00:00:00 +0000
+Subject: [PATCH 02/20] Use a 64-bit remainder in the CRT reduction when the
+ high word is zero
+
+With a single-limb modulus the high word is always zero, and the 128-bit
+remainder (a call to __modti3) dominated the CRT conversions. Marked P3.
+---
+ src/lazer-in2.h | 13 +++++++++++--
+ 1 file changed, 11 insertions(+), 2 deletions(-)
+
+diff --git a/src/lazer-in2.h b/src/lazer-in2.h
+index 0666c50..f66fa69 100644
+--- a/src/lazer-in2.h
++++ b/src/lazer-in2.h
+@@ -2791,7 +2791,12 @@ int_mod_XXX (const int_t a, crtcoeff_t m)
+     {
+       d1 = r;
+       d2 = a->limbs[k];
+-      r = (((crtcoeff_dbl_t)d1 << CRTCOEFF_NBITS) + d2) % m; // XXX
++      /* P3: with a zero high word the 128-bit remainder (a call
++       * to __modti3) is a 64-bit one; at a single-limb q that is every call. */
++      if (d1 == 0)
++        r = d2 % (limb_t)m;
++      else
++        r = (((crtcoeff_dbl_t)d1 << CRTCOEFF_NBITS) + d2) % m; // XXX
+     }
+ 
+   return a->neg ? -r : r;
+@@ -2810,7 +2815,11 @@ int_mod_XXX_hexl (const int_t a, crtcoeff_t m)
+     {
+       d1 = r;
+       d2 = a->limbs[k];
+-      r = (((crtcoeff_dbl_t)d1 << CRTCOEFF_NBITS) + d2) % m; // XXX
++      /* P3, as in int_mod_XXX */
++      if (d1 == 0)
++        r = d2 % (limb_t)m;
++      else
++        r = (((crtcoeff_dbl_t)d1 << CRTCOEFF_NBITS) + d2) % m; // XXX
+     }
+ 
+   return a->neg ? m - r : r;

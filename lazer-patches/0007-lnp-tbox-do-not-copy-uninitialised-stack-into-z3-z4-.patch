@@ -1,0 +1,42 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Anonymous <anonymous@example.org>
+Date: Thu, 1 Jan 1970 00:00:00 +0000
+Subject: [PATCH 07/20] lnp-tbox: do not copy uninitialised stack into z3/z4 of
+ the proof (F7)
+
+_lnp_tbox_compute_z34 always output z4 = z4_ (and z3 = z3_), but z4_ is
+only computed with the approximate infinity-norm proof (nprime > 0), and
+z3_ only with exact norms (nex > 0). Otherwise their coefficients are
+the uninitialised stack array z4coeffs (z3coeffs), so every proof with
+nprime = 0 published 2 KB of the prover's stack, from a function that
+has just handled the witness. The verifier ignores z4 then, so the
+proofs verified. They are now zero in that case.
+---
+ src/lnp-tbox.c | 14 ++++++++++++--
+ 1 file changed, 12 insertions(+), 2 deletions(-)
+
+diff --git a/src/lnp-tbox.c b/src/lnp-tbox.c
+index 2fa63f0..8d5ce8d 100644
+--- a/src/lnp-tbox.c
++++ b/src/lnp-tbox.c
+@@ -1800,8 +1800,18 @@ _lnp_tbox_compute_z34 (uint8_t hash[32], polyvec_t tB, polyvec_t z3,
+   memcpy (hash, cseed, 32);
+ 
+   /* output proof (h,c,z1,z21,hint,z3,z4) */
+-  polyvec_set (z3, z3_);
+-  polyvec_set (z4, z4_);
++  /* F7: z4 is only computed with the approximate infinity-norm proof
++   * (nprime > 0), and z3 only with exact norms (nex > 0). Otherwise
++   * z4coeffs (z3coeffs) are uninitialised stack, which was copied into the
++   * proof: output zero instead. */
++  if (nex > 0)
++    polyvec_set (z3, z3_);
++  else
++    polyvec_set_zero (z3);
++  if (nprime > 0)
++    polyvec_set (z4, z4_);
++  else
++    polyvec_set_zero (z4);
+ 
+   /* cleanup */
+   rng_clear (rstate_signs);

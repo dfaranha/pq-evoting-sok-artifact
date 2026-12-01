@@ -1,0 +1,89 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Anonymous <anonymous@example.org>
+Date: Thu, 1 Jan 1970 00:00:00 +0000
+Subject: [PATCH 11/20] codegen: pad pinv, inv2 and inv4 to the modulus's limbs
+
+int_mul and the other multi-limb operations take their operands at the
+proof modulus's limb count, but the generators emitted pinv (lin), inv2
+(abdlop, lnp-quad, lnp-quad-eval, lnp-tbox) and inv4 (lnp-tbox) at the
+fewest limbs their value needs. With a modulus just above 2^64 (one
+lin statement mod 2^39 - 19 got q = 2^64 + 885), pinv and (q+1)/2 fit
+one limb while q needs two: int_mul then sized its stack scratch from
+a short operand and read past it, crashing in mpn_sec_mul. They are now
+padded to q's limbs, as the other constants already were. Headers whose
+values already had q's limbs are unchanged.
+---
+ scripts/abdlop-codegen.sage        | 2 +-
+ scripts/lin-codegen.sage           | 2 +-
+ scripts/lnp-quad-codegen.sage      | 2 +-
+ scripts/lnp-quad-eval-codegen.sage | 2 +-
+ scripts/lnp-tbox-codegen.sage      | 4 ++--
+ 5 files changed, 6 insertions(+), 6 deletions(-)
+
+diff --git a/scripts/abdlop-codegen.sage b/scripts/abdlop-codegen.sage
+index 2d70258..ed92a6b 100644
+--- a/scripts/abdlop-codegen.sage
++++ b/scripts/abdlop-codegen.sage
+@@ -348,7 +348,7 @@ out += f"""
+ {int_t(f"{name}_scM2", int(mp.nint(mpf(2^128) * M2)))}
+ {int_t(f"{name}_stdev1sq", int(mp.nint(stdev1^2)), 2*q_nlimbs)}
+ {int_t(f"{name}_stdev2sq", int(mp.nint(stdev2^2)), 2*q_nlimbs)}
+-{int_t(f"{name}_inv2", redc(1/2 % q, q))}
++{int_t(f"{name}_inv2", redc(1/2 % q, q), q_nlimbs)}
+ {int_t(f"{name}_Pmodq", Pmodq, q_nlimbs)}
+ """
+ for i in range(len(moduli)):
+diff --git a/scripts/lin-codegen.sage b/scripts/lin-codegen.sage
+index 9a6a33a..be5026c 100644
+--- a/scripts/lin-codegen.sage
++++ b/scripts/lin-codegen.sage
+@@ -273,7 +273,7 @@ else:
+ 
+ out += f"""
+ {int_t(f"{vname}_p", mod)}
+-{int_t(f"{vname}_pinv", redc(1/mod % q, q))}
++{int_t(f"{vname}_pinv", redc(1/mod % q, q), int2limbs(q)[1])}
+ static const unsigned int {vname}_s1_indices[{len(s1_indices)}] = {intlist2intarray(s1_indices)};
+ static const lin_params_t {vname} = {{{{ {name}, {deg}, {vname}_p, {vname}_pinv, {k}, {vname}_s1_indices, {len(s1_indices)}, {vname_m_indices}, {len(m_indices)},  {vname_Ps}, {matPs_nrows}, {strEs}, {strEs_nrows}, {strEm}, {strEm_nrows} }}}};
+ """
+diff --git a/scripts/lnp-quad-codegen.sage b/scripts/lnp-quad-codegen.sage
+index de6354d..333f494 100644
+--- a/scripts/lnp-quad-codegen.sage
++++ b/scripts/lnp-quad-codegen.sage
+@@ -351,7 +351,7 @@ out += f"""
+ {int_t(f"{name}_scM2", int(mp.nint(mpf(2^128) * M2)))}
+ {int_t(f"{name}_stdev1sq", int(mp.nint(stdev1^2)), 2*q_nlimbs)}
+ {int_t(f"{name}_stdev2sq", int(mp.nint(stdev2^2)), 2*q_nlimbs)}
+-{int_t(f"{name}_inv2", redc(1/2 % q, q))}
++{int_t(f"{name}_inv2", redc(1/2 % q, q), q_nlimbs)}
+ {int_t(f"{name}_Pmodq", Pmodq, q_nlimbs)}
+ """
+ for i in range(len(moduli)):
+diff --git a/scripts/lnp-quad-eval-codegen.sage b/scripts/lnp-quad-eval-codegen.sage
+index 17a58b6..62fe6ac 100644
+--- a/scripts/lnp-quad-eval-codegen.sage
++++ b/scripts/lnp-quad-eval-codegen.sage
+@@ -354,7 +354,7 @@ out += f"""
+ {int_t(f"{name}_scM2", int(mp.nint(mpf(2^128) * M2)))}
+ {int_t(f"{name}_stdev1sq", int(mp.nint(stdev1^2)), 2*q_nlimbs)}
+ {int_t(f"{name}_stdev2sq", int(mp.nint(stdev2^2)), 2*q_nlimbs)}
+-{int_t(f"{name}_inv2", redc(1/2 % q, q))}
++{int_t(f"{name}_inv2", redc(1/2 % q, q), q_nlimbs)}
+ {int_t(f"{name}_Pmodq", Pmodq, q_nlimbs)}
+ """
+ for i in range(len(moduli)):
+diff --git a/scripts/lnp-tbox-codegen.sage b/scripts/lnp-tbox-codegen.sage
+index 8748cfb..21a90c7 100644
+--- a/scripts/lnp-tbox-codegen.sage
++++ b/scripts/lnp-tbox-codegen.sage
+@@ -491,8 +491,8 @@ out += f"""
+ {int_t(f"{name}_stdev2sq", int(mp.nint(stdev2^2)), 2*q_nlimbs)}
+ {int_t(f"{name}_stdev3sq", int(mp.nint(stdev3^2)), 2*q_nlimbs)}
+ {int_t(f"{name}_stdev4sq", int(mp.nint(stdev4^2)), 2*q_nlimbs)}
+-{int_t(f"{name}_inv2", redc(1/2 % q, q))}
+-{int_t(f"{name}_inv4", redc(1/4 % q, q))}
++{int_t(f"{name}_inv2", redc(1/2 % q, q), q_nlimbs)}
++{int_t(f"{name}_inv4", redc(1/4 % q, q), q_nlimbs)}
+ static const unsigned int {name}_n[{Z}] = {intlist2intarray(n)};
+ {int_t(f"{name}_Bz3sqr", Bz3sqr, 2*q_nlimbs)}
+ {int_t(f"{name}_Bz4", Bz4, q_nlimbs)}

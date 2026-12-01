@@ -1,0 +1,3556 @@
+#include <math.h>
+#include <stdlib.h>
+
+#include <flint/flint.h>
+#include <flint/fmpz_vec.h>
+#include <flint/fmpz_mod_poly.h>
+
+#include "flint_util.h"
+
+#include "common.h"
+#include "pismall.h"
+#include "serial.h"
+#include "test.h"
+#include "bench.h"
+#include <assert.h>
+#include "blake3.h"
+
+/* This file is compiled three times into the mix-net: at the shape of a BDLOP
+ * commitment equation, for the proof of shuffle's membership sub-proof; with
+ * PISMALL_MIX at the mix servers' relation, for the proof that each
+ * re-encryption adds an encryption of zero; and with PISMALL_DEC at the
+ * trustees' relation, for the exact bound on their drowning noise. Most types
+ * below are sized by R and V, so the second and third builds keep them in a
+ * namespace of their own; otherwise two layouts would share one name, which
+ * link-time optimization is entitled to assume cannot happen. */
+#if defined(PISMALL_MIX)
+#define PISMALL_NS  pismall_mix_impl
+#elif defined(PISMALL_DEC)
+#define PISMALL_NS  pismall_dec_impl
+#endif
+#ifdef PISMALL_NS
+namespace PISMALL_NS {
+#endif
+
+/* Columns opened. Lemma 2 of the paper bounds the proximity part of the
+ * soundness error by 2 max((g / (l - ETA))^ETA, (1 - 2 (g - g') / 3l)^ETA) over
+ * g' <= g <= l, with g' = 2N + ETA the message length and l = AEX_COLS the code
+ * length. The two balance at g = 6500-odd, and 549 is where that crosses
+ * 2^-LEVEL; 550 for a little room. The 452 this was in the mix-net this proof
+ * came from is 2^-112 here, that ring being twice as long: l is 4N, so halving
+ * the degree halves the code and costs sixteen bits at the same ETA.
+ */
+#define ETA         550
+/* Shape of the relation: a BDLOP commitment equation, R = HEIGHT + 1 rows and
+ * V = WIDTH + 1 components, which is what the proof of shuffle links this file
+ * for -- to show that each committed sigma_i is a ring constant. The mix-net
+ * this proof came from had a second instance of its own at R = HEIGHT + 2 and
+ * V = WIDTH + 3; nothing here proves that relation, and a standalone built for
+ * it would need SIZE = 3 committed messages, which at WIDTH = 4, HEIGHT = 1
+ * leaves BDLOP with no hiding columns at all. */
+#ifndef PISMALL_R
+#define PISMALL_R   (HEIGHT+1)
+#endif
+#ifndef PISMALL_V
+#define PISMALL_V   (WIDTH+1)
+#endif
+#define R           PISMALL_R
+#define V           PISMALL_V
+/* Number of relations proven at once. This drives every large buffer below, so
+ * it can be overridden (e.g. make CONFIG=-DTAU=16) to test on a small machine.
+ * It must be a power of two: the interpolation nodes are the TAU-th roots of
+ * unity, which is what makes l_0 equal X^TAU - 1 and evaluation at the nodes a
+ * length-TAU NTT. The paper's 1000 relations are padded to 1024 with zero
+ * witnesses, which costs nothing in soundness. */
+#ifndef TAU
+#define TAU         1024
+#endif
+
+/* --- GR(q, AEX_DEG), the challenge domain ---------------------------------
+ * q is a product of two 44-bit primes, so a challenge drawn from Z_q is only
+ * worth deg/p_min: an adversary can make the identity vanish modulo one prime
+ * and gamble on the other alone. Drawing it from the quadratic Galois
+ * extension restores deg/p_min^AEX_DEG, because AEX_NR is a non-residue modulo
+ * both primes and so Y^AEX_DEG - AEX_NR stays irreducible in each CRT
+ * component. See the tower below, and SOUNDNESS.md section 5.5 for why the
+ * degree is 4 and not 2.
+ *
+ * 3 is the smallest usable constant, and the RNS basis is picked for it: the
+ * NTT needs p = 1 mod 2^21, which forces p = 1 mod 8 and so makes both -1 and
+ * 2 squares modulo every candidate prime, leaving Y^2+1 and Y^2-2 reducible.
+ * Every modulus in the basis is 2 mod 3, which is what makes 3 a non-residue;
+ * the test at the bottom of this file checks that rather than assuming it.
+ * Being 3, multiplying by it is two modular additions instead of a multiply
+ * and a reduction. */
+#define AEX_NR      5
+
+/* Coefficient sets a witness component can be proven to live in. The pointwise
+ * identity is the product of (f - v) over the set, so its degree is the size
+ * of the set: AEX_TER is cubic, the other two quadratic. Three quotient levels
+ * cover all of them, the quadratics simply leaving the top one zero, so the
+ * codeword layout does not change with the set.
+ *
+ * AEX_ZERO and AEX_SCALAR exist for the proof of shuffle, which needs a
+ * committed element to be a ring constant. That is a pointwise property, and
+ * an exact one even here: the identity for AEX_ZERO is f = 0, whose only root
+ * in Z_q is 0 whether or not q is composite, so unlike the sets above it says
+ * the same thing over Z_q as it does in each CRT component. AEX_SCALAR is the
+ * component-level declaration that spells "constant": unconstrained at
+ * coefficient 0, zero at every other. */
+typedef enum {
+	AEX_TER = 0,                /* {-1, 0, 1}     */
+	AEX_BIN,                    /* {0, 1}         */
+	AEX_SGN,                    /* {-1, 1}        */
+	AEX_ZERO,                   /* {0}            */
+	AEX_FREE,                   /* no constraint  */
+	AEX_SCALAR                  /* free at coefficient 0, zero elsewhere */
+} aex_set_t;
+
+/* The set each component of the witness lives in, ternary unless a caller says
+ * otherwise. */
+static aex_set_t aex_sets[V] = { };
+
+/* The set a single coefficient lives in. Every declaration but AEX_SCALAR
+ * applies the same set at every coefficient position. */
+static inline aex_set_t aex_set_at(size_t k, size_t l) {
+	if (aex_sets[k] != AEX_SCALAR) {
+		return aex_sets[k];
+	}
+	return (l == 0) ? AEX_FREE : AEX_ZERO;
+}
+
+/* r <- AEX_NR * a, by addition. Must double into a temporary: gr_inv calls
+ * this in place, and accumulating into r would compound the doublings. */
+static void gr_mul_nr(fmpz_t r, const fmpz_t a, const fmpz_mod_ctx_t ctx) {
+	fmpz_t d;
+
+	fmpz_init(d);
+	fmpz_mod_add(d, a, a, ctx);          /* 2a */
+	fmpz_mod_add(d, d, d, ctx);          /* 4a */
+	fmpz_mod_add(r, d, a, ctx);          /* 5a */
+	fmpz_clear(d);
+}
+
+/* Degree of the challenge extension over Z_q. Section 6.5: the algebraic term
+ * of Lemma 2 is 18 TAU / p_min^AEX_DEG, since an adversary works modulo one
+ * prime of the basis and the challenge's slot lives in GR(p, AEX_DEG). At
+ * degree 2 that is 2^-74 and a proof needs two passes, which Fiat-Shamir then
+ * has to bind; at degree 4 it is 2^-162 and one pass carries the whole thing,
+ * which is smaller, faster, and leaves nothing to bind. */
+#define AEX_DEG     4
+
+/* GR(q, AEX_DEG) as a tower: c[0] + c[1] Z over Z_q, and u + v Y over that,
+ * with Z^2 = AEX_NR and Y^2 = Z. So Y^4 = AEX_NR, and X^4 - AEX_NR is
+ * irreducible modulo every prime of the basis exactly when AEX_NR is a
+ * non-residue there and p = 1 mod 4, both of which the test at the bottom of
+ * this file checks rather than assumes. The coordinates are in tower order,
+ * (1, Z, Y, ZY), which is a basis like any other: everything outside this
+ * block is Z_q-linear in them and does not care which. */
+typedef struct {
+	fmpz_t c[AEX_DEG];
+} gr_t;
+
+static void gr_init(gr_t & a) {
+	for (int i = 0; i < AEX_DEG; i++) fmpz_init(a.c[i]);
+}
+
+static void gr_clear(gr_t & a) {
+	for (int i = 0; i < AEX_DEG; i++) fmpz_clear(a.c[i]);
+}
+
+static void gr_one(gr_t & a) {
+	fmpz_one(a.c[0]);
+	for (int i = 1; i < AEX_DEG; i++) fmpz_zero(a.c[i]);
+}
+
+static void gr_set(gr_t & r, const gr_t & a) {
+	for (int i = 0; i < AEX_DEG; i++) fmpz_set(r.c[i], a.c[i]);
+}
+
+static void gr_add(gr_t & r, const gr_t & a, const gr_t & b,
+		const fmpz_mod_ctx_t ctx) {
+	for (int i = 0; i < AEX_DEG; i++) fmpz_mod_add(r.c[i], a.c[i], b.c[i], ctx);
+}
+
+static void gr_sub(gr_t & r, const gr_t & a, const gr_t & b,
+		const fmpz_mod_ctx_t ctx) {
+	for (int i = 0; i < AEX_DEG; i++) fmpz_mod_sub(r.c[i], a.c[i], b.c[i], ctx);
+}
+
+/* --- the quadratic base, on pairs of Z_q coordinates ---------------------
+ * (a0 + a1 Z)(b0 + b1 Z) = (a0 b0 + NR a1 b1) + (a0 b1 + a1 b0) Z, by
+ * Karatsuba so three Z_q multiplies instead of four. Safe to alias. */
+static void gq_mul(fmpz_t r0, fmpz_t r1, const fmpz_t a0, const fmpz_t a1,
+		const fmpz_t b0, const fmpz_t b1, const fmpz_mod_ctx_t ctx) {
+	fmpz_t m0, m1, m2, t;
+
+	fmpz_init(m0); fmpz_init(m1); fmpz_init(m2); fmpz_init(t);
+	fmpz_mod_mul(m0, a0, b0, ctx);
+	fmpz_mod_mul(m1, a1, b1, ctx);
+	fmpz_mod_add(m2, a0, a1, ctx);
+	fmpz_mod_add(t, b0, b1, ctx);
+	fmpz_mod_mul(m2, m2, t, ctx);
+	fmpz_mod_sub(m2, m2, m0, ctx);
+	fmpz_mod_sub(m2, m2, m1, ctx);
+	gr_mul_nr(t, m1, ctx);
+	fmpz_mod_add(r0, m0, t, ctx);
+	fmpz_set(r1, m2);
+	fmpz_clear(m0); fmpz_clear(m1); fmpz_clear(m2); fmpz_clear(t);
+}
+
+/* r <- Z * a in the base, i.e. (a0 + a1 Z) Z = NR a1 + a0 Z. */
+static void gq_mul_z(fmpz_t r0, fmpz_t r1, const fmpz_t a0, const fmpz_t a1,
+		const fmpz_mod_ctx_t ctx) {
+	fmpz_t t;
+
+	fmpz_init(t);
+	gr_mul_nr(t, a1, ctx);
+	fmpz_set(r1, a0);
+	fmpz_set(r0, t);
+	fmpz_clear(t);
+}
+
+/* (u + v Y)(w + z Y) = (u w + Z v z) + (u z + v w) Y over the base, Karatsuba
+ * again: three base multiplies. Safe to alias. */
+static void gr_mul(gr_t & r, const gr_t & a, const gr_t & b,
+		const fmpz_mod_ctx_t ctx) {
+	fmpz_t p0, p1, q0, q1, s0, s1, t0, t1;
+
+	fmpz_init(p0); fmpz_init(p1); fmpz_init(q0); fmpz_init(q1);
+	fmpz_init(s0); fmpz_init(s1); fmpz_init(t0); fmpz_init(t1);
+
+	gq_mul(p0, p1, a.c[0], a.c[1], b.c[0], b.c[1], ctx);      /* u w */
+	gq_mul(q0, q1, a.c[2], a.c[3], b.c[2], b.c[3], ctx);      /* v z */
+	fmpz_mod_add(s0, a.c[0], a.c[2], ctx);
+	fmpz_mod_add(s1, a.c[1], a.c[3], ctx);
+	fmpz_mod_add(t0, b.c[0], b.c[2], ctx);
+	fmpz_mod_add(t1, b.c[1], b.c[3], ctx);
+	gq_mul(s0, s1, s0, s1, t0, t1, ctx);                      /* (u+v)(w+z) */
+	fmpz_mod_sub(s0, s0, p0, ctx);
+	fmpz_mod_sub(s1, s1, p1, ctx);
+	fmpz_mod_sub(s0, s0, q0, ctx);
+	fmpz_mod_sub(s1, s1, q1, ctx);
+	gq_mul_z(q0, q1, q0, q1, ctx);                            /* Z v z */
+	fmpz_mod_add(r.c[0], p0, q0, ctx);
+	fmpz_mod_add(r.c[1], p1, q1, ctx);
+	fmpz_set(r.c[2], s0);
+	fmpz_set(r.c[3], s1);
+
+	fmpz_clear(p0); fmpz_clear(p1); fmpz_clear(q0); fmpz_clear(q1);
+	fmpz_clear(s0); fmpz_clear(s1); fmpz_clear(t0); fmpz_clear(t1);
+}
+
+/* The product of two basis elements, for the one place that multiplies
+ * extension-valued polynomials by an extension scalar and so cannot go through
+ * gr_mul: e0 = 1, e1 = Z, e2 = Y, e3 = ZY with Z^2 = NR and Y^2 = Z, so
+ * e1 e1 = NR e0, e1 e2 = e3, e1 e3 = NR e2, e2 e2 = e1, e2 e3 = NR e0 and
+ * e3 e3 = NR e1. idx says which basis element the product lands on and nr
+ * whether it carries a factor of NR. */
+static const int aex_basis_idx[AEX_DEG][AEX_DEG] = {
+	{0, 1, 2, 3},
+	{1, 0, 3, 2},
+	{2, 3, 1, 0},
+	{3, 2, 0, 1},
+};
+static const int aex_basis_nr[AEX_DEG][AEX_DEG] = {
+	{0, 0, 0, 0},
+	{0, 1, 0, 1},
+	{0, 0, 0, 1},
+	{0, 1, 1, 1},
+};
+
+/* GR times a plain Z_q scalar: AEX_DEG multiplies. This is the common case,
+ * since every witness stays in Z_q and only the challenge is extended. */
+static void gr_scalar(gr_t & r, const gr_t & a, const fmpz_t s,
+		const fmpz_mod_ctx_t ctx) {
+	for (int i = 0; i < AEX_DEG; i++) fmpz_mod_mul(r.c[i], a.c[i], s, ctx);
+}
+
+/* (u + v Y)^-1 = (u - v Y) / (u^2 - Z v^2), whose denominator is in the base,
+ * and the base inverse is (a0 - a1 Z)/(a0^2 - NR a1^2). Either norm is
+ * non-invertible exactly when a is a zero divisor, which for a
+ * challenge-derived value has probability about deg/p_min^AEX_DEG; report it
+ * instead of letting FLINT abort inside fmpz_mod_inv, and let the caller
+ * reject. */
+static int gr_inv(gr_t & r, const gr_t & a, const fmpz_mod_ctx_t ctx) {
+	fmpz_t n0, n1, m0, m1, g, t;
+	int ok;
+
+	fmpz_init(n0); fmpz_init(n1); fmpz_init(m0); fmpz_init(m1);
+	fmpz_init(g); fmpz_init(t);
+
+	gq_mul(n0, n1, a.c[0], a.c[1], a.c[0], a.c[1], ctx);      /* u^2 */
+	gq_mul(m0, m1, a.c[2], a.c[3], a.c[2], a.c[3], ctx);      /* v^2 */
+	gq_mul_z(m0, m1, m0, m1, ctx);                            /* Z v^2 */
+	fmpz_mod_sub(n0, n0, m0, ctx);
+	fmpz_mod_sub(n1, n1, m1, ctx);
+
+	/* Invert n0 + n1 Z in the base. */
+	fmpz_mod_mul(m0, n0, n0, ctx);
+	fmpz_mod_mul(t, n1, n1, ctx);
+	gr_mul_nr(t, t, ctx);
+	fmpz_mod_sub(m0, m0, t, ctx);
+	ok = fmpz_invmod(g, m0, fmpz_mod_ctx_modulus(ctx));
+	if (ok) {
+		fmpz_mod_mul(m0, n0, g, ctx);
+		fmpz_mod_neg(m1, n1, ctx);
+		fmpz_mod_mul(m1, m1, g, ctx);
+		/* r = (u - v Y) * (m0 + m1 Z). */
+		gq_mul(n0, n1, a.c[0], a.c[1], m0, m1, ctx);
+		fmpz_mod_neg(t, a.c[2], ctx);
+		fmpz_mod_neg(g, a.c[3], ctx);
+		gq_mul(t, g, t, g, m0, m1, ctx);
+		fmpz_set(r.c[0], n0);
+		fmpz_set(r.c[1], n1);
+		fmpz_set(r.c[2], t);
+		fmpz_set(r.c[3], g);
+	}
+
+	fmpz_clear(n0); fmpz_clear(n1); fmpz_clear(m0); fmpz_clear(m1);
+	fmpz_clear(g); fmpz_clear(t);
+	return ok;
+}
+
+static void gr_pow_ui(gr_t & r, const gr_t & a, ulong e,
+		const fmpz_mod_ctx_t ctx) {
+	gr_t base, acc;
+
+	gr_init(base); gr_init(acc);
+	gr_set(base, a);
+	gr_one(acc);
+	while (e) {
+		if (e & 1) {
+			gr_mul(acc, acc, base, ctx);
+		}
+		gr_mul(base, base, base, ctx);
+		e >>= 1;
+	}
+	gr_set(r, acc);
+	gr_clear(base); gr_clear(acc);
+}
+
+
+#ifdef MAIN
+/* Sample a ring element whose coefficients are uniform over the set, which
+ * hwt_dist and ZO_dist between them do not cover. */
+static void aex_sample_set(params::poly_q & out, aex_set_t set) {
+	array < mpz_t, params::poly_q::degree > c;
+	uint8_t b[params::poly_q::degree];
+
+	if (getrandom(b, sizeof(b), 0) != (ssize_t) sizeof(b)) {
+		fprintf(stderr, "ERROR: could not read entropy for sampling\n");
+		abort();
+	}
+	for (size_t i = 0; i < params::poly_q::degree; i++) {
+		mpz_init2(c[i], (params::poly_q::bits_in_moduli_product() << 2));
+		if (set == AEX_SCALAR) {
+			mpz_set_ui(c[i], 0);
+		} else if (set == AEX_BIN) {
+			mpz_set_ui(c[i], b[i] & 1);
+		} else {
+			mpz_set_si(c[i], (b[i] & 1) ? 1 : -1);
+		}
+	}
+	if (set == AEX_SCALAR) {
+		uint64_t v = 0;
+
+		for (size_t i = 0; i < 8; i++) {
+			v = (v << 8) | b[i];
+		}
+		mpz_set_ui(c[0], v);
+	}
+	out.mpz2poly(c);
+	out.ntt_pow_phi();
+	for (size_t i = 0; i < params::poly_q::degree; i++) {
+		mpz_clear(c[i]);
+	}
+}
+#endif
+
+/* Everything dimensioned by TAU is far too large to be a local: at TAU = 1000,
+ * s is 512 MiB, H is 786 MiB, and the prover's v_i,j are 3 * TAU * V arrays of
+ * DEGREE mpz_t, about 1.4 GiB. They are allocated on the heap once at start-up,
+ * and the pointers below index exactly like the arrays they replace.
+ *
+ * NOTE: at TAU = 1000 this binary needs several gigabytes of RAM. Pass e.g.
+ * CONFIG=-DTAU=8 to make to try it on a smaller machine. */
+static params::poly_q A[R][V];
+static params::poly_q (*s)[V], (*t)[R];
+/* The witness's components, one residue mod q a coefficient. */
+static_assert(params::poly_q::nmoduli == 1, "a coefficient of v is one residue");
+static uint64_t (*v)[TAU][V][params::poly_q::degree];
+static gr_t *prover_y;                      /* prover_y[i] = l_i(x) */
+static gr_t (*prover_beta)[3];
+static gr_t (*prover_wt)[3];                /* l_i(x) l_0(x)^j */
+static fmpz_t (*prover_r)[3][ETA];
+
+/* Codeword length. A power of two dividing q - 1, so Z_q has a root of unity
+ * of this order; the message is 2N + ETA elements, so it must exceed that. */
+/* The code length, which is the length of the transform that evaluates a
+ * codeword: params::poly_big is the polynomial that carries it, so they are
+ * the same number. It was written as a literal 16384 for a ring of degree
+ * 4096; here N is 2048 and the two must not drift apart. */
+#define AEX_COLS    ((size_t) params::poly_big::degree)
+
+/* One codeword: AEX_COLS elements of Z_q, one 64-bit word each. They were two
+ * limbs each, sized for a CRT over two moduli; with q the one modulus the high
+ * limb was always zero, and it doubled the codewords in memory and the opened
+ * columns in the proof. */
+typedef struct {
+	uint64_t w[AEX_COLS];
+} aex_code_t;
+
+static aex_code_t H0[V], _H[V];
+static aex_code_t (*H)[3][V];
+
+static void pismall_alloc(void) {
+	s = new params::poly_q[TAU][V];
+	t = new params::poly_q[TAU][R];
+}
+
+static void pismall_free(void) {
+	delete[]s;
+	delete[]t;
+}
+
+/* The prover's working space, v most of it (1.9 GiB at TAU = 1024 for the
+ * proof of decryption's relation). This file is linked three times, so
+ * pismall_prover holds it only while it makes a proof, unless its caller
+ * allocated it first and keeps it. The rows H_{i,j} are made a block at a time
+ * (see aex_stream_commit) unless rows is set, which keeps them all in H for
+ * the tests to look at. */
+static void pismall_prover_alloc(bool rows) {
+	H = rows ? new aex_code_t[TAU][3][V] : NULL;
+	v = new uint64_t[3][TAU][V][params::poly_q::degree];
+	prover_y = new gr_t[TAU + 1];
+	prover_beta = new gr_t[TAU][3];
+	prover_wt = new gr_t[TAU][3];
+	prover_r = new fmpz_t[TAU][3][ETA];
+}
+
+static void pismall_prover_free(void) {
+	delete[]H;
+	delete[]v;
+	delete[]prover_y;
+	delete[]prover_beta;
+	delete[]prover_wt;
+	delete[]prover_r;
+	H = NULL;
+	v = NULL;
+}
+
+/* --- Reed-Solomon encoding over Z_q ------------------------------------- */
+
+static_assert(2 * params::poly_q::degree + ETA <= AEX_COLS,
+		"the Reed-Solomon message does not fit in the code");
+/* The code is over the one modulus of poly_big, which is q: a symbol is one
+ * residue, set and read in place rather than through GMP. */
+static_assert(params::poly_big::nmoduli == 1, "a symbol is one residue");
+static params::poly_big *aex_poly;                     /* NTT working poly */
+
+static inline void aex_unpack(fmpz_t x, const aex_code_t * c, size_t i) {
+	fmpz_set_ui(x, c->w[i]);
+}
+
+
+static void aex_ntt_setup(const fmpz_mod_ctx_t ctx) {
+	/* The symbols are taken mod q by the context and mod poly_big's modulus
+	 * by the transform; they have to be the same prime. */
+	if (fmpz_cmp_ui(fmpz_mod_ctx_modulus(ctx), params::poly_big::get_modulus(0)) != 0) {
+		fprintf(stderr, "aex: the code's modulus is not q\n");
+		abort();
+	}
+	aex_poly = new params::poly_big;
+}
+
+static void aex_ntt_clear(void) {
+	delete aex_poly;
+}
+
+/* A symbol, reduced mod poly_big's modulus as mpz2poly did. Every caller's
+ * symbols are already below it, so the division is the rare branch. */
+static inline uint64_t aex_sym(const fmpz_t x) {
+	const uint64_t p = params::poly_big::get_modulus(0), v = fmpz_get_ui(x);
+
+	return (v < p) ? v : v % p;
+}
+
+/* Encode(in0, in1, r): pack the two message blocks and the randomness into the
+ * low coefficients, then evaluate at the AEX_COLS roots of unity. */
+static void aex_encode(aex_code_t & out, fmpz_mod_poly_t in0,
+		fmpz_mod_poly_t in1, const fmpz * in, const fmpz_mod_ctx_t ctx) {
+	const size_t N = params::poly_q::degree;
+	const slong l0 = fmpz_mod_poly_length(in0, ctx), l1 = fmpz_mod_poly_length(in1, ctx);
+	params::poly_big & a = *aex_poly;
+	size_t i;
+
+	/* The coefficients are below q, so each is one word; past a polynomial's
+	 * length they are zero. */
+	for (i = 0; i < N; i++) {
+		a(0, i) = ((slong) i < l0) ? aex_sym(in0->coeffs + i) : 0;
+	}
+	for (; i < 2 * N; i++) {
+		a(0, i) = ((slong) (i - N) < l1) ? aex_sym(in1->coeffs + (i - N)) : 0;
+	}
+	for (; i < 2 * N + ETA; i++) {
+		a(0, i) = aex_sym(in + (i - 2 * N));
+	}
+	for (; i < AEX_COLS; i++) {
+		a(0, i) = 0;
+	}
+
+	/* q = 1 mod 2 * AEX_COLS, so this is a genuine length-AEX_COLS transform
+	 * over Z_q, and its outputs are the symbols. */
+	a.ntt_pow_phi();
+	for (i = 0; i < AEX_COLS; i++) {
+		out.w[i] = a(0, i);
+	}
+}
+
+/* Rows of E, as RowsToMatrix lists them: H, H_0, then H_{i,j} for each k. */
+#define AEX_ROWS    (V * (2 + 3 * TAU))
+/* How many times the whole proof is run. The algebraic part of Lemma 2 is
+ * 18 TAU / p_min^AEX_DEG, since the ring is split and an adversary works modulo
+ * one prime: at AEX_DEG = 2 that is 2^-74, so two passes were needed, and
+ * Fiat-Shamir then had to bind them to each other, which it did not -- see
+ * SOUNDNESS.md 5.5. At AEX_DEG = 4 it is 2^-162, one pass carries the proof,
+ * and there is nothing left to bind. */
+#define AEX_REPS    1
+
+/* Row r of E, in RowsToMatrix order. */
+static aex_code_t & aex_row(size_t r) {
+	if (r < V) {
+		return _H[r];
+	}
+	r -= V;
+	if (r < V) {
+		return H0[r];
+	}
+	r -= V;
+	size_t k = r % V;
+	r /= V;
+	size_t j = r % 3;
+	return H[r / 3][j][k];
+}
+
+/* Serialise column c of E: entry (r, c) is the c-th codeword symbol of row r. */
+static void aex_column(uint8_t * out, size_t c) {
+	for (size_t r = 0; r < AEX_ROWS; r++) {
+		const uint64_t d = aex_row(r).w[c];
+		for (size_t b = 0; b < 8; b++) {
+			out[r * 8 + b] = (uint8_t) (d >> (8 * b));
+		}
+	}
+}
+
+#define AEX_COLBYTES    (AEX_ROWS * 8)
+
+/* Merkle tree over the AEX_COLS column hashes, levels concatenated from the
+ * leaves up; the last node is the root. */
+typedef struct {
+	uint8_t *node;
+	size_t levels;
+} aex_tree_t;
+
+static size_t aex_tree_nodes(void) {
+	size_t n = AEX_COLS, total = 0;
+	while (n >= 1) {
+		total += n;
+		if (n == 1) break;
+		n >>= 1;
+	}
+	return total;
+}
+
+static void aex_hash_column(uint8_t out[BLAKE3_OUT_LEN], size_t c,
+		uint8_t *scratch) {
+	blake3_hasher h;
+	aex_column(scratch, c);
+	blake3_hasher_init(&h);
+	blake3_hasher_update(&h, scratch, AEX_COLBYTES);
+	blake3_hasher_finalize(&h, out, BLAKE3_OUT_LEN);
+}
+
+static void aex_node(uint8_t out[BLAKE3_OUT_LEN], const uint8_t *l,
+		const uint8_t *r) {
+	blake3_hasher h;
+	blake3_hasher_init(&h);
+	blake3_hasher_update(&h, l, BLAKE3_OUT_LEN);
+	blake3_hasher_update(&h, r, BLAKE3_OUT_LEN);
+	blake3_hasher_finalize(&h, out, BLAKE3_OUT_LEN);
+}
+
+static void aex_tree_up(aex_tree_t & t);
+
+static void aex_tree_build(aex_tree_t & t) {
+	uint8_t *scratch = new uint8_t[AEX_COLBYTES];
+	t.node = new uint8_t[aex_tree_nodes() * BLAKE3_OUT_LEN];
+	for (size_t c = 0; c < AEX_COLS; c++) {
+		aex_hash_column(t.node + c * BLAKE3_OUT_LEN, c, scratch);
+	}
+	delete[]scratch;
+	aex_tree_up(t);
+}
+
+/* The levels above the leaves, which t.node already holds. */
+static void aex_tree_up(aex_tree_t & t) {
+	size_t off = 0, n = AEX_COLS;
+	t.levels = 1;
+	while (n > 1) {
+		uint8_t *cur = t.node + off * BLAKE3_OUT_LEN;
+		uint8_t *nxt = cur + n * BLAKE3_OUT_LEN;
+		for (size_t i = 0; i < n / 2; i++) {
+			aex_node(nxt + i * BLAKE3_OUT_LEN,
+					cur + (2 * i) * BLAKE3_OUT_LEN,
+					cur + (2 * i + 1) * BLAKE3_OUT_LEN);
+		}
+		off += n;
+		n >>= 1;
+		t.levels++;
+	}
+}
+
+static const uint8_t *aex_tree_root(const aex_tree_t & t) {
+	return t.node + (aex_tree_nodes() - 1) * BLAKE3_OUT_LEN;
+}
+
+static void aex_tree_clear(aex_tree_t & t) {
+	delete[]t.node;
+	t.node = NULL;
+}
+
+/* Sibling hashes from leaf c up to the root. */
+static void aex_path(uint8_t *out, const aex_tree_t & t, size_t c) {
+	size_t off = 0, n = AEX_COLS, lvl = 0;
+	while (n > 1) {
+		size_t sib = (c & 1) ? c - 1 : c + 1;
+		memcpy(out + lvl * BLAKE3_OUT_LEN,
+				t.node + (off + sib) * BLAKE3_OUT_LEN, BLAKE3_OUT_LEN);
+		off += n;
+		n >>= 1;
+		c >>= 1;
+		lvl++;
+	}
+}
+
+/* Recompute the root from an opened column and its path. */
+static int aex_path_verify(const uint8_t *col, const uint8_t *path, size_t c,
+		const uint8_t *root) {
+	uint8_t acc[BLAKE3_OUT_LEN], tmp[BLAKE3_OUT_LEN];
+	blake3_hasher h;
+
+	blake3_hasher_init(&h);
+	blake3_hasher_update(&h, col, AEX_COLBYTES);
+	blake3_hasher_finalize(&h, acc, BLAKE3_OUT_LEN);
+
+	size_t n = AEX_COLS, lvl = 0;
+	while (n > 1) {
+		const uint8_t *sib = path + lvl * BLAKE3_OUT_LEN;
+		if (c & 1) {
+			aex_node(tmp, sib, acc);
+		} else {
+			aex_node(tmp, acc, sib);
+		}
+		memcpy(acc, tmp, BLAKE3_OUT_LEN);
+		n >>= 1;
+		c >>= 1;
+		lvl++;
+	}
+	return memcmp(acc, root, BLAKE3_OUT_LEN) == 0;
+}
+
+/* The opened part of the proof: the root, the eta column indices, the columns
+ * themselves and their Merkle paths. */
+typedef struct {
+	uint8_t root[BLAKE3_OUT_LEN];
+	size_t I[ETA];
+	uint8_t *col;
+	uint8_t *path;
+	size_t levels;
+} aex_open_t;
+
+static aex_tree_t aex_tree;
+
+/* Symbol of row r inside a serialised column. */
+static void aex_col_sym(fmpz_t out, const uint8_t * col, size_t r) {
+	uint64_t w = 0;
+
+	for (size_t b = 0; b < 8; b++) {
+		w |= ((uint64_t) col[r * 8 + b]) << (8 * b);
+	}
+	fmpz_set_ui(out, w);
+}
+
+#define AEX_ROW_H(k)        (k)
+#define AEX_ROW_H0(k)       (V + (k))
+#define AEX_ROW_HIJ(i,j,k)  (2 * V + (((i) * 3 + (j)) * V + (k)))
+
+static void aex_absorb(blake3_hasher * h, const fmpz_t x) {
+	uint64_t w[2];
+	uint8_t b[16];
+
+	fmpz_get_ui_array(w, 2, x);
+	for (size_t m = 0; m < 2; m++) {
+		for (size_t i = 0; i < 8; i++) {
+			b[m * 8 + i] = (uint8_t) (w[m] >> (8 * i));
+		}
+	}
+	blake3_hasher_update(h, b, sizeof(b));
+}
+
+/* Derive the eta opened columns from the root and the step-9 openings. */
+static void aex_sample_I(size_t I[ETA], const uint8_t root[BLAKE3_OUT_LEN],
+		fmpz_mod_poly_t f[V][AEX_DEG], gr_t rf[ETA], fmpz_mod_poly_t h[2][V][AEX_DEG],
+		gr_t rh[ETA], const fmpz_mod_ctx_t ctx) {
+	blake3_hasher hasher;
+	fmpz_t c;
+	uint8_t *out = new uint8_t[ETA * 8];
+
+	fmpz_init(c);
+	blake3_hasher_init(&hasher);
+	blake3_hasher_update(&hasher, root, BLAKE3_OUT_LEN);
+	for (int cc = 0; cc < AEX_DEG; cc++) {
+		for (size_t k = 0; k < V; k++) {
+			for (size_t l = 0; l < 2 * params::poly_q::degree; l++) {
+				if (l < params::poly_q::degree) {
+					fmpz_mod_poly_get_coeff_fmpz(c, f[k][cc], l, ctx);
+					aex_absorb(&hasher, c);
+				}
+				fmpz_mod_poly_get_coeff_fmpz(c,
+						h[l / params::poly_q::degree][k][cc],
+						l % params::poly_q::degree, ctx);
+				aex_absorb(&hasher, c);
+			}
+		}
+	}
+	for (size_t i = 0; i < ETA; i++) {
+		for (int c = 0; c < AEX_DEG; c++) {
+			aex_absorb(&hasher, rf[i].c[c]);
+			aex_absorb(&hasher, rh[i].c[c]);
+		}
+	}
+	blake3_hasher_finalize(&hasher, out, ETA * 8);
+	for (size_t i = 0; i < ETA; i++) {
+		uint64_t r = 0;
+		for (size_t b = 0; b < 8; b++) {
+			r |= ((uint64_t) out[i * 8 + b]) << (8 * b);
+		}
+		I[i] = (size_t) (r % AEX_COLS);
+	}
+	fmpz_clear(c);
+	delete[]out;
+}
+
+/* Step 11: open the columns named by I, with their Merkle paths. */
+static void aex_open_clear(aex_open_t & o) {
+	delete[]o.col;
+	delete[]o.path;
+	o.col = NULL;
+	o.path = NULL;
+}
+
+/* A primitive TAU-th root of unity modulo the NFLlib moduli product: one of
+ * order TAU per prime, recombined by CRT. TAU must be a power of two, which
+ * both primes support (p - 1 is divisible by 2^24). */
+static void aex_root_tau(fmpz_t w, const fmpz_mod_ctx_t ctx) {
+	fmpz_t acc, pj, wj, e, t, m;
+
+	fmpz_init(acc); fmpz_init(pj); fmpz_init(wj);
+	fmpz_init(e); fmpz_init(t); fmpz_init(m);
+	fmpz_one(m);
+	fmpz_zero(acc);
+	for (size_t j = 0; j < params::poly_q::nmoduli; j++) {
+		fmpz_set_ui(pj, params::poly_q::get_modulus(j));
+		fmpz_sub_ui(e, pj, 1);
+		fmpz_divexact_ui(e, e, TAU);
+		for (ulong g = 2;; g++) {
+			fmpz_set_ui(t, g);
+			fmpz_powm(wj, t, e, pj);
+			fmpz_powm_ui(t, wj, TAU / 2, pj);
+			if (!fmpz_is_one(t) && !fmpz_is_zero(wj)) {
+				break;
+			}
+		}
+		if (j == 0) {
+			fmpz_set(acc, wj);
+			fmpz_set(m, pj);
+		} else {
+			fmpz_CRT(acc, acc, m, wj, pj, 0);
+			fmpz_mul(m, m, pj);
+		}
+	}
+	fmpz_mod_set_fmpz(w, acc, ctx);
+	fmpz_clear(acc); fmpz_clear(pj); fmpz_clear(wj);
+	fmpz_clear(e); fmpz_clear(t); fmpz_clear(m);
+}
+
+/* l_i(x) for i = 0..TAU in closed form. With the nodes at the TAU-th roots of
+ * unity, l_0 = X^TAU - 1 and l_i(X) = w^{i-1}(X^TAU - 1)/(TAU (X - w^{i-1})),
+ * so the whole vector costs O(TAU) multiplies and a single inversion instead of
+ * evaluating TAU + 1 dense polynomials. */
+static void gr_comp(fmpz * out, gr_t in[ETA], int c) {
+	for (size_t i = 0; i < ETA; i++) {
+		fmpz_set(out + i, in[i].c[c]);
+	}
+}
+
+static int aex_lagrange(gr_t * lev, const gr_t & x, const fmpz_mod_ctx_t ctx) {
+	static int cached = 0;
+	static fmpz_t w_cache;
+	fmpz_t tauinv, wi;
+	gr_t xt, acc;
+	gr_t *den = new gr_t[TAU];
+	gr_t *pre = new gr_t[TAU + 1];
+	fmpz *wpow = _fmpz_vec_init(TAU);
+	int ok;
+
+	if (!cached) {
+		fmpz_init(w_cache);
+		aex_root_tau(w_cache, ctx);
+		cached = 1;
+	}
+	fmpz_init(tauinv); fmpz_init(wi);
+	gr_init(xt); gr_init(acc);
+	for (size_t i = 0; i < TAU; i++) {
+		gr_init(den[i]);
+		gr_init(pre[i]);
+	}
+	gr_init(pre[TAU]);
+
+	/* l_0(x) = x^TAU - 1, now evaluated in the extension. */
+	gr_pow_ui(xt, x, TAU, ctx);
+	fmpz_mod_sub_ui(xt.c[0], xt.c[0], 1, ctx);
+	gr_set(lev[0], xt);
+
+	/* TAU is a power of two and q is odd, so TAU stays invertible in Z_q and
+	 * needs no extension arithmetic; the same goes for the nodes w^i. */
+	fmpz_set_ui(wi, TAU);
+	fmpz_mod_inv(tauinv, wi, ctx);
+
+	fmpz_one(wi);
+	for (size_t i = 0; i < TAU; i++) {
+		fmpz_mod_sub(den[i].c[0], x.c[0], wi, ctx);
+		for (int c = 1; c < AEX_DEG; c++) {
+			fmpz_set(den[i].c[c], x.c[c]);
+		}
+		fmpz_set(wpow + i, wi);
+		fmpz_mod_mul(wi, wi, w_cache, ctx);
+	}
+	/* batch inversion: one gr_inv for all TAU denominators */
+	gr_one(pre[0]);
+	for (size_t i = 0; i < TAU; i++) {
+		gr_mul(pre[i + 1], pre[i], den[i], ctx);
+	}
+	ok = gr_inv(acc, pre[TAU], ctx);
+	if (ok) {
+		for (size_t i = TAU; i-- > 0;) {
+			gr_mul(pre[i], acc, pre[i], ctx);       /* 1 / den[i] */
+			gr_mul(acc, acc, den[i], ctx);
+			gr_mul(lev[i + 1], xt, pre[i], ctx);
+			gr_scalar(lev[i + 1], lev[i + 1], wpow + i, ctx);
+			gr_scalar(lev[i + 1], lev[i + 1], tauinv, ctx);
+		}
+	}
+
+	fmpz_clear(tauinv); fmpz_clear(wi);
+	gr_clear(xt); gr_clear(acc);
+	for (size_t i = 0; i < TAU; i++) {
+		gr_clear(den[i]);
+		gr_clear(pre[i]);
+	}
+	gr_clear(pre[TAU]);
+	delete[]den;
+	delete[]pre;
+	_fmpz_vec_clear(wpow, TAU);
+	return ok;
+}
+
+/* Step 12: the two encoding identities, checked at the opened columns.
+ *   Encode(fbar, (1/l0(x)) fbar o (fbar-1) o (fbar+1), rfbar)|I
+ *      == l0(x) H0|I + sum_ij li(x) l0(x)^j Hij|I
+ *   Encode(hbar, rhbar)|I == H|I + b0 H0|I + sum_ij bij Hij|I
+ */
+/* Word arithmetic mod q < 2^63 for the column identities. */
+static inline uint64_t id_u64(const fmpz_t x, uint64_t q) {
+	if (fmpz_sgn(x) < 0 || fmpz_cmp_ui(x, q) >= 0) {
+		fmpz_t t;
+		fmpz_init(t);
+		fmpz_mod_ui(t, x, q);
+		uint64_t r = fmpz_get_ui(t);
+		fmpz_clear(t);
+		return r;
+	}
+	return fmpz_get_ui(x);
+}
+
+static inline uint64_t id_mulshoup(uint64_t a, uint64_t w, uint64_t wp,
+		uint64_t q) {
+	const uint64_t hi = (uint64_t) (((__uint128_t) a * wp) >> 64);
+	uint64_t r = a * w - hi * q;
+	return r >= q ? r - q : r;
+}
+
+static inline uint64_t id_addmod(uint64_t a, uint64_t b, uint64_t q) {
+	uint64_t r = a + b;
+	return r >= q ? r - q : r;
+}
+
+static int aex_identities(const aex_open_t & o, fmpz_mod_poly_t f[V][AEX_DEG],
+		gr_t rf[ETA], fmpz_mod_poly_t h[2][V][AEX_DEG], gr_t rh[ETA],
+		const gr_t & x, const gr_t & beta0, gr_t beta[TAU][3],
+		fmpz_mod_poly_t lag[TAU + 1], const fmpz_mod_ctx_t ctx) {
+	fmpz_t tmp, sym, accf[AEX_DEG], acch[AEX_DEG];
+	fmpz *rc = _fmpz_vec_init(ETA);
+	gr_t l0, l0inv, one, fv, cub, t;
+	gr_t lpow[3];
+	gr_t *lev = new gr_t[TAU + 1];
+	/* l_i(x) l_0(x)^j does not depend on the column or the component, but used
+	 * to be recomputed inside both loops; hoisting it out pays for most of the
+	 * extra work the extension costs here. */
+	gr_t (*wt)[3] = new gr_t[TAU][3];
+	fmpz_mod_poly_t g[AEX_DEG];
+	aex_code_t *lhs_f = new aex_code_t[AEX_DEG * V];
+	aex_code_t *lhs_h = new aex_code_t[AEX_DEG * V];
+	int ok = 1;
+
+	fmpz_init(tmp); fmpz_init(sym);
+	for (int i = 0; i < AEX_DEG; i++) {
+		fmpz_init(accf[i]);
+		fmpz_init(acch[i]);
+	}
+	gr_init(l0); gr_init(l0inv); gr_init(one); gr_init(fv);
+	gr_init(cub); gr_init(t);
+	for (int i = 0; i < 3; i++) {
+		gr_init(lpow[i]);
+	}
+	for (size_t i = 0; i <= TAU; i++) {
+		gr_init(lev[i]);
+	}
+	for (size_t i = 0; i < TAU; i++) {
+		for (size_t j = 0; j < 3; j++) {
+			gr_init(wt[i][j]);
+		}
+	}
+	for (int i = 0; i < AEX_DEG; i++) {
+		fmpz_mod_poly_init(g[i], ctx);
+	}
+	gr_one(one);
+
+	/* A challenge whose l_0(x) is a zero divisor is not usable; at deg/p^2 it
+	 * never happens in practice, and rejecting beats aborting. */
+	ok = aex_lagrange(lev, x, ctx);
+	if (ok) {
+		gr_set(l0, lev[0]);
+		ok = gr_inv(l0inv, l0, ctx);
+	}
+	if (ok) {
+		gr_one(lpow[0]);
+		gr_set(lpow[1], l0);
+		gr_mul(lpow[2], l0, l0, ctx);
+		for (size_t i = 0; i < TAU; i++) {
+			for (size_t j = 0; j < 3; j++) {
+				gr_mul(wt[i][j], lev[i + 1], lpow[j], ctx);
+			}
+		}
+
+		/* left-hand sides, one codeword per component and per k */
+		for (size_t k = 0; k < V; k++) {
+			for (size_t l = 0; l < params::poly_q::degree; l++) {
+				aex_set_t set = aex_set_at(k, l);
+
+				for (int i = 0; i < AEX_DEG; i++) {
+					fmpz_mod_poly_get_coeff_fmpz(fv.c[i], f[k][i], l, ctx);
+				}
+				if (set == AEX_FREE) {
+					/* 0 */
+					for (int i = 0; i < AEX_DEG; i++) {
+						fmpz_zero(cub.c[i]);
+					}
+				} else if (set == AEX_ZERO) {
+					/* f */
+					gr_set(cub, fv);
+				} else if (set == AEX_SGN) {
+					/* (f - 1)(f + 1) */
+					gr_sub(cub, fv, one, ctx);
+					gr_add(t, fv, one, ctx);
+					gr_mul(cub, cub, t, ctx);
+				} else {
+					/* f (f - 1), and one more factor for the ternary set */
+					gr_sub(cub, fv, one, ctx);
+					gr_mul(cub, cub, fv, ctx);
+					if (set == AEX_TER) {
+						gr_add(t, fv, one, ctx);
+						gr_mul(cub, cub, t, ctx);
+					}
+				}
+				gr_mul(cub, cub, l0inv, ctx);
+				for (int i = 0; i < AEX_DEG; i++) {
+					fmpz_mod_poly_set_coeff_fmpz(g[i], l, cub.c[i], ctx);
+				}
+			}
+			for (int c = 0; c < AEX_DEG; c++) {
+				gr_comp(rc, rf, c);
+				aex_encode(lhs_f[k * AEX_DEG + c], f[k][c], g[c], rc, ctx);
+				gr_comp(rc, rh, c);
+				aex_encode(lhs_h[k * AEX_DEG + c], h[0][k][c], h[1][k][c], rc, ctx);
+			}
+		}
+	}
+
+	/* The column identities in words mod q: every weight is fixed for the
+	 * proof, so each gets its Shoup quotient once, and a symbol times a weight
+	 * is two multiplications. */
+	if (ok) {
+		const uint64_t q = fmpz_get_ui(fmpz_mod_ctx_modulus(ctx));
+		/* weights per row: [0] l0 / beta0 for H0, then (i, j) for H_ij;
+		 * per row AEX_DEG f-weights and AEX_DEG h-weights, with quotients */
+		const size_t NW = 1 + 3 * TAU;
+		uint64_t *wf = new uint64_t[NW * AEX_DEG], *wfp = new uint64_t[NW * AEX_DEG];
+		uint64_t *wh = new uint64_t[NW * AEX_DEG], *whp = new uint64_t[NW * AEX_DEG];
+
+		for (int c = 0; c < AEX_DEG; c++) {
+			wf[c] = id_u64(l0.c[c], q);
+			wh[c] = id_u64(beta0.c[c], q);
+		}
+		for (size_t i = 0; i < TAU; i++) {
+			for (size_t j = 0; j < 3; j++) {
+				for (int c = 0; c < AEX_DEG; c++) {
+					wf[(1 + i * 3 + j) * AEX_DEG + c] = id_u64(wt[i][j].c[c], q);
+					wh[(1 + i * 3 + j) * AEX_DEG + c] = id_u64(beta[i][j].c[c], q);
+				}
+			}
+		}
+		for (size_t m = 0; m < NW * AEX_DEG; m++) {
+			wfp[m] = (uint64_t) (((__uint128_t) wf[m] << 64) / q);
+			whp[m] = (uint64_t) (((__uint128_t) wh[m] << 64) / q);
+		}
+		for (size_t n = 0; n < ETA && ok; n++) {
+			const uint8_t *col = o.col + n * AEX_COLBYTES;
+			for (size_t k = 0; k < V && ok; k++) {
+				uint64_t af[AEX_DEG], ah[AEX_DEG], sy;
+
+				memcpy(&sy, col + AEX_ROW_H(k) * 8, 8);
+				ah[0] = sy % q;
+				for (int c = 1; c < AEX_DEG; c++) {
+					ah[c] = 0;
+				}
+				for (int c = 0; c < AEX_DEG; c++) {
+					af[c] = 0;
+				}
+				for (size_t m = 0; m < NW; m++) {
+					const size_t row = (m == 0) ? AEX_ROW_H0(k)
+							: AEX_ROW_HIJ((m - 1) / 3, (m - 1) % 3, k);
+					memcpy(&sy, col + row * 8, 8);
+					for (int c = 0; c < AEX_DEG; c++) {
+						af[c] = id_addmod(af[c], id_mulshoup(sy,
+									wf[m * AEX_DEG + c], wfp[m * AEX_DEG + c], q), q);
+						ah[c] = id_addmod(ah[c], id_mulshoup(sy,
+									wh[m * AEX_DEG + c], whp[m * AEX_DEG + c], q), q);
+					}
+				}
+				for (int c = 0; c < AEX_DEG; c++) {
+					ok &= af[c] == lhs_f[k * AEX_DEG + c].w[o.I[n]];
+					ok &= ah[c] == lhs_h[k * AEX_DEG + c].w[o.I[n]];
+				}
+			}
+		}
+		delete[]wf; delete[]wfp; delete[]wh; delete[]whp;
+	}
+
+	fmpz_clear(tmp); fmpz_clear(sym);
+	for (int i = 0; i < AEX_DEG; i++) {
+		fmpz_clear(accf[i]);
+		fmpz_clear(acch[i]);
+	}
+	gr_clear(l0); gr_clear(l0inv); gr_clear(one); gr_clear(fv);
+	gr_clear(cub); gr_clear(t);
+	for (int i = 0; i < 3; i++) {
+		gr_clear(lpow[i]);
+	}
+	for (size_t i = 0; i <= TAU; i++) {
+		gr_clear(lev[i]);
+	}
+	for (size_t i = 0; i < TAU; i++) {
+		for (size_t j = 0; j < 3; j++) {
+			gr_clear(wt[i][j]);
+		}
+	}
+	for (int i = 0; i < AEX_DEG; i++) {
+		fmpz_mod_poly_clear(g[i], ctx);
+	}
+	_fmpz_vec_clear(rc, ETA);
+	delete[]lev;
+	delete[]wt;
+	delete[]lhs_f;
+	delete[]lhs_h;
+	return ok;
+}
+
+/* --- v_{i,j} extraction ---------------------------------------------------
+ * Per coefficient position, f = s_0 * l_0 + sum_i s_i l_i and
+ *   (1/l_0) f o (f-1) o (f+1) = sum_j sum_i v_{i,j} l_i l_0^j.
+ * With the nodes at the TAU-th roots of unity, l_0 = X^TAU - 1, evaluating at
+ * the nodes is a length-TAU NTT, interpolating is its inverse, and dividing by
+ * l_0 is an O(TAU) recurrence. The decomposition is unique, so the v_{i,j} are
+ * whatever the three extraction rounds produce; no closed form in s_i alone
+ * exists, since v_{i,0} involves g'(a_i) and so depends on every s_m.
+ */
+static_assert((TAU & (TAU - 1)) == 0, "TAU must be a power of two");
+
+#define AEX_N4  (4 * TAU)
+
+typedef unsigned long long aex_u64;
+
+static inline aex_u64 aex_mul(aex_u64 a, aex_u64 b, aex_u64 p) {
+	return (aex_u64) ((__uint128_t) a * b % p);
+}
+
+static inline aex_u64 aex_add(aex_u64 a, aex_u64 b, aex_u64 p) {
+	aex_u64 s = a + b;
+	return s >= p ? s - p : s;
+}
+
+static inline aex_u64 aex_sub(aex_u64 a, aex_u64 b, aex_u64 p) {
+	return a >= b ? a - b : a + p - b;
+}
+
+static aex_u64 aex_pow(aex_u64 a, aex_u64 e, aex_u64 p) {
+	aex_u64 r = 1;
+	a %= p;
+	while (e) {
+		if (e & 1) {
+			r = aex_mul(r, a, p);
+		}
+		a = aex_mul(a, a, p);
+		e >>= 1;
+	}
+	return r;
+}
+
+/* Shoup multiplication: with wp = floor(w * 2^64 / p) precomputed, a * w mod p
+ * costs two multiplies instead of a 128-bit division. */
+static inline aex_u64 aex_mul_shoup(aex_u64 a, aex_u64 w, aex_u64 wp,
+		aex_u64 p) {
+	aex_u64 hi = (aex_u64) (((__uint128_t) a * wp) >> 64);
+	aex_u64 r = a * w - hi * p;
+	return r >= p ? r - p : r;
+}
+
+static inline aex_u64 aex_shoup(aex_u64 w, aex_u64 p) {
+	return (aex_u64) ((((__uint128_t) w) << 64) / p);
+}
+
+/* Twiddles for one prime: w^k and their Shoup factors, per NTT length. */
+typedef struct {
+	aex_u64 p;
+	aex_u64 *w, *wp;            /* forward, length n/2 */
+	aex_u64 *iw, *iwp;          /* inverse */
+	aex_u64 ninv, ninvp;
+	size_t n;
+} aex_tw_t;
+
+static void aex_tw_init(aex_tw_t & t, size_t n, aex_u64 w, aex_u64 p) {
+	t.p = p; t.n = n;
+	t.w = new aex_u64[n / 2]; t.wp = new aex_u64[n / 2];
+	t.iw = new aex_u64[n / 2]; t.iwp = new aex_u64[n / 2];
+	aex_u64 iw = aex_pow(w, p - 2, p);
+	t.w[0] = 1; t.iw[0] = 1;
+	for (size_t i = 1; i < n / 2; i++) {
+		t.w[i] = aex_mul(t.w[i - 1], w, p);
+		t.iw[i] = aex_mul(t.iw[i - 1], iw, p);
+	}
+	for (size_t i = 0; i < n / 2; i++) {
+		t.wp[i] = aex_shoup(t.w[i], p);
+		t.iwp[i] = aex_shoup(t.iw[i], p);
+	}
+	t.ninv = aex_pow(n % p, p - 2, p);
+	t.ninvp = aex_shoup(t.ninv, p);
+}
+
+static void aex_tw_clear(aex_tw_t & t) {
+	delete[]t.w; delete[]t.wp; delete[]t.iw; delete[]t.iwp;
+}
+
+/* in-place radix-2 NTT over a precomputed twiddle table */
+static void aex_ntt_tw(aex_u64 * a, const aex_tw_t & t, int inverse) {
+	const size_t n = t.n;
+	const aex_u64 p = t.p;
+	const aex_u64 *W = inverse ? t.iw : t.w;
+	const aex_u64 *Wp = inverse ? t.iwp : t.wp;
+
+	for (size_t i = 1, j = 0; i < n; i++) {
+		size_t bit = n >> 1;
+		for (; j & bit; bit >>= 1) {
+			j ^= bit;
+		}
+		j ^= bit;
+		if (i < j) {
+			aex_u64 x = a[i]; a[i] = a[j]; a[j] = x;
+		}
+	}
+	for (size_t len = 2; len <= n; len <<= 1) {
+		size_t step = n / len;
+		for (size_t i = 0; i < n; i += len) {
+			for (size_t k = 0; k < len / 2; k++) {
+				size_t idx = k * step;
+				aex_u64 u = a[i + k];
+				aex_u64 v = aex_mul_shoup(a[i + k + len / 2], W[idx], Wp[idx], p);
+				a[i + k] = aex_add(u, v, p);
+				a[i + k + len / 2] = aex_sub(u, v, p);
+			}
+		}
+	}
+	if (inverse) {
+		for (size_t i = 0; i < n; i++) {
+			a[i] = aex_mul_shoup(a[i], t.ninv, t.ninvp, p);
+		}
+	}
+}
+
+/* Exact division by X^TAU - 1 into a separate buffer: Q_{m-TAU} = c_m + Q_m,
+ * taken from the top. src and dst must not alias -- computing it in place
+ * silently evaluates a different recurrence. */
+static size_t aex_divl0(aex_u64 * dst, const aex_u64 * src, size_t len,
+		aex_u64 p) {
+	for (size_t i = 0; i < len; i++) {
+		dst[i] = 0;
+	}
+	for (size_t m = len; m-- > TAU;) {
+		dst[m - TAU] = aex_add(src[m], dst[m], p);
+	}
+	return len > TAU ? len - TAU : 1;
+}
+
+/* Extract v[j][i] for one coefficient position modulo one prime. */
+static void aex_extract(aex_u64 a, const aex_u64 * b, aex_u64 out[3][TAU],
+		const aex_tw_t & TT, const aex_tw_t & T4, aex_u64 * bufA,
+		aex_u64 * bufB, aex_u64 * buft, aex_set_t set) {
+	const aex_u64 p = TT.p;
+	/* g = interpolant of b at the nodes */
+	for (size_t i = 0; i < TAU; i++) {
+		buft[i] = b[i];
+	}
+	aex_ntt_tw(buft, TT, 1);
+	/* f = a (X^TAU - 1) + g, degree TAU */
+	for (size_t i = 0; i < AEX_N4; i++) {
+		bufA[i] = 0;
+	}
+	for (size_t i = 0; i < TAU; i++) {
+		bufA[i] = buft[i];
+	}
+	bufA[0] = aex_sub(bufA[0], a, p);
+	bufA[TAU] = aex_add(bufA[TAU], a, p);
+	for (size_t i = 0; i <= TAU; i++) {
+		bufB[i] = bufA[i];
+	}
+	/* The pointwise polynomial on 4 TAU points: f^3 - f for the ternary set,
+	 * f^2 - f for the binary one, f^2 - 1 for the signs. The two linear cases
+	 * need no evaluation at all: P(f) = f is already in bufA, and P(f) = 0 is
+	 * the empty constraint. */
+	if (set == AEX_FREE) {
+		for (size_t i = 0; i < AEX_N4; i++) {
+			bufA[i] = 0;
+		}
+	} else if (set != AEX_ZERO) {
+		aex_ntt_tw(bufA, T4, 0);
+		for (size_t i = 0; i < AEX_N4; i++) {
+			aex_u64 fi = bufA[i];
+			aex_u64 sq = aex_mul(fi, fi, p);
+			bufA[i] = (set == AEX_TER) ? aex_mul(sq, fi, p) : sq;
+		}
+		aex_ntt_tw(bufA, T4, 1);
+		if (set == AEX_SGN) {
+			bufA[0] = aex_sub(bufA[0], 1, p);
+		} else {
+			for (size_t i = 0; i <= TAU; i++) {
+				bufA[i] = aex_sub(bufA[i], bufB[i], p);
+			}
+		}
+	}
+	/* Q = P(f) / (X^TAU - 1) */
+	size_t len = aex_divl0(bufB, bufA, AEX_N4, p);
+	aex_u64 *cur = bufB, *oth = bufA;
+
+	for (int j = 0; j < 3; j++) {
+		for (size_t i = 0; i < TAU; i++) {
+			buft[i] = 0;
+		}
+		for (size_t m = 0; m < len; m++) {
+			buft[m % TAU] = aex_add(buft[m % TAU], cur[m], p);
+		}
+		aex_ntt_tw(buft, TT, 0);
+		for (size_t i = 0; i < TAU; i++) {
+			out[j][i] = buft[i];
+		}
+		if (j == 2) {
+			break;
+		}
+		aex_ntt_tw(buft, TT, 1);
+		for (size_t i = 0; i < TAU && i < len; i++) {
+			cur[i] = aex_sub(cur[i], buft[i], p);
+		}
+		len = aex_divl0(oth, cur, len, p);
+		aex_u64 *sw = cur;
+		cur = oth;
+		oth = sw;
+	}
+}
+
+
+#ifndef PISMALL_NS
+/* Build the rows of the relation proving that the message committed in each
+ * P_i is a ring constant. It is the commitment equation itself, so the witness
+ * the proof binds is an opening of P_i and no link between two commitment
+ * schemes is needed:
+ *
+ *   row 0    P_i.c1 = r_0 + sum_j A1[0][j] r_{j+1}
+ *   row 1    P_i.c2 = sum_j A2[0][j] r_j + sigma_i
+ *
+ * with r ternary and sigma_i declared AEX_SCALAR: R = HEIGHT + 1 rows and
+ * V = WIDTH + 1 components. There is no third row. Where a monomial encoding
+ * would need a companion Y = w sigma to pin the Hamming weight, "is a
+ * constant" is already coefficient-wise, and exactly so over Z_q.
+ */
+static void aex_scalar_matrix(comkey_t & key) {
+	params::poly_q one = 1;
+
+	one.ntt_pow_phi();
+	for (int i = 0; i < R; i++) {
+		for (int j = 0; j < V; j++) {
+			A[i][j] = 0;
+		}
+	}
+	A[0][0] = one;
+	for (int j = 0; j < WIDTH - HEIGHT; j++) {
+		A[0][j + HEIGHT] = key.A1[0][j];
+	}
+	for (int j = 0; j < WIDTH; j++) {
+		A[1][j] = key.A2[0][j];
+	}
+	A[1][WIDTH] = one;
+
+	for (int j = 0; j < V; j++) {
+		aex_sets[j] = AEX_TER;
+	}
+	aex_sets[WIDTH] = AEX_SCALAR;
+}
+
+/* The public part of the relation, which is the commitment itself. TAU is a
+ * power of two and the caller may have fewer commitments, so the spare
+ * relations repeat the first one. */
+static void aex_scalar_stmt(const commit_t * P, size_t n) {
+	for (size_t i = 0; i < TAU; i++) {
+		const commit_t & p = P[i < n ? i : 0];
+
+		t[i][0] = p.c1;
+		t[i][1] = p.c2[0];
+		for (int j = 2; j < R; j++) {
+			t[i][j] = 0;
+		}
+	}
+}
+
+/* The witness: the opening of P_i. */
+static void aex_scalar_wit(const vector < params::poly_q > *r,
+		const params::poly_q * sigma, size_t n) {
+	params::poly_q sg;
+
+	for (size_t i = 0; i < TAU; i++) {
+		size_t k = (i < n ? i : 0);
+
+		sg = sigma[k];
+		sg.ntt_pow_phi();
+		for (int j = 0; j < WIDTH; j++) {
+			s[i][j] = r[k][j];
+		}
+		s[i][WIDTH] = sg;
+		for (int j = WIDTH + 1; j < V; j++) {
+			s[i][j] = 0;
+		}
+	}
+}
+
+#endif
+
+#define POLY_BYTES (params::poly_q::nmoduli * params::poly_q::degree * \
+                    sizeof(params::poly_q::value_type))
+
+static void pismall_hash(gr_t & x, gr_t & beta0, gr_t beta[TAU][3], fmpz_t q,
+		commit_t & com, const uint8_t root[BLAKE3_OUT_LEN]) {
+	uint8_t hash[BLAKE3_OUT_LEN];
+	blake3_hasher hasher;
+	flint_rand_t rand;
+	ulong seed[2];
+
+	flint_rand_init(rand);
+
+	blake3_hasher_init(&hasher);
+	blake3_hasher_update(&hasher, root, BLAKE3_OUT_LEN);
+	blake3_hasher_update(&hasher, (const uint8_t *)com.c1.data(), POLY_BYTES);
+	for (size_t i = 0; i < com.c2.size(); i++) {
+		blake3_hasher_update(&hasher, (const uint8_t *)com.c2[i].data(),
+				POLY_BYTES);
+	}
+	/* The statement, A and every t_i. Without it the challenges do not depend
+	 * on what is being proven, and a prover could pick the relation after
+	 * seeing them; that matters most for the mix-net's relations, whose t_i
+	 * are commitments the prover itself publishes. */
+	for (int i = 0; i < R; i++) {
+		for (int j = 0; j < V; j++) {
+			blake3_hasher_update(&hasher, (const uint8_t *)A[i][j].data(),
+					POLY_BYTES);
+		}
+	}
+	for (size_t i = 0; i < TAU; i++) {
+		for (int j = 0; j < R; j++) {
+			blake3_hasher_update(&hasher, (const uint8_t *)t[i][j].data(),
+					POLY_BYTES);
+		}
+	}
+
+	blake3_hasher_finalize(&hasher, hash, BLAKE3_OUT_LEN);
+
+	memcpy(&seed[0], hash, sizeof(ulong));
+	memcpy(&seed[1], hash + BLAKE3_OUT_LEN / 2, sizeof(ulong));
+	flint_rand_set_seed(rand, seed[0], seed[1]);
+	/* Every coordinate of every challenge comes from Z_q, so each is uniform
+	 * over the whole extension. */
+	for (int c = 0; c < AEX_DEG; c++) {
+		fmpz_randm(x.c[c], rand, q);
+		fmpz_randm(beta0.c[c], rand, q);
+	}
+	for (size_t i = 0; i < TAU; i++) {
+		for (size_t j = 0; j < 3; j++) {
+			for (int c = 0; c < AEX_DEG; c++) {
+				fmpz_randm(beta[i][j].c[c], rand, q);
+			}
+		}
+	}
+
+	flint_rand_clear(rand);
+}
+
+/* out = in * x mod q, as fmpz_mod_poly_scalar_mul_fmpz, for a modulus below
+ * 2^63 (q here). Every coefficient is multiplied by the same x, so Shoup's
+ * precomputed quotient floor(x 2^64 / q) turns each product into two
+ * multiplications and a conditional subtraction, where FLINT reduces each
+ * product of two fmpz. The coefficients are small fmpz, read and written
+ * inline. out may be in. */
+static void scalar_mul(fmpz_mod_poly_t out, const fmpz_mod_poly_t in,
+		const fmpz_t x, const fmpz_mod_ctx_t ctx) {
+	const uint64_t q = fmpz_get_ui(fmpz_mod_ctx_modulus(ctx));
+	const slong len = fmpz_mod_poly_length(in, ctx);
+	uint64_t s, sp;
+
+	if (fmpz_bits(fmpz_mod_ctx_modulus(ctx)) > 63 || fmpz_sgn(x) < 0 || fmpz_cmp_ui(x, q) >= 0) {
+		fmpz_mod_poly_scalar_mul_fmpz(out, in, x, ctx);
+		return;
+	}
+	s = fmpz_get_ui(x);
+	sp = (uint64_t) (((__uint128_t) s << 64) / q);
+	fmpz_mod_poly_fit_length(out, len, ctx);
+	for (slong i = 0; i < len; i++) {
+		const uint64_t v = fmpz_get_ui(in->coeffs + i);
+		const uint64_t h = (uint64_t) (((__uint128_t) sp * v) >> 64);
+		uint64_t r = s * v - h * q;
+
+		r -= (r >= q) ? q : 0;
+		fmpz_set_ui(out->coeffs + i, r);
+	}
+	_fmpz_mod_poly_set_length(out, len);
+	_fmpz_mod_poly_normalise(out);
+}
+
+static void poly_to(params::poly_q & out, fmpz_mod_poly_t & in,
+		const fmpz_mod_ctx_t ctx) {
+	/* in's coefficients are reduced mod q, the one modulus of poly_q, so each
+	 * is the residue itself; past in's length they are zero. */
+	static_assert(params::poly_q::nmoduli == 1, "a coefficient is one residue");
+	const slong len = fmpz_mod_poly_length(in, ctx);
+	const uint64_t q = params::poly_q::get_modulus(0);
+
+	for (size_t i = 0; i < params::poly_q::degree; i++) {
+		const uint64_t v = ((slong) i < len) ? fmpz_get_ui(in->coeffs + i) : 0;
+
+		out(0, i) = (v < q) ? v : v % q;
+	}
+	out.ntt_pow_phi();
+}
+
+/* out = in, in being in the coefficient domain. */
+static void poly_from_coef(fmpz_mod_poly_t & out, const params::poly_q & in,
+		const fmpz_mod_ctx_t ctx) {
+	/* in is stored as RNS residues, so recombine them directly rather than
+	 * going through poly2mpz and an mpz per coefficient. No centring: out's
+	 * modulus is the same moduli product, so centring is a no-op modulo it. */
+	static_assert(params::poly_q::nmoduli == 1 || params::poly_q::nmoduli == 2,
+			"CRT below handles one or two moduli");
+	static int ready = 0;
+	static aex_u64 P0, P1, P0inv;
+	const size_t N = params::poly_q::degree;
+	if (!ready) {
+		P0 = params::poly_q::get_modulus(0);
+		if (params::poly_q::nmoduli == 2) {
+			P1 = params::poly_q::get_modulus(1);
+			P0inv = aex_pow(P0 % P1, P1 - 2, P1);
+		}
+		ready = 1;
+	}
+	const uint64_t *d = const_cast < params::poly_q & >(in).data();
+
+	/* Write the coefficient array directly: the recombined values are already
+	 * reduced, so fmpz_mod_poly_set_coeff_fmpz's bounds check, length update
+	 * and redundant reduction are all wasted work at 4096 coefficients. */
+	fmpz_mod_poly_fit_length(out, N, ctx);
+	for (size_t l = 0; l < N; l++) {
+		if (params::poly_q::nmoduli == 1) {
+			/* A single residue is the value itself. */
+			fmpz_set_ui(out->coeffs + l, d[l]);
+			continue;
+		}
+		aex_u64 r0 = d[l], r1 = d[N + l];
+		aex_u64 t = aex_mul(aex_sub(r1 % P1, r0 % P1, P1), P0inv, P1);
+		__uint128_t val = (__uint128_t) P0 * t + r0;
+		unsigned long limb[2] = {
+			(unsigned long) (val & 0xffffffffffffffffULL),
+			(unsigned long) (val >> 64)
+		};
+		fmpz_set_ui_array(out->coeffs + l, limb, 2);
+	}
+	_fmpz_mod_poly_set_length(out, N);
+	_fmpz_mod_poly_normalise(out);
+}
+
+/* out = in, in being in the NTT domain, as it is left. */
+static void poly_from(fmpz_mod_poly_t & out, params::poly_q & in,
+		const fmpz_mod_ctx_t ctx) {
+	in.invntt_pow_invphi();
+	poly_from_coef(out, in, ctx);
+	in.ntt_pow_phi();
+}
+
+static void pismall_setup(fmpz_mod_poly_t lag[], fmpz_t a[TAU], fmpz_t & q,
+		flint_rand_t prng, const fmpz_mod_ctx_t ctx) {
+	array < mpz_t, params::poly_q::degree > coeffs;
+	fmpz_t t, u;
+	fmpz xs[TAU];
+
+	fmpz_init(t);
+	fmpz_init(u);
+	for (size_t i = 0; i < params::poly_q::degree; i++) {
+		mpz_init2(coeffs[i], (params::poly_q::bits_in_moduli_product() << 2));
+	}
+	for (size_t i = 0; i < TAU; i++) {
+		fmpz_init(&xs[i]);
+		fmpz_set(&xs[i], a[i]);
+	}
+
+	/* Compute l_0(X) = \Prod(X - a_i) */
+	fmpz_mod_poly_product_roots_fmpz_vec(lag[0], xs, TAU, ctx);
+	/* Compute l_i(X) = \Prod(X - a_j)(a_i - a_j) */
+	for (size_t i = 1; i <= TAU; i++) {
+		fmpz_set(t, &xs[i - 1]);
+		fmpz_set(&xs[i - 1], &xs[TAU - 1]);
+		fmpz_mod_poly_product_roots_fmpz_vec(lag[i], xs, TAU - 1, ctx);
+
+		fmpz_set(&xs[i - 1], t);
+		fmpz_set_ui(u, 1);
+		for (size_t j = 0; j < TAU; j++) {
+			if (i - 1 != j) {
+				fmpz_sub(t, a[i - 1], a[j]);
+				fmpz_mul(u, u, t);
+			}
+		}
+		fmpz_invmod(u, u, q);
+		scalar_mul(lag[i], lag[i], u, ctx);
+	}
+
+	fmpz_clear(t);
+	fmpz_clear(u);
+	for (size_t i = 0; i < TAU; i++) {
+		fmpz_clear(&xs[i]);
+	}
+	for (size_t i = 0; i < params::poly_q::degree; i++) {
+		mpz_clear(coeffs[i]);
+	}
+}
+
+/* The rows H_{i,j} are by far most of E: 3 V TAU codewords, 7.5 GiB at
+ * TAU = 1024 for the proof of decryption's relation. They are only read to
+ * hash E's columns and to open ETA of them, so the prover makes them AEX_BLOCK
+ * values of i at a time, feeds each column's hash that block's symbols, and
+ * drops them; once the opened columns are known it makes them again for those
+ * columns' symbols. BLAKE3 gives the same digest however its input is split,
+ * so the leaves, the root and the proof are what the whole matrix gives. A
+ * caller that allocated H keeps every row there instead (the tests below). */
+#define AEX_BLOCK   ((size_t) 16)
+#define AEX_BROWS   (3 * V * AEX_BLOCK)
+/* Columns gathered at once, so that a block's rows are each read in runs. */
+#define AEX_GATHER  ((size_t) 64)
+static_assert(AEX_COLS % AEX_GATHER == 0, "columns come in whole groups");
+static_assert(__BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__,
+		"a symbol's bytes in a column are its word's memory");
+
+/* Rows H_{i,j} for i in [i0, i0 + n), in blk, or in H when it is there. */
+static aex_code_t (*aex_encode_rows(size_t i0, size_t n,
+		aex_code_t (*blk)[3][V], const fmpz_mod_ctx_t ctx))[3][V] {
+	aex_code_t (*out)[3][V] = H ? H + i0 : blk;
+	fmpz_mod_poly_t poly, zero;
+
+	fmpz_mod_poly_init(poly, ctx);
+	fmpz_mod_poly_init(zero, ctx);
+	for (size_t i = i0; i < i0 + n; i++) {
+		for (size_t k = 0; k < V; k++) {
+			for (size_t j = 0; j < 3; j++) {
+				for (size_t l = 0; l < params::poly_q::degree; l++) {
+					fmpz_mod_poly_set_coeff_ui(poly, l, v[j][i][k][l], ctx);
+				}
+				if (j == 0) {
+					poly_from_coef(zero, s[i][k], ctx);
+				} else {
+					fmpz_mod_poly_zero(zero, ctx);
+				}
+				aex_encode(out[i - i0][j][k], zero, poly,
+						(const fmpz *) prover_r[i][j], ctx);
+			}
+		}
+	}
+	fmpz_mod_poly_clear(poly, ctx);
+	fmpz_mod_poly_clear(zero, ctx);
+	return out;
+}
+
+/* Hash the symbols of rows[0..n) into each column's hasher, AEX_GATHER
+ * columns at a time. */
+static void aex_absorb_rows(blake3_hasher *hs, const aex_code_t * const *rows,
+		size_t n, uint8_t *g) {
+	for (size_t c0 = 0; c0 < AEX_COLS; c0 += AEX_GATHER) {
+		for (size_t r = 0; r < n; r++) {
+			const uint64_t *d = rows[r]->w + c0;
+			for (size_t b = 0; b < AEX_GATHER; b++) {
+				memcpy(g + (b * n + r) * 8, d + b, 8);
+			}
+		}
+		for (size_t b = 0; b < AEX_GATHER; b++) {
+			blake3_hasher_update(&hs[c0 + b], g + b * n * 8, n * 8);
+		}
+	}
+}
+
+/* Steps 5 and 6: the Merkle tree over E's columns, _H and H_0 being made. */
+static void aex_stream_commit(aex_tree_t & t, const fmpz_mod_ctx_t ctx) {
+	blake3_hasher *hs = new blake3_hasher[AEX_COLS];
+	uint8_t *g = new uint8_t[AEX_GATHER * AEX_BROWS * 8];
+	aex_code_t (*blk)[3][V] = H ? NULL : new aex_code_t[AEX_BLOCK][3][V];
+	const aex_code_t *rows[AEX_BROWS];
+
+	for (size_t c = 0; c < AEX_COLS; c++) {
+		blake3_hasher_init(&hs[c]);
+	}
+	for (size_t r = 0; r < 2 * V; r++) {
+		rows[r] = &aex_row(r);
+	}
+	aex_absorb_rows(hs, rows, 2 * V, g);
+	for (size_t i0 = 0; i0 < TAU; i0 += AEX_BLOCK) {
+		size_t n = (TAU - i0 < AEX_BLOCK) ? TAU - i0 : AEX_BLOCK;
+		aex_code_t (*e)[3][V] = aex_encode_rows(i0, n, blk, ctx);
+
+		for (size_t r = 0; r < 3 * V * n; r++) {
+			rows[r] = &e[r / (3 * V)][(r / V) % 3][r % V];
+		}
+		aex_absorb_rows(hs, rows, 3 * V * n, g);
+	}
+	t.node = new uint8_t[aex_tree_nodes() * BLAKE3_OUT_LEN];
+	for (size_t c = 0; c < AEX_COLS; c++) {
+		blake3_hasher_finalize(&hs[c], t.node + c * BLAKE3_OUT_LEN,
+				BLAKE3_OUT_LEN);
+	}
+	aex_tree_up(t);
+	delete[]blk;
+	delete[]g;
+	delete[]hs;
+}
+
+/* Step 11: open the columns named by I, with their Merkle paths, making the
+ * rows H_{i,j} again for their symbols. */
+static void aex_open(aex_open_t & o, const fmpz_mod_ctx_t ctx) {
+	aex_code_t (*blk)[3][V] = H ? NULL : new aex_code_t[AEX_BLOCK][3][V];
+
+	o.levels = aex_tree.levels;
+	o.col = new uint8_t[ETA * AEX_COLBYTES];
+	o.path = new uint8_t[ETA * (o.levels - 1) * BLAKE3_OUT_LEN];
+	memcpy(o.root, aex_tree_root(aex_tree), BLAKE3_OUT_LEN);
+	for (size_t i = 0; i < ETA; i++) {
+		for (size_t r = 0; r < 2 * V; r++) {
+			memcpy(o.col + i * AEX_COLBYTES + r * 8, &aex_row(r).w[o.I[i]], 8);
+		}
+		aex_path(o.path + i * (o.levels - 1) * BLAKE3_OUT_LEN, aex_tree, o.I[i]);
+	}
+	for (size_t i0 = 0; i0 < TAU; i0 += AEX_BLOCK) {
+		size_t n = (TAU - i0 < AEX_BLOCK) ? TAU - i0 : AEX_BLOCK;
+		aex_code_t (*e)[3][V] = H ? H + i0 : aex_encode_rows(i0, n, blk, ctx);
+
+		for (size_t i = 0; i < ETA; i++) {
+			uint8_t *col = o.col + i * AEX_COLBYTES + AEX_ROW_HIJ(i0, 0, 0) * 8;
+
+			for (size_t r = 0; r < 3 * V * n; r++) {
+				memcpy(col + r * 8,
+						&e[r / (3 * V)][(r / V) % 3][r % V].w[o.I[i]], 8);
+			}
+		}
+	}
+	delete[]blk;
+}
+
+/* A Z_q coordinate as a word: the values here are reduced already. */
+static inline uint64_t u64_of(const fmpz_t x, uint64_t q) {
+	if (fmpz_sgn(x) < 0 || fmpz_cmp_ui(x, q) >= 0) {
+		fmpz_t t;
+		fmpz_init(t);
+		fmpz_mod_ui(t, x, q);
+		uint64_t r = fmpz_get_ui(t);
+		fmpz_clear(t);
+		return r;
+	}
+	return fmpz_get_ui(x);
+}
+
+/* acc = acc + x in mod q over N words, Shoup's quotient for x < q; any word
+ * of in is allowed, the product being in [0, 2q) before its subtraction. */
+static inline void u64_axpy(uint64_t *acc, const uint64_t *in, uint64_t x,
+		uint64_t q) {
+	const uint64_t xp = (uint64_t) (((__uint128_t) x << 64) / q);
+
+	for (size_t l = 0; l < params::poly_q::degree; l++) {
+		const uint64_t v = in[l];
+		const uint64_t hi = (uint64_t) (((__uint128_t) xp * v) >> 64);
+		uint64_t r = x * v - hi * q;
+
+		r -= (r >= q) ? q : 0;
+		r += acc[l];
+		r -= (r >= q) ? q : 0;
+		acc[l] = r;
+	}
+}
+
+static void u64_to_fpoly(fmpz_mod_poly_t out, const uint64_t *a,
+		const fmpz_mod_ctx_t ctx) {
+	const slong N = params::poly_q::degree;
+
+	fmpz_mod_poly_fit_length(out, N, ctx);
+	for (slong l = 0; l < N; l++) {
+		fmpz_set_ui(out->coeffs + l, a[l]);
+	}
+	_fmpz_mod_poly_set_length(out, N);
+	_fmpz_mod_poly_normalise(out);
+}
+
+static void u64_from_fpoly(uint64_t *a, const fmpz_mod_poly_t in,
+		const fmpz_mod_ctx_t ctx) {
+	const slong len = fmpz_mod_poly_length(in, ctx), N = params::poly_q::degree;
+
+	if (len > N) {
+		fprintf(stderr, "u64_from_fpoly: a polynomial past the degree\n");
+		abort();
+	}
+	for (slong l = 0; l < N; l++) {
+		a[l] = (l < len) ? fmpz_get_ui(in->coeffs + l) : 0;
+	}
+}
+
+static int pismall_prover_run(commit_t & com, gr_t & x, fmpz_mod_poly_t f[V][AEX_DEG],
+		gr_t rf[ETA], fmpz_mod_poly_t h[2][V][AEX_DEG], gr_t rh[ETA],
+		vector < params::poly_q > rd, comkey_t & key,
+		fmpz_mod_poly_t lag[TAU + 1], flint_rand_t prng,
+		const fmpz_mod_ctx_t ctx, aex_open_t & o) {
+	array < mpz_t, params::poly_q::degree > coeffs, coeffs0;
+	fmpz_mod_poly_t poly, poly2, zero;
+	fmpz *rc = _fmpz_vec_init(ETA);
+	gr_t beta0, gt;
+	fmpz_t t, u, q, r0[ETA];
+	fmpz_mod_ctx_t ctx_q;
+	vector < params::poly_q > d;
+	params::poly_q s0[V];
+
+	fmpz_init(t);
+	fmpz_init(u);
+	fmpz_init(q);
+	fmpz_set_mpz(q, params::poly_q::moduli_product());
+	fmpz_mod_ctx_init(ctx_q, q);
+
+	fmpz_set_mpz(q, params::poly_q::moduli_product());
+	fmpz_mod_poly_init(poly, ctx);
+	fmpz_mod_poly_init(poly2, ctx);
+	fmpz_mod_poly_init(zero, ctx);
+	gr_init(gt);
+	for (size_t i = 0; i < params::poly_q::degree; i++) {
+		mpz_init(coeffs[i]);
+		mpz_init(coeffs0[i]);
+	}
+	gr_init(prover_y[TAU]);
+	for (size_t i = 0; i < TAU; i++) {
+		gr_init(prover_y[i]);
+
+	}
+	gr_init(beta0);
+	for (size_t i = 0; i < TAU; i++) {
+		for (size_t j = 0; j < 3; j++) {
+			gr_init(prover_beta[i][j]);
+			gr_init(prover_wt[i][j]);
+			for (size_t k = 0; k < ETA; k++) {
+				fmpz_init(prover_r[i][j][k]);
+				fmpz_randm(prover_r[i][j][k], prng, q);
+			}
+		}
+	}
+	for (size_t i = 0; i < ETA; i++) {
+		fmpz_init(r0[i]);
+		fmpz_randm(r0[i], prng, q);
+		/* the masks are Z_q values, so they live in the first coordinate and
+		 * the others start empty */
+		fmpz_randm(rh[i].c[0], prng, q);
+		for (int c = 1; c < AEX_DEG; c++) {
+			fmpz_zero(rh[i].c[c]);
+		}
+	}
+	for (size_t i = 0; i < V; i++) {
+		/* The masks are Z_q values: they live in the first coordinate of the
+		 * extension and the others start empty. */
+		fmpz_mod_poly_randtest(h[0][i][0], prng, params::poly_q::degree, ctx);
+		fmpz_mod_poly_randtest(h[1][i][0], prng, params::poly_q::degree, ctx);
+		for (int c = 1; c < AEX_DEG; c++) {
+			fmpz_mod_poly_zero(h[0][i][c], ctx);
+			fmpz_mod_poly_zero(h[1][i][c], ctx);
+		}
+	}
+
+	/* Generate s_0 = Z_q^vN, h = Z_q^2vn. */
+	for (size_t i = 0; i < V; i++) {
+		fmpz_mod_poly_randtest(poly, prng, params::poly_q::degree, ctx);
+		poly_to(s0[i], poly, ctx);
+	}
+
+	/* Compute d = -A * s_0 and convert back from NTT due to commitment. */
+	d.resize(R);
+	for (int j = 0; j < R; j++) {
+		d[j] = 0;
+		for (int k = 0; k < V; k++) {
+			d[j] = d[j] - A[j][k] * s0[k];
+		}
+		d[j].invntt_pow_invphi();
+	}
+	bdlop_commit(com, d, key, rd);
+
+	/* Compute the v_{i,j} by the three-round extraction, one coefficient
+	 * position at a time and one prime at a time, recombining by CRT. */
+	{
+		const size_t N = params::poly_q::degree;
+		const size_t NM = params::poly_q::nmoduli;
+		aex_u64 P[2], wt[2], w4[2];
+		aex_tw_t TT[2], T4[2];
+		for (size_t j = 0; j < NM; j++) {
+			P[j] = params::poly_q::get_modulus(j);
+			for (ulong g = 2;; g++) {
+				wt[j] = aex_pow(g, (P[j] - 1) / TAU, P[j]);
+				if (aex_pow(wt[j], TAU / 2, P[j]) != 1) break;
+			}
+			for (ulong g = 2;; g++) {
+				w4[j] = aex_pow(g, (P[j] - 1) / AEX_N4, P[j]);
+				if (aex_pow(w4[j], AEX_N4 / 2, P[j]) != 1) break;
+			}
+			aex_tw_init(TT[j], TAU, wt[j], P[j]);
+			aex_tw_init(T4[j], AEX_N4, w4[j], P[j]);
+		}
+		/* P0^{-1} mod P1, for the CRT recombination. With a single prime
+		 * there is nothing to recombine. */
+
+		aex_u64 *sres = new aex_u64[NM * N * TAU];
+		aex_u64 *s0res = new aex_u64[NM * N];
+		aex_u64 *buf4 = new aex_u64[AEX_N4];
+		aex_u64 *buf4b = new aex_u64[AEX_N4];
+		aex_u64 *buft = new aex_u64[TAU];
+		static aex_u64 out[2][3][TAU];
+		mpz_t pz;
+		mpz_init(pz);
+
+		for (size_t k = 0; k < V; k++) {
+			/* data()[j * N + l] is already coefficient l modulo P[j], so the
+			 * residues can be read straight out without going through mpz. */
+			s0[k].invntt_pow_invphi();
+			{
+				const uint64_t *d = s0[k].data();
+				for (size_t j = 0; j < NM; j++) {
+					for (size_t l = 0; l < N; l++) {
+						s0res[j * N + l] = d[j * N + l];
+					}
+				}
+			}
+			s0[k].ntt_pow_phi();
+			for (size_t i = 0; i < TAU; i++) {
+				const uint64_t *d = s[i][k].data();
+				for (size_t j = 0; j < NM; j++) {
+					for (size_t l = 0; l < N; l++) {
+						sres[(j * N + l) * TAU + i] = d[j * N + l];
+					}
+				}
+			}
+			for (size_t l = 0; l < N; l++) {
+				for (size_t j = 0; j < NM; j++) {
+					aex_extract(s0res[j * N + l], sres + (j * N + l) * TAU,
+							out[j], TT[j], T4[j], buf4, buf4b, buft,
+							aex_set_at(k, l));
+				}
+				for (size_t jj = 0; jj < 3; jj++) {
+					for (size_t i = 0; i < TAU; i++) {
+						v[jj][i][k][l] = out[0][jj][i];
+					}
+				}
+			}
+		}
+		for (size_t j = 0; j < NM; j++) {
+			aex_tw_clear(TT[j]);
+			aex_tw_clear(T4[j]);
+		}
+		mpz_clear(pz);
+		delete[]sres;
+		delete[]s0res;
+		delete[]buf4;
+		delete[]buf4b;
+		delete[]buft;
+	}
+
+	/* Encode H's as larger NTT. H_{i,j} has one codeword per component k of
+	 * s_i, so it is indexed by k as well; delta_j is 1 only for j = 0. The
+	 * H_{i,j} are made a block at a time as their columns are hashed. */
+	for (size_t k = 0; k < V; k++) {
+		fmpz_mod_poly_zero(zero, ctx);
+		poly_from(poly, s0[k], ctx);
+		aex_encode(H0[k], poly, zero, (const fmpz *) r0, ctx);
+		gr_comp(rc, rh, 0);
+		aex_encode(_H[k], h[0][k][0], h[1][k][0], rc, ctx);
+	}
+	fmpz_mod_poly_zero(zero, ctx);
+
+	/* Steps 5 and 6: commit to the columns and send the root, then draw the
+	 * challenge from it. */
+	aex_stream_commit(aex_tree, ctx);
+	memcpy(o.root, aex_tree_root(aex_tree), BLAKE3_OUT_LEN);
+	pismall_hash(x, beta0, prover_beta, q, com, o.root);
+
+	/* l_i(x) for i = 0..TAU, indexed by i so l_0(x) survives. */
+	if (!aex_lagrange(prover_y, x, ctx_q)) {
+		/* only reachable when l_0(x) is a zero divisor, at deg/p^2 */
+		return 0;
+	}
+	/* l_i(x) l_0(x)^j, shared by _rf here and by the identities at the
+	 * verifier; the j-th power is of l_0(x), not of some l_i(x). */
+	for (size_t i = 0; i < TAU; i++) {
+		gr_set(prover_wt[i][0], prover_y[i + 1]);
+		gr_mul(prover_wt[i][1], prover_wt[i][0], prover_y[0], ctx_q);
+		gr_mul(prover_wt[i][2], prover_wt[i][1], prover_y[0], ctx_q);
+	}
+	/* Compute f = s_0 * l_0(x) + \Sum s_i * l_i(x), coordinate by
+	 * coordinate, in word arrays mod q rather than fmpz polynomials. */
+	{
+		const size_t N = params::poly_q::degree;
+		const uint64_t qq = params::poly_q::get_modulus(0);
+		uint64_t *acc = new uint64_t[(size_t) V * AEX_DEG * N]();
+		params::poly_q tmp;
+
+		for (int i = 0; i < V; i++) {
+			tmp = s0[i];
+			tmp.invntt_pow_invphi();
+			for (int c = 0; c < AEX_DEG; c++) {
+				u64_axpy(acc + ((size_t) i * AEX_DEG + c) * N, tmp.data(),
+						u64_of(prover_y[0].c[c], qq), qq);
+			}
+		}
+		for (size_t i = 1; i <= TAU; i++) {
+			for (int j = 0; j < V; j++) {
+				const uint64_t *d = s[i - 1][j].data();
+				for (int c = 0; c < AEX_DEG; c++) {
+					u64_axpy(acc + ((size_t) j * AEX_DEG + c) * N, d,
+							u64_of(prover_y[i].c[c], qq), qq);
+				}
+			}
+		}
+		for (int i = 0; i < V; i++) {
+			for (int c = 0; c < AEX_DEG; c++) {
+				u64_to_fpoly(f[i][c], acc + ((size_t) i * AEX_DEG + c) * N, ctx_q);
+			}
+		}
+		delete[]acc;
+	}
+
+	/* Compute _rf = r0 * l_0(x) + Sum r_i,j * l_i(x) * l_0(x)^j */
+	/* and _rh = r0 * beta_0 + Sum r_i,j * beta_i,j */
+	for (size_t k = 0; k < ETA; k++) {
+		gr_scalar(rf[k], prover_y[0], r0[k], ctx);
+		gr_scalar(gt, beta0, r0[k], ctx);
+		gr_add(rh[k], rh[k], gt, ctx);
+		for (size_t i = 1; i <= TAU; i++) {
+			for (size_t j = 0; j < 3; j++) {
+				gr_scalar(gt, prover_wt[i - 1][j], prover_r[i - 1][j][k],
+						ctx_q);
+				gr_add(rf[k], rf[k], gt, ctx_q);
+				gr_scalar(gt, prover_beta[i - 1][j], prover_r[i - 1][j][k],
+						ctx_q);
+				gr_add(rh[k], rh[k], gt, ctx_q);
+			}
+		}
+	}
+
+	/* Compute _h = h + s_0 * beta_0 + \sum beta_i,j * (\delta_i * si, v_i,j),
+	 * in word arrays mod q. */
+	{
+		const size_t N = params::poly_q::degree;
+		const uint64_t qq = params::poly_q::get_modulus(0);
+		uint64_t *acc = new uint64_t[(size_t) 2 * AEX_DEG * N];
+		params::poly_q tmp;
+
+		for (size_t k = 0; k < V; k++) {
+			for (int c = 0; c < AEX_DEG; c++) {
+				u64_from_fpoly(acc + (size_t) c * N, h[0][k][c], ctx);
+				u64_from_fpoly(acc + (size_t) (AEX_DEG + c) * N, h[1][k][c], ctx);
+			}
+			tmp = s0[k];
+			tmp.invntt_pow_invphi();
+			for (int c = 0; c < AEX_DEG; c++) {
+				u64_axpy(acc + (size_t) c * N, tmp.data(), u64_of(beta0.c[c], qq), qq);
+			}
+			for (size_t i = 1; i <= TAU; i++) {
+				for (size_t j = 0; j < 3; j++) {
+					const gr_t & b = prover_beta[i - 1][j];
+					uint64_t bc[AEX_DEG];
+
+					for (int c = 0; c < AEX_DEG; c++) {
+						bc[c] = u64_of(b.c[c], qq);
+					}
+					if (j == 0) {
+						const uint64_t *d = s[i - 1][k].data();
+						for (int c = 0; c < AEX_DEG; c++) {
+							u64_axpy(acc + (size_t) c * N, d, bc[c], qq);
+						}
+					}
+					for (int c = 0; c < AEX_DEG; c++) {
+						u64_axpy(acc + (size_t) (AEX_DEG + c) * N,
+								v[j][i - 1][k], bc[c], qq);
+					}
+				}
+			}
+			for (int c = 0; c < AEX_DEG; c++) {
+				u64_to_fpoly(h[0][k][c], acc + (size_t) c * N, ctx);
+				u64_to_fpoly(h[1][k][c], acc + (size_t) (AEX_DEG + c) * N, ctx);
+			}
+		}
+		delete[]acc;
+	}
+
+	/* Steps 10 and 11: the opened columns and their paths. */
+	aex_sample_I(o.I, o.root, f, rf, h, rh, ctx);
+	aex_open(o, ctx);
+	aex_tree_clear(aex_tree);
+
+	fmpz_clear(t);
+	fmpz_clear(u);
+	fmpz_clear(q);
+	gr_clear(gt);
+	_fmpz_vec_clear(rc, ETA);
+	fmpz_mod_poly_clear(poly, ctx);
+	fmpz_mod_poly_clear(poly2, ctx);
+	fmpz_mod_poly_clear(zero, ctx);
+	for (size_t i = 0; i < params::poly_q::degree; i++) {
+		mpz_clear(coeffs[i]);
+		mpz_clear(coeffs0[i]);
+	}
+	gr_clear(prover_y[TAU]);
+	for (size_t i = 0; i < TAU; i++) {
+		gr_clear(prover_y[i]);
+	}
+	gr_clear(beta0);
+	for (size_t i = 0; i < TAU; i++) {
+		for (size_t j = 0; j < 3; j++) {
+			gr_clear(prover_beta[i][j]);
+			gr_clear(prover_wt[i][j]);
+			for (size_t k = 0; k < ETA; k++) {
+				fmpz_clear(prover_r[i][j][k]);
+			}
+		}
+	}
+	for (size_t i = 0; i < ETA; i++) {
+		fmpz_clear(r0[i]);
+	}
+	fmpz_mod_ctx_clear(ctx_q);
+	return 1;
+}
+
+static int pismall_prover(commit_t & com, gr_t & x, fmpz_mod_poly_t f[V][AEX_DEG],
+		gr_t rf[ETA], fmpz_mod_poly_t h[2][V][AEX_DEG], gr_t rh[ETA],
+		vector < params::poly_q > rd, comkey_t & key,
+		fmpz_mod_poly_t lag[TAU + 1], flint_rand_t prng,
+		const fmpz_mod_ctx_t ctx, aex_open_t & o) {
+	int ok, own = v == NULL;
+
+	if (own) {
+		pismall_prover_alloc(false);
+	}
+	/* The prover reads the witness only as coefficients: in extraction, in
+	 * both encodings of the rows and in f and h. So it is put in the
+	 * coefficient domain once here, and back once after, rather than each
+	 * element being transformed back and forth five times. */
+	for (size_t i = 0; i < TAU; i++) {
+		for (size_t k = 0; k < V; k++) {
+			s[i][k].invntt_pow_invphi();
+		}
+	}
+	ok = pismall_prover_run(com, x, f, rf, h, rh, rd, key, lag, prng, ctx, o);
+	for (size_t i = 0; i < TAU; i++) {
+		for (size_t k = 0; k < V; k++) {
+			s[i][k].ntt_pow_phi();
+		}
+	}
+	if (own) {
+		pismall_prover_free();
+	}
+	return ok;
+}
+
+static int pismall_verifier(commit_t & com, fmpz_mod_poly_t f[V][AEX_DEG],
+		gr_t rf[ETA], fmpz_mod_poly_t h[2][V][AEX_DEG], gr_t rh[ETA],
+		vector < params::poly_q > rd, comkey_t & key,
+		fmpz_mod_poly_t lag[TAU + 1], flint_rand_t prng,
+		const fmpz_mod_ctx_t ctx, const aex_open_t & o) {
+	array < mpz_t, params::poly_q::degree > coeffs;
+	fmpz_mod_poly_t poly, poly2, u[AEX_DEG], w, r[R][AEX_DEG];
+	fmpz_mod_ctx_t ctx_q;
+	fmpz_t q, nrb;
+	gr_t x, beta0, l0i;
+	gr_t (*beta)[3] = new gr_t[TAU][3];
+	gr_t *vlev = new gr_t[TAU + 1];
+	params::poly_q one = 1;
+	vector < params::poly_q > m;
+	int result;
+
+	fmpz_init(q);
+	fmpz_init(nrb);
+	gr_init(x);
+	gr_init(beta0);
+	gr_init(l0i);
+	for (size_t i = 0; i < TAU; i++) {
+		for (size_t j = 0; j < 3; j++) {
+			gr_init(beta[i][j]);
+		}
+	}
+	for (size_t i = 0; i <= TAU; i++) {
+		gr_init(vlev[i]);
+	}
+
+	fmpz_set_mpz(q, params::poly_q::moduli_product());
+	pismall_hash(x, beta0, beta, q, com, o.root);
+
+	fmpz_mod_ctx_init(ctx_q, q);
+	fmpz_mod_poly_init(poly, ctx_q);
+	fmpz_mod_poly_init(poly2, ctx_q);
+	for (int c = 0; c < AEX_DEG; c++) {
+		fmpz_mod_poly_init(u[c], ctx_q);
+	}
+	fmpz_mod_poly_init(w, ctx_q);
+
+	for (size_t i = 0; i < params::poly_q::degree; i++) {
+		mpz_init2(coeffs[i], (params::poly_q::bits_in_moduli_product() << 2));
+	}
+	for (int i = 0; i < R; i++) {
+		for (int c = 0; c < AEX_DEG; c++) {
+			fmpz_mod_poly_init(r[i][c], ctx_q);
+			fmpz_mod_poly_zero(r[i][c], ctx_q);
+		}
+	}
+
+	result = aex_lagrange(vlev, x, ctx_q);
+	if (result) {
+		for (int i = 1; i <= TAU; i++) {
+			for (int j = 0; j < R; j++) {
+				poly_from(poly, t[i - 1][j], ctx_q);
+				for (int c = 0; c < AEX_DEG; c++) {
+					scalar_mul(poly2, poly,
+							vlev[i].c[c], ctx_q);
+					fmpz_mod_poly_add(r[j][c], r[j][c], poly2, ctx_q);
+				}
+			}
+		}
+
+		/* Compute d = A * _f. */
+		for (int j = 0; j < V; j++) {
+			for (int c = 0; c < AEX_DEG; c++) {
+				for (int i = 0; i < R; i++) {
+					poly_to(one, f[j][c], ctx_q);
+					one = one * A[i][j];
+					poly_from(poly, one, ctx_q);
+					fmpz_mod_poly_sub(r[i][c], r[i][c], poly, ctx_q);
+				}
+			}
+		}
+		result = gr_inv(l0i, vlev[0], ctx_q);
+	}
+
+	m.resize(R);
+	for (int i = 0; i < R; i++) {
+		m[i] = 0;
+	}
+	if (result) {
+		/* m = r / l_0(x), a multiplication of an extension-valued polynomial by
+		 * a scalar of the extension, coordinate by coordinate through the basis
+		 * table above. The committed value is a Z_q element, so every
+		 * coordinate of the quotient but the first has to come out zero. */
+		for (int i = 0; i < R; i++) {
+			for (int c = 0; c < AEX_DEG; c++) {
+				fmpz_mod_poly_zero(u[c], ctx_q);
+			}
+			for (int a = 0; a < AEX_DEG; a++) {
+				for (int b = 0; b < AEX_DEG; b++) {
+					if (aex_basis_nr[a][b]) {
+						gr_mul_nr(nrb, l0i.c[b], ctx_q);
+					} else {
+						fmpz_set(nrb, l0i.c[b]);
+					}
+					scalar_mul(w, r[i][a], nrb, ctx_q);
+					fmpz_mod_poly_add(u[aex_basis_idx[a][b]],
+							u[aex_basis_idx[a][b]], w, ctx_q);
+				}
+			}
+			for (int c = 1; c < AEX_DEG; c++) {
+				result &= fmpz_mod_poly_is_zero(u[c], ctx_q);
+			}
+			poly_to(m[i], u[0], ctx_q);
+			m[i].invntt_pow_invphi();
+		}
+		one = 1;
+		one.ntt_pow_phi();
+		result &= bdlop_open(com, m, key, rd, one);
+
+		/* Step 12: the opened columns must match the committed root, the index
+		 * set must be the one the transcript determines, and both encoding
+		 * identities must hold. */
+		size_t I[ETA];
+		aex_sample_I(I, o.root, f, rf, h, rh, ctx);
+		for (size_t n = 0; n < ETA; n++) {
+			result &= (I[n] == o.I[n]);
+			result &= aex_path_verify(o.col + n * AEX_COLBYTES,
+					o.path + n * (o.levels - 1) * BLAKE3_OUT_LEN, o.I[n],
+					o.root);
+		}
+		result &= aex_identities(o, f, rf, h, rh, x, beta0, beta, lag, ctx);
+	}
+
+	fmpz_clear(q);
+	fmpz_clear(nrb);
+	gr_clear(x);
+	gr_clear(beta0);
+	gr_clear(l0i);
+	fmpz_mod_poly_clear(poly, ctx_q);
+	fmpz_mod_poly_clear(poly2, ctx_q);
+	for (int c = 0; c < AEX_DEG; c++) {
+		fmpz_mod_poly_clear(u[c], ctx_q);
+	}
+	fmpz_mod_poly_clear(w, ctx_q);
+	for (int i = 0; i < R; i++) {
+		for (int c = 0; c < AEX_DEG; c++) {
+			fmpz_mod_poly_clear(r[i][c], ctx_q);
+		}
+	}
+	fmpz_mod_ctx_clear(ctx_q);
+	for (size_t i = 0; i < params::poly_q::degree; i++) {
+		mpz_clear(coeffs[i]);
+	}
+	for (size_t i = 0; i < TAU; i++) {
+		for (size_t j = 0; j < 3; j++) {
+			gr_clear(beta[i][j]);
+		}
+	}
+	for (size_t i = 0; i <= TAU; i++) {
+		gr_clear(vlev[i]);
+	}
+	delete[]beta;
+	delete[]vlev;
+	return result;
+}
+
+/* --- The membership sub-proof used by the proof of shuffle --------------- */
+
+/* Setup shared by every membership proof: the interpolation nodes and the
+ * Lagrange basis depend on TAU alone, so they are built once. */
+/* One pass of the proof. With the challenge in GR(q, AEX_DEG) the algebraic
+ * term is 18 TAU / p_min^AEX_DEG, which at degree 4 is 2^-162, so AEX_REPS is 1
+ * and what the proof answers to is the column test alone. The verifier requires
+ * every pass, as the test of this file runs it. */
+struct pismall_pass {
+	commit_t com;
+	vector < params::poly_q > rd;
+	fmpz_mod_poly_t f[V][AEX_DEG], h[2][V][AEX_DEG];
+	gr_t rf[ETA], rh[ETA];
+	aex_open_t o;
+};
+
+/* The proof a build publishes. The type is named in pismall.h, so it lives
+ * outside the namespace; its passes are this build's own. */
+#if defined(PISMALL_MIX)
+}
+struct pismall_mix {
+	pismall_mix_impl::pismall_pass pass[AEX_REPS];
+};
+namespace pismall_mix_impl {
+typedef pismall_mix_t pismall_proof_t;
+#elif defined(PISMALL_DEC)
+}
+struct pismall_dec {
+	pismall_dec_impl::pismall_pass pass[AEX_REPS];
+};
+namespace pismall_dec_impl {
+typedef pismall_dec_t pismall_proof_t;
+#else
+struct pismall_const {
+	pismall_pass pass[AEX_REPS];
+};
+typedef pismall_const_t pismall_proof_t;
+#endif
+
+/* Initialise a generator for the prover's masking witness. s_0, the witness
+ * that masks the real one in the published f, comes out of this, and
+ * flint_rand_init() seeds deterministically: left at that, every run of the
+ * binary produces the same mask and anyone can recompute it, so the proof stops
+ * being zero-knowledge. The generator inside pismall_hash() is a different
+ * matter and is seeded from the transcript on purpose, that being Fiat-Shamir.
+ */
+static void aex_rand_init(flint_rand_t r) {
+	ulong seed[2];
+
+	flint_rand_init(r);
+	if (getrandom(seed, sizeof(seed), 0) != (ssize_t) sizeof(seed)) {
+		fprintf(stderr, "ERROR: could not read entropy for the AEx mask\n");
+		abort();
+	}
+	flint_rand_set_seed(r, seed[0], seed[1]);
+}
+
+static int mono_ready;
+static flint_rand_t mono_rand;
+static fmpz_mod_ctx_t mono_ctx;
+static fmpz_t mono_q, mono_a[TAU];
+static fmpz_mod_poly_t mono_lag[TAU + 1];
+
+static void pismall_lib_init(void) {
+	fmpz_t w;
+
+	if (mono_ready) {
+		return;
+	}
+	pismall_alloc();
+	aex_rand_init(mono_rand);
+	fmpz_init(mono_q);
+	fmpz_set_mpz(mono_q, params::poly_q::moduli_product());
+	fmpz_mod_ctx_init(mono_ctx, mono_q);
+	aex_ntt_setup(mono_ctx);
+	for (size_t i = 0; i <= TAU; i++) {
+		fmpz_mod_poly_init(mono_lag[i], mono_ctx);
+	}
+	fmpz_init(w);
+	aex_root_tau(w, mono_ctx);
+	for (size_t i = 0; i < TAU; i++) {
+		fmpz_init(mono_a[i]);
+		fmpz_mod_pow_ui(mono_a[i], w, i, mono_ctx);
+	}
+	fmpz_clear(w);
+	pismall_setup(mono_lag, mono_a, mono_q, mono_rand, mono_ctx);
+	mono_ready = 1;
+}
+
+static void pismall_lib_clear(void) {
+	if (!mono_ready) {
+		return;
+	}
+	for (size_t i = 0; i <= TAU; i++) {
+		fmpz_mod_poly_clear(mono_lag[i], mono_ctx);
+	}
+	for (size_t i = 0; i < TAU; i++) {
+		fmpz_clear(mono_a[i]);
+	}
+	aex_ntt_clear();
+	fmpz_mod_ctx_clear(mono_ctx);
+	fmpz_clear(mono_q);
+	flint_rand_clear(mono_rand);
+	pismall_free();
+	mono_ready = 0;
+}
+
+/* Prove the relation the caller has loaded into A, t and s. */
+static pismall_proof_t *pismall_lib_prove(comkey_t & key) {
+	pismall_proof_t *pi = new pismall_proof_t;
+	gr_t x;
+
+	gr_init(x);
+	for (int rep = 0; rep < AEX_REPS; rep++) {
+		pismall_pass & ps = pi->pass[rep];
+
+		for (int i = 0; i < V; i++) {
+			for (int c = 0; c < AEX_DEG; c++) {
+				fmpz_mod_poly_init(ps.f[i][c], mono_ctx);
+				fmpz_mod_poly_init(ps.h[0][i][c], mono_ctx);
+				fmpz_mod_poly_init(ps.h[1][i][c], mono_ctx);
+			}
+		}
+		for (size_t i = 0; i < ETA; i++) {
+			gr_init(ps.rf[i]);
+			gr_init(ps.rh[i]);
+		}
+		ps.rd.resize(WIDTH);
+		bdlop_sample_rand(ps.rd);
+		pismall_prover(ps.com, x, ps.f, ps.rf, ps.h, ps.rh, ps.rd, key,
+				mono_lag, mono_rand, mono_ctx, ps.o);
+	}
+	gr_clear(x);
+
+	return pi;
+}
+
+/* Verify against the relation the caller has loaded into A and t. */
+static int pismall_lib_verify(pismall_proof_t * pi, comkey_t & key) {
+	int result = 1;
+
+	for (int rep = 0; rep < AEX_REPS; rep++) {
+		pismall_pass & ps = pi->pass[rep];
+
+		result &= pismall_verifier(ps.com, ps.f, ps.rf, ps.h, ps.rh, ps.rd,
+				key, mono_lag, mono_rand, mono_ctx, ps.o);
+	}
+
+	return result;
+}
+
+static size_t pismall_lib_bytes(const pismall_proof_t * pi) {
+	size_t n = 0;
+
+	if (pi == NULL) {
+		return 0;
+	}
+	for (int rep = 0; rep < AEX_REPS; rep++) {
+		const pismall_pass & ps = pi->pass[rep];
+		size_t coef = (serial::qbits() + 7) / 8;
+
+		/* The commitment and its randomness, then f and h, all uniform. */
+		n += (1 + ps.com.c2.size()) * params::poly_q::degree * coef;
+		n += ps.rd.size() * params::poly_q::degree * coef;
+		n += 3 * V * AEX_DEG * params::poly_q::degree * coef;
+		/* The Reed-Solomon randomness. */
+		n += 2 * ETA * AEX_DEG * coef;
+		/* The opening: root, indices, columns, Merkle paths. The columns are
+		 * packed symbols already and there is no distribution to exploit. */
+		n += BLAKE3_OUT_LEN;
+		n += ETA * sizeof(size_t);
+		n += ETA * AEX_COLBYTES;
+		n += ETA * (ps.o.levels - 1) * BLAKE3_OUT_LEN;
+	}
+	return n;
+}
+
+/* The proof as published bytes, per pass: com (c1 and its R rows) and its
+ * opening rd (ternary, 2 bits a coefficient); f and h, N uniform coefficients
+ * each; rf and rh; the Merkle root; the ETA opened columns, each symbol at
+ * qbits; their paths. The column indices are not sent: the verifier draws
+ * them from the transcript (aex_sample_I), as it did to check the ones it was
+ * given, and the depth of the tree is fixed by AEX_COLS. */
+static size_t aex_levels(void) {
+	size_t lv = 1;
+
+	for (size_t n = AEX_COLS; n > 1; n >>= 1) {
+		lv++;
+	}
+	return lv;
+}
+
+static void put_fpoly(serial::bits & b, const fmpz_mod_poly_t f, fmpz_t c) {
+	for (size_t l = 0; l < params::poly_q::degree; l++) {
+		fmpz_mod_poly_get_coeff_fmpz(c, f, l, mono_ctx);
+		b.put(fmpz_get_ui(c), serial::qbits());
+	}
+}
+
+static void get_fpoly(serial::bits & b, fmpz_mod_poly_t f) {
+	const uint64_t q = params::poly_q::get_modulus(0);
+
+	fmpz_mod_poly_zero(f, mono_ctx);
+	for (size_t l = 0; l < params::poly_q::degree; l++) {
+		uint64_t v = b.get(serial::qbits());
+		if (v >= q) {
+			b.bad = true;
+			v = 0;
+		}
+		fmpz_mod_poly_set_coeff_ui(f, l, v, mono_ctx);
+	}
+}
+
+static uint64_t get_residue(serial::bits & b) {
+	uint64_t v = b.get(serial::qbits());
+	if (v >= params::poly_q::get_modulus(0)) {
+		b.bad = true;
+		v = 0;
+	}
+	return v;
+}
+
+static int pismall_lib_write(const pismall_proof_t * pi, serial::bits & b) {
+	const uint64_t q = params::poly_q::get_modulus(0);
+	int ok = 1;
+	fmpz_t c;
+
+	fmpz_init(c);
+	for (int rep = 0; rep < AEX_REPS; rep++) {
+		const pismall_pass & ps = pi->pass[rep];
+
+		ok &= ps.com.c2.size() == (size_t) R && ps.rd.size() == (size_t) WIDTH
+				&& ps.o.levels == aex_levels();
+		serial::put_commit(b, ps.com);
+		for (size_t i = 0; i < ps.rd.size(); i++) {
+			ok &= serial::put_ternary_ntt(b, ps.rd[i]);
+		}
+		for (int i = 0; i < V; i++) {
+			for (int k = 0; k < AEX_DEG; k++) {
+				put_fpoly(b, ps.f[i][k], c);
+				put_fpoly(b, ps.h[0][i][k], c);
+				put_fpoly(b, ps.h[1][i][k], c);
+			}
+		}
+		for (size_t i = 0; i < ETA; i++) {
+			for (int k = 0; k < AEX_DEG; k++) {
+				b.put(fmpz_get_ui(ps.rf[i].c[k]), serial::qbits());
+				b.put(fmpz_get_ui(ps.rh[i].c[k]), serial::qbits());
+			}
+		}
+		serial::put_bytes(b, ps.o.root, BLAKE3_OUT_LEN);
+		for (size_t n = 0; n < ETA; n++) {
+			for (size_t r = 0; r < AEX_ROWS; r++) {
+				const uint8_t *at = ps.o.col + n * AEX_COLBYTES + r * 8;
+				uint64_t w = 0;
+				for (size_t k = 0; k < 8; k++) {
+					w |= ((uint64_t) at[k]) << (8 * k);
+				}
+				ok &= w < q;
+				b.put(w, serial::qbits());
+			}
+		}
+		serial::put_bytes(b, ps.o.path, ETA * (ps.o.levels - 1) * BLAKE3_OUT_LEN);
+	}
+	fmpz_clear(c);
+	return ok;
+}
+
+static pismall_proof_t *pismall_lib_read(serial::bits & b) {
+	pismall_proof_t *pi = new pismall_proof_t;
+
+	pismall_lib_init();
+	for (int rep = 0; rep < AEX_REPS; rep++) {
+		pismall_pass & ps = pi->pass[rep];
+
+		for (int i = 0; i < V; i++) {
+			for (int k = 0; k < AEX_DEG; k++) {
+				fmpz_mod_poly_init(ps.f[i][k], mono_ctx);
+				fmpz_mod_poly_init(ps.h[0][i][k], mono_ctx);
+				fmpz_mod_poly_init(ps.h[1][i][k], mono_ctx);
+			}
+		}
+		for (size_t i = 0; i < ETA; i++) {
+			gr_init(ps.rf[i]);
+			gr_init(ps.rh[i]);
+		}
+		serial::get_commit(b, ps.com, R);
+		ps.rd.resize(WIDTH);
+		for (size_t i = 0; i < ps.rd.size(); i++) {
+			serial::get_ternary_ntt(b, ps.rd[i]);
+		}
+		for (int i = 0; i < V; i++) {
+			for (int k = 0; k < AEX_DEG; k++) {
+				get_fpoly(b, ps.f[i][k]);
+				get_fpoly(b, ps.h[0][i][k]);
+				get_fpoly(b, ps.h[1][i][k]);
+			}
+		}
+		for (size_t i = 0; i < ETA; i++) {
+			for (int k = 0; k < AEX_DEG; k++) {
+				fmpz_set_ui(ps.rf[i].c[k], get_residue(b));
+				fmpz_set_ui(ps.rh[i].c[k], get_residue(b));
+			}
+		}
+		serial::get_bytes(b, ps.o.root, BLAKE3_OUT_LEN);
+		ps.o.levels = aex_levels();
+		ps.o.col = new uint8_t[ETA * AEX_COLBYTES];
+		ps.o.path = new uint8_t[ETA * (ps.o.levels - 1) * BLAKE3_OUT_LEN];
+		for (size_t n = 0; n < ETA; n++) {
+			for (size_t r = 0; r < AEX_ROWS; r++) {
+				uint64_t w = get_residue(b);
+				uint8_t *at = ps.o.col + n * AEX_COLBYTES + r * 8;
+				for (size_t k = 0; k < 8; k++) {
+					at[k] = (uint8_t) (w >> (8 * k));
+				}
+			}
+		}
+		serial::get_bytes(b, ps.o.path, ETA * (ps.o.levels - 1) * BLAKE3_OUT_LEN);
+		aex_sample_I(ps.o.I, ps.o.root, ps.f, ps.rf, ps.h, ps.rh, mono_ctx);
+	}
+	return pi;
+}
+
+static void pismall_lib_free(pismall_proof_t * pi) {
+	if (pi == NULL) {
+		return;
+	}
+	for (int rep = 0; rep < AEX_REPS; rep++) {
+		pismall_pass & ps = pi->pass[rep];
+
+		for (int i = 0; i < V; i++) {
+			for (int c = 0; c < AEX_DEG; c++) {
+				fmpz_mod_poly_clear(ps.f[i][c], mono_ctx);
+				fmpz_mod_poly_clear(ps.h[0][i][c], mono_ctx);
+				fmpz_mod_poly_clear(ps.h[1][i][c], mono_ctx);
+			}
+		}
+		for (size_t i = 0; i < ETA; i++) {
+			gr_clear(ps.rf[i]);
+			gr_clear(ps.rh[i]);
+		}
+		aex_open_clear(ps.o);
+	}
+	delete pi;
+}
+
+/* The first two rows of every relation below are a BDLOP commitment equation,
+ * c1 = r_0 + A1 r and c2[0] = A2[0] r + message, with the message spelled out
+ * in the components past the WIDTH of r. */
+#ifdef PISMALL_NS
+static void aex_commit_rows(comkey_t & key) {
+	params::poly_q one = 1;
+
+	one.ntt_pow_phi();
+	for (int i = 0; i < R; i++) {
+		for (int j = 0; j < V; j++) {
+			A[i][j] = 0;
+		}
+	}
+	A[0][0] = one;
+	for (int j = 0; j < WIDTH - HEIGHT; j++) {
+		A[0][j + HEIGHT] = key.A1[0][j];
+	}
+	for (int j = 0; j < WIDTH; j++) {
+		A[1][j] = key.A2[0][j];
+	}
+	for (int j = 0; j < V; j++) {
+		aex_sets[j] = AEX_TER;
+	}
+}
+#endif
+
+#if defined(PISMALL_MIX)
+/* --- The mix servers' proof of re-encryption -----------------------------
+ *
+ * Each mix server commits to the encryption of zero c'_i = p (h s'_i + e'_i)
+ * it adds to the i-th input, and proves that every one of those commitments
+ * opens to such an encryption with ternary s'_i, e'_i and ternary commitment
+ * randomness r_i:
+ *
+ *   row 0    P_i.c1    = r_0 + sum_j A1[0][j] r_{j+HEIGHT}
+ *   row 1    P_i.c2[0] = sum_j A2[0][j] r_j + p h s'_i + p e'_i
+ *
+ * R = HEIGHT + 1 rows and V = WIDTH + 2 components, all ternary: the relation
+ * A_M s = com' of Figure 5 of the paper, Pi_SMALL on the matrix A_M. An NTRU
+ * ciphertext is one ring element, so the relation keeps the two rows of a
+ * commitment equation and needs no more message rows than the key has.
+ */
+static_assert(R == HEIGHT + 1 && V == WIDTH + 2,
+		"the mix servers' relation has two rows and WIDTH + 2 components");
+
+static void aex_mix_matrix(comkey_t & key, params::poly_q & pk) {
+	params::poly_q p = NTRU_PRIMEP;
+
+	p.ntt_pow_phi();
+	aex_commit_rows(key);
+	A[1][WIDTH] = p * pk;
+	A[1][WIDTH + 1] = p;
+}
+
+/* The public part, the commitments themselves; spare relations, up to the
+ * power of two TAU, repeat the first. */
+static void aex_mix_stmt(const commit_t * P, size_t n) {
+	for (size_t i = 0; i < TAU; i++) {
+		const commit_t & c = P[i < n ? i : 0];
+
+		t[i][0] = c.c1;
+		t[i][1] = c.c2[0];
+	}
+}
+
+/* The witness: the commitment randomness, in the NTT domain as
+ * bdlop_sample_rand leaves it, and s', e' in the coefficient domain as
+ * ntru_encrypt_rand returns them. */
+static void aex_mix_wit(const vector < params::poly_q > *r,
+		const params::poly_q * es, const params::poly_q * ee, size_t n) {
+	for (size_t i = 0; i < TAU; i++) {
+		size_t k = (i < n ? i : 0);
+
+		for (int j = 0; j < WIDTH; j++) {
+			s[i][j] = r[k][j];
+		}
+		s[i][WIDTH] = es[k];
+		s[i][WIDTH].ntt_pow_phi();
+		s[i][WIDTH + 1] = ee[k];
+		s[i][WIDTH + 1].ntt_pow_phi();
+	}
+}
+}
+
+pismall_mix_t *pismall_mix_prove(comkey_t & key, params::poly_q & pk,
+		commit_t * P, vector < params::poly_q > *r, params::poly_q * es,
+		params::poly_q * ee, size_t n) {
+	using namespace pismall_mix_impl;
+
+	assert(n >= 1 && n <= TAU);
+	pismall_lib_init();
+	aex_mix_matrix(key, pk);
+	aex_mix_stmt(P, n);
+	aex_mix_wit(r, es, ee, n);
+	return pismall_lib_prove(key);
+}
+
+int pismall_mix_verify(pismall_mix_t * pi, comkey_t & key, params::poly_q & pk,
+		commit_t * P, size_t n) {
+	using namespace pismall_mix_impl;
+
+	if (pi == NULL || n < 1 || n > TAU) {
+		return 0;
+	}
+	pismall_lib_init();
+	aex_mix_matrix(key, pk);
+	aex_mix_stmt(P, n);
+	return pismall_lib_verify(pi, key);
+}
+
+size_t pismall_mix_bytes(const pismall_mix_t * pi) {
+	return pismall_mix_impl::pismall_lib_bytes(pi);
+}
+
+void pismall_mix_free(pismall_mix_t * pi) {
+	pismall_mix_impl::pismall_lib_free(pi);
+}
+
+int pismall_mix_write(const pismall_mix_t * pi, serial::bits & b) {
+	return pi != NULL && pismall_mix_impl::pismall_lib_write(pi, b);
+}
+
+pismall_mix_t *pismall_mix_read(serial::bits & b) {
+	return pismall_mix_impl::pismall_lib_read(b);
+}
+
+void pismall_mix_clear(void) {
+	pismall_mix_impl::pismall_lib_clear();
+}
+#elif defined(PISMALL_DEC)
+/* --- The trustees' exact bound on their drowning noise -------------------
+ *
+ * Pi_Bnd of the paper: each trustee commits to the noise E_i of its partial
+ * decryption of the i-th ciphertext, E_i drawn with ||E_i||_inf <= B = B_Drown,
+ * and proves that every commitment opens to a message that bounded, under
+ * ternary randomness. The bound is made a ternary statement by writing each
+ * coefficient x of E_i + B, which lies in [0, 2B], in digits d_k in {0, 1, 2}
+ * against the weights
+ *
+ *   w_k = 3^k for k < ND - 1,    w_{ND-1} = (2B - 3^(ND-1) + 1) / 2,
+ *
+ * whose sums sum_k w_k d_k cover exactly [0, 2B]: the first ND - 1 digits
+ * reach every value up to 3^(ND-1) - 1, the last adds multiples of a weight no
+ * larger than that, and its top value is 3^(ND-1) - 1 + 2 w_{ND-1} = 2B. (2B
+ * is even and 3^(ND-1) odd, so the weight is an integer and the range is
+ * exact.) The paper takes ND = ceil(log_3 B) digits of plain powers of three,
+ * which at B = 2^55 is 35 and reaches only 3^35 - 1 < 2B, so it does not cover
+ * the noise as sampled; the ND here is the smallest with 3^ND - 1 >= 2B. With
+ * d'_k = d_k - 1 ternary and C = sum_k w_k - B,
+ *
+ *   row 0    Y_i.c1        = r_0 + sum_j A1[0][j] r_{j+HEIGHT}
+ *   row 1    Y_i.c2[0] - C = sum_j A2[0][j] r_j + sum_k w_k D'_{i,k}
+ *
+ * with D'_{i,k} the ring element of the k-th digits: R = HEIGHT + 1 rows and
+ * V = WIDTH + ND components, all ternary. Exact, so ||E_i||_inf <= B is what
+ * the extractor gets, which is what B_Dec + p xi_2 B_Drown <= q/2 needs.
+ */
+#define PISMALL_B   36028797018963968ULL        /* NTRU_BOUND_D, 2^55 */
+#define PISMALL_ND  36
+static_assert(R == HEIGHT + 1 && V == WIDTH + PISMALL_ND,
+		"the trustees' relation has two rows and WIDTH + ND components");
+
+/* 3^k, and the weights above. */
+static constexpr uint64_t pow3(int k) {
+	return k == 0 ? 1 : 3 * pow3(k - 1);
+}
+static_assert(pow3(PISMALL_ND - 1) - 1 < 2 * PISMALL_B
+		&& 2 * PISMALL_B <= pow3(PISMALL_ND) - 1,
+		"ND is the smallest digit count covering [0, 2B]");
+static constexpr uint64_t W_LAST = (2 * PISMALL_B - pow3(PISMALL_ND - 1) + 1) / 2;
+static_assert(W_LAST <= pow3(PISMALL_ND - 1)
+		&& pow3(PISMALL_ND - 1) - 1 + 2 * W_LAST == 2 * PISMALL_B,
+		"the last weight closes the range at exactly 2B");
+
+static uint64_t aex_weight(int k) {
+	return k < PISMALL_ND - 1 ? pow3(k) : W_LAST;
+}
+
+/* A ring constant c, as a polynomial in the NTT domain. */
+static params::poly_q aex_const(uint64_t c) {
+	int64_t cf[params::poly_q::degree] = { };
+	params::poly_q a;
+
+	cf[0] = (int64_t) c;
+	util::set_signed(a, cf);
+	a.ntt_pow_phi();
+	return a;
+}
+
+static void aex_dec_matrix(comkey_t & key) {
+	aex_commit_rows(key);
+	for (int k = 0; k < PISMALL_ND; k++) {
+		A[1][WIDTH + k] = aex_const(aex_weight(k));
+	}
+}
+
+/* The public part: Y_i, its second row less the constant C. */
+static void aex_dec_stmt(const commit_t * Y, size_t n) {
+	uint64_t c = 0;
+	params::poly_q C;
+
+	for (int k = 0; k < PISMALL_ND; k++) {
+		c += aex_weight(k);
+	}
+	C = aex_const(c - PISMALL_B);
+	for (size_t i = 0; i < TAU; i++) {
+		const commit_t & y = Y[i < n ? i : 0];
+
+		t[i][0] = y.c1;
+		t[i][1] = y.c2[0] - C;
+	}
+}
+
+/* The witness: the commitment randomness, in the NTT domain, and the digits of
+ * E_i + B, from E_i in the coefficient domain. A coefficient outside [-B, B]
+ * has no digits; it is left as all zeros, which the proof then rejects. */
+static void aex_dec_wit(const vector < params::poly_q > *r,
+		const params::poly_q * E, size_t n) {
+	static int64_t cf[params::poly_q::degree], dg[PISMALL_ND][params::poly_q::degree];
+	const uint64_t low = pow3(PISMALL_ND - 1) - 1;
+
+	for (size_t i = 0; i < TAU; i++) {
+		size_t k = (i < n ? i : 0);
+
+		for (int j = 0; j < WIDTH; j++) {
+			s[i][j] = r[k][j];
+		}
+		util::centred(cf, E[k]);
+		for (size_t l = 0; l < params::poly_q::degree; l++) {
+			int64_t x = cf[l] + (int64_t) PISMALL_B;
+			uint64_t rem, top;
+
+			if (x < 0 || x > (int64_t) (2 * PISMALL_B)) {
+				for (int d = 0; d < PISMALL_ND; d++) {
+					dg[d][l] = 0;
+				}
+				continue;
+			}
+			top = ((uint64_t) x > low) ?
+					((uint64_t) x - low + W_LAST - 1) / W_LAST : 0;
+			rem = (uint64_t) x - top * W_LAST;
+			for (int d = 0; d < PISMALL_ND - 1; d++) {
+				dg[d][l] = (int64_t) (rem % 3) - 1;
+				rem /= 3;
+			}
+			dg[PISMALL_ND - 1][l] = (int64_t) top - 1;
+		}
+		for (int d = 0; d < PISMALL_ND; d++) {
+			util::set_signed(s[i][WIDTH + d], dg[d]);
+			s[i][WIDTH + d].ntt_pow_phi();
+		}
+	}
+}
+}
+
+pismall_dec_t *pismall_dec_prove(comkey_t & key, commit_t * Y,
+		vector < params::poly_q > *r, params::poly_q * E, size_t n) {
+	using namespace pismall_dec_impl;
+
+	assert(n >= 1 && n <= TAU);
+	pismall_lib_init();
+	aex_dec_matrix(key);
+	aex_dec_stmt(Y, n);
+	aex_dec_wit(r, E, n);
+	return pismall_lib_prove(key);
+}
+
+int pismall_dec_verify(pismall_dec_t * pi, comkey_t & key, commit_t * Y,
+		size_t n) {
+	using namespace pismall_dec_impl;
+
+	if (pi == NULL || n < 1 || n > TAU) {
+		return 0;
+	}
+	pismall_lib_init();
+	aex_dec_matrix(key);
+	aex_dec_stmt(Y, n);
+	return pismall_lib_verify(pi, key);
+}
+
+size_t pismall_dec_bytes(const pismall_dec_t * pi) {
+	return pismall_dec_impl::pismall_lib_bytes(pi);
+}
+
+void pismall_dec_free(pismall_dec_t * pi) {
+	pismall_dec_impl::pismall_lib_free(pi);
+}
+
+int pismall_dec_write(const pismall_dec_t * pi, serial::bits & b) {
+	return pi != NULL && pismall_dec_impl::pismall_lib_write(pi, b);
+}
+
+pismall_dec_t *pismall_dec_read(serial::bits & b) {
+	return pismall_dec_impl::pismall_lib_read(b);
+}
+
+void pismall_dec_clear(void) {
+	pismall_dec_impl::pismall_lib_clear();
+}
+#else
+void pismall_const_clear(void) {
+	pismall_lib_clear();
+}
+
+pismall_const_t *pismall_const_prove(comkey_t & key, commit_t * P,
+		vector < params::poly_q > *r, params::poly_q * sigma, size_t n) {
+	assert(n >= 1 && n <= TAU);
+	pismall_lib_init();
+	aex_scalar_matrix(key);
+	aex_scalar_stmt(P, n);
+	aex_scalar_wit(r, sigma, n);
+	return pismall_lib_prove(key);
+}
+
+int pismall_const_verify(pismall_const_t * pi, comkey_t & key, commit_t * P,
+		size_t n) {
+	if (pi == NULL || n < 1 || n > TAU) {
+		return 0;
+	}
+	pismall_lib_init();
+	aex_scalar_matrix(key);
+	aex_scalar_stmt(P, n);
+	return pismall_lib_verify(pi, key);
+}
+
+size_t pismall_const_bytes(const pismall_const_t * pi) {
+	return pismall_lib_bytes(pi);
+}
+
+void pismall_const_free(pismall_const_t * pi) {
+	pismall_lib_free(pi);
+}
+
+int pismall_const_write(const pismall_const_t * pi, serial::bits & b) {
+	return pi != NULL && pismall_lib_write(pi, b);
+}
+
+pismall_const_t *pismall_const_read(serial::bits & b) {
+	return pismall_lib_read(b);
+}
+#endif
+
+#ifdef MAIN
+/* Commit to TAU ring constants sigma_i = i, or, when scalar is false, to
+ * elements that are not constants, and build the relation for them. */
+static void aex_scalar_test_setup(comkey_t & key, commit_t * P,
+		vector < params::poly_q > *r, params::poly_q * sigma, int scalar) {
+	array < mpz_t, params::poly_q::degree > c;
+	vector < params::poly_q > msg(1);
+
+	for (size_t i = 0; i < params::poly_q::degree; i++) {
+		mpz_init2(c[i], (params::poly_q::bits_in_moduli_product() << 2));
+	}
+	for (size_t i = 0; i < TAU; i++) {
+		for (size_t l = 0; l < params::poly_q::degree; l++) {
+			mpz_set_ui(c[l], 0);
+		}
+		mpz_set_ui(c[0], i);
+		if (!scalar) {
+			mpz_set_ui(c[1], 1);
+		}
+		sigma[i].mpz2poly(c);
+		msg[0] = sigma[i];
+		r[i].resize(WIDTH);
+		bdlop_sample_rand(r[i]);
+		bdlop_commit(P[i], msg, key, r[i]);
+	}
+	for (size_t i = 0; i < params::poly_q::degree; i++) {
+		mpz_clear(c[i]);
+	}
+	aex_scalar_matrix(key);
+	aex_scalar_stmt(P, TAU);
+	aex_scalar_wit(r, sigma, TAU);
+}
+
+static void test(flint_rand_t rand) {
+	fmpz_t q, a[TAU];
+	gr_t x, rf[ETA], rh[ETA];
+	fmpz_mod_poly_t poly;
+	fmpz_mod_ctx_t ctx, ctx_q;
+	comkey_t key;
+	commit_t com;
+	vector < params::poly_q > rd;
+	fmpz_mod_poly_t f[V][AEX_DEG], lag[TAU + 1], h[2][V][AEX_DEG];
+
+	fmpz_init(q);
+	gr_init(x);
+
+	fmpz_set_mpz(q, params::poly_q::moduli_product());
+	fmpz_mod_ctx_init(ctx_q, q);
+
+	fmpz_set_mpz(q, params::poly_q::moduli_product());
+	fmpz_mod_ctx_init(ctx, q);
+	/* Evaluation points for the Reed-Solomon encoding live in Z_q. */
+	aex_ntt_setup(ctx);
+	fmpz_mod_poly_init(poly, ctx);
+	for (int i = 0; i < V; i++) {
+		for (int c = 0; c < AEX_DEG; c++) {
+			fmpz_mod_poly_init(f[i][c], ctx);
+			fmpz_mod_poly_init(h[0][i][c], ctx);
+			fmpz_mod_poly_init(h[1][i][c], ctx);
+		}
+	}
+	/* Interpolation nodes are the TAU-th roots of unity, so that l_0 is
+	 * X^TAU - 1 and evaluation at the nodes is a length-TAU NTT. Nothing in
+	 * the protocol needs them random: soundness comes from x. */
+	{
+		fmpz_t w;
+		fmpz_init(w);
+		aex_root_tau(w, ctx);
+		for (size_t i = 0; i < TAU; i++) {
+			fmpz_init(a[i]);
+			fmpz_mod_pow_ui(a[i], w, i, ctx);
+		}
+		fmpz_clear(w);
+	}
+
+	for (int i = 0; i < R; i++) {
+		for (int j = 0; j < V; j++) {
+			fmpz_mod_poly_randtest(poly, rand, params::poly_q::degree, ctx);
+			poly_to(A[i][j], poly, ctx);
+		}
+	}
+	for (size_t i = 0; i < ETA; i++) {
+		gr_init(rf[i]);
+		gr_init(rh[i]);
+	}
+
+	/* Create a total of TAU relations t_i = A * s_i. Two components are given
+	 * the sets the proof of shuffle needs, so that those paths are covered
+	 * here too and not only where they are used. */
+	aex_sets[V - 3] = AEX_SCALAR;
+	aex_sets[V - 2] = AEX_BIN;
+	aex_sets[V - 1] = AEX_SGN;
+	for (int i = 0; i < TAU; i++) {
+		fmpz_mod_poly_init(lag[i], ctx);
+		for (int j = 0; j < V; j++) {
+			if (aex_sets[j] == AEX_TER) {
+				s[i][j] = nfl::hwt_dist {
+				2 *DEGREE / 3};
+				s[i][j].ntt_pow_phi();
+			} else {
+				aex_sample_set(s[i][j], aex_sets[j]);
+			}
+		}
+		for (int j = 0; j < R; j++) {
+			t[i][j] = 0;
+			for (int k = 0; k < V; k++) {
+				t[i][j] = t[i][j] + A[j][k] * s[i][k];
+			}
+		}
+	}
+	fmpz_mod_poly_init(lag[TAU], ctx);
+
+	rd.resize(WIDTH);
+	TEST_BEGIN("conversion is correct") {
+		for (int i = 0; i < R; i++) {
+			for (int j = 0; j < V; j++) {
+				poly_from(f[j][0], A[i][j], ctx);
+				poly_to(rd[0], f[j][0], ctx);
+				TEST_ASSERT(util::equal(rd[0], A[i][j]), end);
+			}
+		}
+		fmpz_mod_poly_zero(poly, ctx_q);
+		fmpz_mod_poly_set_coeff_ui(poly, params::poly_q::degree, 1, ctx_q);
+		fmpz_mod_poly_set_coeff_ui(poly, 0, 1, ctx_q);
+
+		for (int i = 0; i < R; i++) {
+			for (int j = 0; j < V; j++) {
+				rd[0] = A[i][j] * A[i][j];
+				poly_from(f[j][0], A[i][j], ctx_q);
+				fmpz_mod_poly_mulmod(f[j][0], f[j][0], f[j][0], poly, ctx_q);
+				poly_to(rd[1], f[j][0], ctx_q);
+				TEST_ASSERT(util::equal(rd[0], rd[1]), end);
+			}
+		}
+	} TEST_END;
+
+	TEST_BEGIN("scalar multiplication agrees with FLINT's") {
+		fmpz_mod_poly_t u, w;
+		fmpz_t x;
+		int ok = 1;
+
+		fmpz_mod_poly_init(u, ctx_q);
+		fmpz_mod_poly_init(w, ctx_q);
+		fmpz_init(x);
+		for (int k = 0; k < 6 && ok; k++) {
+			fmpz_mod_poly_randtest(poly, rand, params::poly_q::degree, ctx_q);
+			/* Random, then 0, 1 and q - 1, then a scalar past q, which takes
+			 * the fallback. */
+			if (k == 0) fmpz_randm(x, rand, q);
+			if (k == 1) fmpz_zero(x);
+			if (k == 2) fmpz_one(x);
+			if (k == 3) fmpz_sub_ui(x, q, 1);
+			if (k == 4) fmpz_add_ui(x, q, 5);
+			if (k == 5) fmpz_randm(x, rand, q);
+			fmpz_mod_poly_scalar_mul_fmpz(u, poly, x, ctx_q);
+			scalar_mul(w, poly, x, ctx_q);
+			ok &= fmpz_mod_poly_equal(u, w, ctx_q);
+			/* In place. */
+			scalar_mul(poly, poly, x, ctx_q);
+			ok &= fmpz_mod_poly_equal(u, poly, ctx_q);
+		}
+		fmpz_clear(x);
+		fmpz_mod_poly_clear(u, ctx_q);
+		fmpz_mod_poly_clear(w, ctx_q);
+		TEST_ASSERT(ok, end);
+	} TEST_END;
+
+	pismall_setup(lag, a, q, rand, ctx);
+
+	bdlop_keygen(key);
+	bdlop_sample_rand(rd);
+
+	TEST_ONCE("encoding is linear in message and randomness") {
+		aex_code_t *ca = new aex_code_t, *cb = new aex_code_t;
+		aex_code_t *cs = new aex_code_t;
+		fmpz_mod_poly_t a0, a1, b0, b1, s0p, s1p;
+		fmpz_t ra[ETA], rb[ETA], rs[ETA], ua, ub, us;
+		int ok = 1, differs = 0;
+
+		fmpz_mod_poly_init(a0, ctx); fmpz_mod_poly_init(a1, ctx);
+		fmpz_mod_poly_init(b0, ctx); fmpz_mod_poly_init(b1, ctx);
+		fmpz_mod_poly_init(s0p, ctx); fmpz_mod_poly_init(s1p, ctx);
+		fmpz_init(ua); fmpz_init(ub); fmpz_init(us);
+		fmpz_mod_poly_randtest(a0, rand, params::poly_q::degree, ctx);
+		fmpz_mod_poly_randtest(a1, rand, params::poly_q::degree, ctx);
+		fmpz_mod_poly_randtest(b0, rand, params::poly_q::degree, ctx);
+		fmpz_mod_poly_randtest(b1, rand, params::poly_q::degree, ctx);
+		fmpz_mod_poly_add(s0p, a0, b0, ctx);
+		fmpz_mod_poly_add(s1p, a1, b1, ctx);
+		for (size_t i = 0; i < ETA; i++) {
+			fmpz_init(ra[i]); fmpz_init(rb[i]); fmpz_init(rs[i]);
+			fmpz_randm(ra[i], rand, q);
+			fmpz_randm(rb[i], rand, q);
+			fmpz_mod_add(rs[i], ra[i], rb[i], ctx);
+		}
+
+		aex_encode(*ca, a0, a1, (const fmpz *) ra, ctx);
+		aex_encode(*cb, b0, b1, (const fmpz *) rb, ctx);
+		aex_encode(*cs, s0p, s1p, (const fmpz *) rs, ctx);
+
+		/* Encode(a) + Encode(b) must be Encode(a + b) symbol by symbol; this
+		 * is exactly what the step 12 identities rely on. */
+		size_t probe[5] = { 0, 1, 2, 999, AEX_COLS - 1 };
+		for (size_t n = 0; n < 5; n++) {
+			aex_unpack(ua, ca, probe[n]);
+			aex_unpack(ub, cb, probe[n]);
+			aex_unpack(us, cs, probe[n]);
+			fmpz_mod_add(ua, ua, ub, ctx);
+			ok &= fmpz_equal(ua, us);
+			aex_unpack(ua, ca, probe[n]);
+			differs |= !fmpz_equal(ua, us);
+		}
+		/* and distinct messages must not encode to the same codeword */
+		ok &= differs;
+
+		fmpz_mod_poly_clear(a0, ctx); fmpz_mod_poly_clear(a1, ctx);
+		fmpz_mod_poly_clear(b0, ctx); fmpz_mod_poly_clear(b1, ctx);
+		fmpz_mod_poly_clear(s0p, ctx); fmpz_mod_poly_clear(s1p, ctx);
+		fmpz_clear(ua); fmpz_clear(ub); fmpz_clear(us);
+		for (size_t i = 0; i < ETA; i++) {
+			fmpz_clear(ra[i]); fmpz_clear(rb[i]); fmpz_clear(rs[i]);
+		}
+		delete ca; delete cb; delete cs;
+		TEST_ASSERT(ok == 1, end);
+	} TEST_END;
+
+	TEST_ONCE("column commitment detects tampering") {
+		aex_tree_t tree;
+		uint8_t *col = NULL, *path = NULL;
+		int ok = 1;
+
+		aex_open_t o0;
+		pismall_prover(com, x, f, rf, h, rh, rd, key, lag, rand, ctx, o0);
+		aex_open_clear(o0);
+		aex_tree_build(tree);
+		col = new uint8_t[AEX_COLBYTES];
+		path = new uint8_t[(tree.levels - 1) * BLAKE3_OUT_LEN];
+		size_t c = 1234 % AEX_COLS;
+		aex_column(col, c);
+		aex_path(path, tree, c);
+
+		/* an honest opening verifies */
+		ok &= (aex_path_verify(col, path, c, aex_tree_root(tree)) == 1);
+		/* a flipped bit anywhere in the column is caught */
+		col[0] ^= 1;
+		ok &= (aex_path_verify(col, path, c, aex_tree_root(tree)) == 0);
+		col[0] ^= 1;
+		col[AEX_COLBYTES - 1] ^= 0x80;
+		ok &= (aex_path_verify(col, path, c, aex_tree_root(tree)) == 0);
+		col[AEX_COLBYTES - 1] ^= 0x80;
+		/* a flipped bit in the path is caught */
+		path[0] ^= 1;
+		ok &= (aex_path_verify(col, path, c, aex_tree_root(tree)) == 0);
+		path[0] ^= 1;
+		/* the column only opens at the index it was committed to */
+		ok &= (aex_path_verify(col, path, c ^ 1, aex_tree_root(tree)) == 0);
+		/* and the honest opening still verifies afterwards */
+		ok &= (aex_path_verify(col, path, c, aex_tree_root(tree)) == 1);
+
+		delete[]col;
+		delete[]path;
+		aex_tree_clear(tree);
+		TEST_ASSERT(ok == 1, end);
+	} TEST_END;
+
+	TEST_ONCE("AEX proof is consistent") {
+		int ok = 1;
+		/* The soundness error of one pass is not negligible, so the protocol
+		 * is run AEX_REPS times and every pass must verify. */
+		for (int rep = 0; rep < AEX_REPS; rep++) {
+			aex_open_t o;
+			pismall_prover(com, x, f, rf, h, rh, rd, key, lag, rand, ctx, o);
+			ok &= pismall_verifier(com, f, rf, h, rh, rd, key, lag, rand, ctx,
+					o);
+			aex_open_clear(o);
+		}
+		TEST_ASSERT(ok == 1, end);
+	} TEST_END;
+
+	TEST_ONCE("the streamed commitment is the tree over the whole matrix") {
+		/* The rows are kept here, so after a proof the tree over all of E
+		 * can be built at once and its root and columns compared with what
+		 * the prover hashed and opened a block at a time. */
+		aex_open_t o;
+		aex_tree_t tt;
+		uint8_t *col = new uint8_t[AEX_COLBYTES];
+		int ok;
+
+		pismall_prover(com, x, f, rf, h, rh, rd, key, lag, rand, ctx, o);
+		aex_tree_build(tt);
+		ok = memcmp(o.root, aex_tree_root(tt), BLAKE3_OUT_LEN) == 0;
+		for (size_t i = 0; i < ETA; i++) {
+			aex_column(col, o.I[i]);
+			ok &= memcmp(col, o.col + i * AEX_COLBYTES, AEX_COLBYTES) == 0;
+		}
+		aex_tree_clear(tt);
+		aex_open_clear(o);
+		delete[]col;
+		TEST_ASSERT(ok, end);
+	} TEST_END;
+
+	TEST_ONCE("AEX proof is consistent with the rows made a block at a time") {
+		/* As pismall_prover makes it for the election: H not kept. */
+		aex_code_t (*keep)[3][V] = H;
+		aex_open_t o;
+		int ok;
+
+		H = NULL;
+		pismall_prover(com, x, f, rf, h, rh, rd, key, lag, rand, ctx, o);
+		H = keep;
+		ok = pismall_verifier(com, f, rf, h, rh, rd, key, lag, rand, ctx, o);
+		aex_open_clear(o);
+		TEST_ASSERT(ok == 1, end);
+	} TEST_END;
+
+	TEST_ONCE("challenge really lives in the extension") {
+		aex_open_t o;
+		int live, any = 0;
+
+		pismall_prover(com, x, f, rf, h, rh, rd, key, lag, rand, ctx, o);
+		/* Were any of these identically zero, the Y^1 identity would read
+		 * 0 == 0 and the extension would buy no soundness at all, while every
+		 * other test still passed. Check the openings carry real data in the
+		 * second coordinate, and that the proof verifies anyway, so that the
+		 * Y^1 identity is satisfied rather than vacuous. */
+		/* X^AEX_DEG - AEX_NR is only irreducible while AEX_NR is a non-residue
+		 * modulo every prime of the basis. If that ever stops holding the
+		 * extension silently collapses and the soundness claim with it. At
+		 * degree 4 the criterion also asks that AEX_NR not lie in -4 (Z_p)^4,
+		 * which follows: p = 1 mod 4 here, so -1 is a square, and -AEX_NR/4 is
+		 * then a non-square and cannot be a fourth power. Both halves are
+		 * checked below. */
+		live = 1;
+		for (size_t i = 0; i < params::poly_q::nmoduli; i++) {
+			fmpz_t pi, e, w;
+			fmpz_init_set_ui(pi, params::poly_q::get_modulus(i));
+			fmpz_init(e);
+			fmpz_init(w);
+			fmpz_sub_ui(e, pi, 1);
+			fmpz_fdiv_q_2exp(e, e, 1);
+			fmpz_set_ui(w, AEX_NR);
+			fmpz_powm(w, w, e, pi);          /* Euler: -1 iff a non-residue */
+			fmpz_sub_ui(e, pi, 1);
+			live &= fmpz_equal(w, e);
+			/* p = 1 mod 4, the other half of the degree-4 criterion. */
+			live &= (params::poly_q::get_modulus(i) % 4 == 1);
+			fmpz_clear(pi);
+			fmpz_clear(e);
+			fmpz_clear(w);
+		}
+		for (int c = 1; c < AEX_DEG; c++) {
+			live &= !fmpz_is_zero(x.c[c]);
+			for (int k = 0; k < V; k++) {
+				live &= !fmpz_mod_poly_is_zero(f[k][c], ctx);
+				live &= !fmpz_mod_poly_is_zero(h[0][k][c], ctx);
+				live &= !fmpz_mod_poly_is_zero(h[1][k][c], ctx);
+			}
+			for (size_t i = 0; i < ETA; i++) {
+				any |= !fmpz_is_zero(rf[i].c[c]);
+				any |= !fmpz_is_zero(rh[i].c[c]);
+			}
+		}
+		live &= any;
+		live &= pismall_verifier(com, f, rf, h, rh, rd, key, lag, rand, ctx, o);
+		aex_open_clear(o);
+		TEST_ASSERT(live == 1, end);
+	} TEST_END;
+
+	TEST_ONCE("AEX proof rejects a tampered opening") {
+		aex_open_t o;
+		int rejected = 1;
+
+		pismall_prover(com, x, f, rf, h, rh, rd, key, lag, rand, ctx, o);
+		/* an honest proof verifies */
+		rejected &= (pismall_verifier(com, f, rf, h, rh, rd, key, lag, rand,
+						ctx, o) == 1);
+		/* corrupting one opened symbol must break an encoding identity */
+		o.col[0] ^= 1;
+		rejected &= (pismall_verifier(com, f, rf, h, rh, rd, key, lag, rand,
+						ctx, o) == 0);
+		o.col[0] ^= 1;
+		/* so must swapping which column was opened */
+		size_t keep = o.I[0];
+		o.I[0] ^= 1;
+		rejected &= (pismall_verifier(com, f, rf, h, rh, rd, key, lag, rand,
+						ctx, o) == 0);
+		o.I[0] = keep;
+		/* and the honest proof still verifies afterwards */
+		rejected &= (pismall_verifier(com, f, rf, h, rh, rd, key, lag, rand,
+						ctx, o) == 1);
+		aex_open_clear(o);
+		TEST_ASSERT(rejected == 1, end);
+	} TEST_END;
+
+	TEST_ONCE("AEX proof does not repeat its mask") {
+		/* Two proofs of the same statement must differ, because s_0 is drawn
+		 * afresh. They would be identical if the generator producing it were
+		 * left at flint_rand_init()'s fixed seed, which is exactly what makes
+		 * the published f stop hiding the witness. Nothing else in this suite
+		 * would notice: every other test asks only whether the verifier
+		 * accepts, and a proof with a predictable mask verifies perfectly. */
+		flint_rand_t r1, r2;
+		aex_open_t o1, o2;
+		int differ;
+
+		/* Fresh generators, as two runs of the binary would have. Drawing twice
+		 * from one generator proves nothing: the stream advances either way,
+		 * so the proofs differ even when the seed is fixed. */
+		aex_rand_init(r1);
+		pismall_prover(com, x, f, rf, h, rh, rd, key, lag, r1, ctx, o1);
+		aex_rand_init(r2);
+		pismall_prover(com, x, f, rf, h, rh, rd, key, lag, r2, ctx, o2);
+		differ = memcmp(o1.root, o2.root, BLAKE3_OUT_LEN) != 0;
+		flint_rand_clear(r1);
+		flint_rand_clear(r2);
+		aex_open_clear(o1);
+		aex_open_clear(o2);
+		TEST_ASSERT(differ == 1, end);
+	} TEST_END;
+
+	TEST_ONCE("AEX proof rejects a witness that is not a constant") {
+		/* Component V - 3 is declared AEX_SCALAR, so every coefficient above
+		 * the constant one must be zero. Unlike the sets of the KNOWN GAP
+		 * below, this constraint is exact over Z_q: f = 0 has a single root
+		 * however q factors. That is what makes it usable as the algebraic
+		 * half of the membership proof of the shuffle. */
+		array < mpz_t, params::poly_q::degree > c;
+		params::poly_q keep = s[0][V - 3];
+		aex_open_t o;
+		int ok;
+
+		for (size_t l = 0; l < params::poly_q::degree; l++) {
+			mpz_init2(c[l], (params::poly_q::bits_in_moduli_product() << 2));
+			mpz_set_ui(c[l], 0);
+		}
+		mpz_set_ui(c[0], 7);
+		mpz_set_ui(c[1], 1);            /* no longer a constant */
+		s[0][V - 3].mpz2poly(c);
+		s[0][V - 3].ntt_pow_phi();
+		for (size_t l = 0; l < params::poly_q::degree; l++) {
+			mpz_clear(c[l]);
+		}
+		for (int j = 0; j < R; j++) {
+			t[0][j] = 0;
+			for (int k = 0; k < V; k++) {
+				t[0][j] = t[0][j] + A[j][k] * s[0][k];
+			}
+		}
+		pismall_prover(com, x, f, rf, h, rh, rd, key, lag, rand, ctx, o);
+		ok = pismall_verifier(com, f, rf, h, rh, rd, key, lag, rand, ctx, o);
+		aex_open_clear(o);
+		/* put the honest witness back for the tests below */
+		s[0][V - 3] = keep;
+		for (int j = 0; j < R; j++) {
+			t[0][j] = 0;
+			for (int k = 0; k < V; k++) {
+				t[0][j] = t[0][j] + A[j][k] * s[0][k];
+			}
+		}
+		TEST_ASSERT(ok == 0, end);
+	} TEST_END;
+
+	TEST_ONCE("the coefficient sets are exact over Z_q") {
+		/* The modulus here is a single prime, so f^3 - f has exactly the three
+		 * roots -1, 0 and 1 in Z_q and the ternary set the proof checks is the
+		 * ternary set over the integers. The mix-net this proof came from has
+		 * a composite q, where the identity admits every CRT combination of
+		 * those three -- 27 roots, not 3 -- and it needs the norm bound of
+		 * pibnd to rule the others out. Nothing of that kind is needed here,
+		 * and the witness that exhibits it cannot even be written down with
+		 * one prime. What the proof of shuffle still needs the norm bound for
+		 * is the other half of membership: pinning the value of each committed
+		 * constant into D. A coefficient of 2 is the nearest thing to the
+		 * mix-net's witness that this ring admits, and it is rejected. */
+		aex_open_t o;
+		params::poly_q z;
+		int ok;
+
+		z = 0;
+		for (size_t l = 0; l < params::poly_q::degree; l++) {
+			z(0, l) = 2;
+		}
+		z.ntt_pow_phi();
+		s[0][0] = z;
+		for (int j = 0; j < R; j++) {
+			t[0][j] = 0;
+			for (int k = 0; k < V; k++) {
+				t[0][j] = t[0][j] + A[j][k] * s[0][k];
+			}
+		}
+		pismall_prover(com, x, f, rf, h, rh, rd, key, lag, rand, ctx, o);
+		ok = pismall_verifier(com, f, rf, h, rh, rd, key, lag, rand, ctx, o);
+		aex_open_clear(o);
+		TEST_ASSERT(ok == 0, end);
+	} TEST_END;
+
+	printf("\n** Benchmarks for lattice-based AEX proof:\n\n");
+	BENCH_SMALL("pismall_setup", pismall_setup(lag, a, q, rand, ctx));
+	aex_open_t ob;
+	BENCH_SMALL("pismall_prover", { pismall_prover(com, x, f, rf, h, rh, rd,
+						key, lag, rand, ctx, ob); aex_open_clear(ob); });
+	pismall_prover(com, x, f, rf, h, rh, rd, key, lag, rand, ctx, ob);
+	BENCH_SMALL("pismall_verifier", pismall_verifier(com, f, rf, h, rh, rd, key,
+					lag, rand, ctx, ob));
+	aex_open_clear(ob);
+
+	TEST_ONCE("constant membership proof is consistent") {
+		commit_t *P = new commit_t[TAU];
+		vector < params::poly_q > *pr = new vector < params::poly_q >[TAU];
+		params::poly_q *sigma = new params::poly_q[TAU];
+		aex_open_t o;
+		int ok = 1;
+
+		aex_scalar_test_setup(key, P, pr, sigma, 1);
+		for (int rep = 0; rep < AEX_REPS; rep++) {
+			pismall_prover(com, x, f, rf, h, rh, rd, key, lag, rand, ctx, o);
+			ok &= pismall_verifier(com, f, rf, h, rh, rd, key, lag, rand, ctx,
+					o);
+			aex_open_clear(o);
+		}
+		delete[]sigma;
+		delete[]pr;
+		delete[]P;
+		TEST_ASSERT(ok == 1, end);
+	} TEST_END;
+
+	TEST_ONCE("constant membership rejects a non-constant") {
+		/* The declaration is exact over Z_q, so unlike the binary and ternary
+		 * sets this rejection needs no help from a norm bound: a witness with
+		 * any non-zero coefficient above the constant one fails outright. */
+		commit_t *P = new commit_t[TAU];
+		vector < params::poly_q > *pr = new vector < params::poly_q >[TAU];
+		params::poly_q *sigma = new params::poly_q[TAU];
+		aex_open_t o;
+		int ok;
+
+		aex_scalar_test_setup(key, P, pr, sigma, 0);
+		pismall_prover(com, x, f, rf, h, rh, rd, key, lag, rand, ctx, o);
+		ok = pismall_verifier(com, f, rf, h, rh, rd, key, lag, rand, ctx, o);
+		aex_open_clear(o);
+		delete[]sigma;
+		delete[]pr;
+		delete[]P;
+		TEST_ASSERT(ok == 0, end);
+	} TEST_END;
+
+  end:
+	for (int i = 0; i < V; i++) {
+		for (int c = 0; c < AEX_DEG; c++) {
+			fmpz_mod_poly_clear(f[i][c], ctx);
+			fmpz_mod_poly_clear(h[0][i][c], ctx);
+			fmpz_mod_poly_clear(h[1][i][c], ctx);
+		}
+	}
+	for (int i = 0; i <= TAU; i++) {
+		fmpz_mod_poly_clear(lag[i], ctx);
+	}
+	for (size_t i = 0; i < TAU; i++) {
+		fmpz_clear(a[i]);
+	}
+	for (size_t i = 0; i < ETA; i++) {
+		gr_clear(rf[i]);
+		gr_clear(rh[i]);
+	}
+	fmpz_mod_poly_clear(poly, ctx);
+	aex_ntt_clear();
+	fmpz_mod_ctx_clear(ctx);
+	fmpz_mod_ctx_clear(ctx_q);
+	fmpz_clear(q);
+	gr_clear(x);
+}
+
+int main() {
+	flint_rand_t rand;
+
+	aex_rand_init(rand);
+	pismall_alloc();
+	/* The tests look at the prover's rows after a proof, so they keep its
+	 * working space for the whole run. */
+	pismall_prover_alloc(true);
+
+	printf("\n** Tests for lattice-based AEX proof:\n\n");
+	test(rand);
+
+	pismall_prover_free();
+	pismall_free();
+	flint_rand_clear(rand);
+
+	return test_failures() != 0;
+}
+#endif

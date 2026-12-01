@@ -1,0 +1,191 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Anonymous <anonymous@example.org>
+Date: Thu, 1 Jan 1970 00:00:00 +0000
+Subject: [PATCH 12/20] codegen: one spare bit in q's top limb
+
+LaZer adds values reduced mod q in q's limbs without a carry, which needs
+|x| < 2^63 in a one-limb q. A q of exactly 64 bits (2^63 < q < 2^64) broke
+that: lin-codegen chose 2^63 + 1701 for ctrsa21's validity proof with
+wlinf = 1, and the prover rejected forever. q (and q - 1, pinv) now take
+ceil((nbits(q) + 1) / 64) limbs, so such a q gets a zero second limb; for
+every other q the output is unchanged (no header in the codebases has a
+q of 64 or 128 bits, and ctrsa21's regenerates byte for byte); ctrsa21's
+validity proof at 2^63 + 1701 now proves and verifies, 15/15 checks.
+
+int_mod's one-limb path also cast m and the remainder to int64_t, wrong for
+m > 2^63 (it fed poly_fromcrt garbage at such a q); it now stays unsigned,
+and for m < 2^63 gives the same values as before (3 million random cases
+against GMP, moduli on both sides of 2^63).
+
+make check: as before, except sage-test.sh (no sage in that harness) and
+abdlop-test's tA1 check, flaky upstream ("sometimes fails XXX"): 1 in 40
+runs before, 2 in 40 after, same arithmetic at those q < 2^63.
+---
+ scripts/abdlop-codegen.sage        |  6 +++---
+ scripts/codegen.sage               |  8 ++++++++
+ scripts/lin-codegen.sage           |  2 +-
+ scripts/lnp-quad-codegen.sage      |  6 +++---
+ scripts/lnp-quad-eval-codegen.sage |  6 +++---
+ scripts/lnp-tbox-codegen.sage      |  6 +++---
+ src/int.c                          | 20 +++++++++++++++++---
+ 7 files changed, 38 insertions(+), 16 deletions(-)
+
+diff --git a/scripts/abdlop-codegen.sage b/scripts/abdlop-codegen.sage
+index ed92a6b..f553467 100644
+--- a/scripts/abdlop-codegen.sage
++++ b/scripts/abdlop-codegen.sage
+@@ -313,7 +313,7 @@ printv(f"")
+ log2stdev1 = int(mp.log(stdev1/mpf(1.55), 2))
+ log2stdev2 = int(mp.log(stdev2/mpf(1.55), 2))
+ 
+-q_nlimbs = int2limbs(q, -1)[1]
++q_nlimbs = q_nlimbs_of(q)
+ if m % 2 == 0:
+     mby2 = m / 2
+ else:
+@@ -335,8 +335,8 @@ Ppmodq_array = strlist2ptrarray(Ppmodq_str)
+ out = ""
+ out += f"""
+ #include "lazer.h"
+-{int_t(f"{name}_q", q)}
+-{int_t(f"{name}_qminus1", q - 1)}
++{int_t(f"{name}_q", q, q_nlimbs)}
++{int_t(f"{name}_qminus1", q - 1, q_nlimbs)}
+ {int_t(f"{name}_m", m, q_nlimbs)}
+ {int_t(f"{name}_mby2", mby2, q_nlimbs)}
+ {int_t(f"{name}_gamma", gamma, q_nlimbs)}
+diff --git a/scripts/codegen.sage b/scripts/codegen.sage
+index ee07019..c3e888c 100644
+--- a/scripts/codegen.sage
++++ b/scripts/codegen.sage
+@@ -82,6 +82,14 @@ def int_t(name, val, nlimbs=-1):
+ # Third: return a list of inverses where the i-th position is the
+ # inverse of the product of elements 0 to i-1 of the prime list
+ # modulp element i of the prime list.
++# limbs for q and for values reduced mod q: one spare bit in the top limb.
++# LaZer adds reduced values in q's limbs without a carry, so a q of 64k bits
++# (e.g. 2^63 + 1701 in one limb) made the prover reject forever.
++def q_nlimbs_of(q):
++    nbits = 8 * sizeof_limb
++    return (ZZ(q).nbits() + 1 + nbits - 1) // nbits
++
++
+ def moduli_list(nbit, d, prodmin):
+     l = []
+     l2 = []
+diff --git a/scripts/lin-codegen.sage b/scripts/lin-codegen.sage
+index be5026c..6611910 100644
+--- a/scripts/lin-codegen.sage
++++ b/scripts/lin-codegen.sage
+@@ -273,7 +273,7 @@ else:
+ 
+ out += f"""
+ {int_t(f"{vname}_p", mod)}
+-{int_t(f"{vname}_pinv", redc(1/mod % q, q), int2limbs(q)[1])}
++{int_t(f"{vname}_pinv", redc(1/mod % q, q), q_nlimbs_of(q))}
+ static const unsigned int {vname}_s1_indices[{len(s1_indices)}] = {intlist2intarray(s1_indices)};
+ static const lin_params_t {vname} = {{{{ {name}, {deg}, {vname}_p, {vname}_pinv, {k}, {vname}_s1_indices, {len(s1_indices)}, {vname_m_indices}, {len(m_indices)},  {vname_Ps}, {matPs_nrows}, {strEs}, {strEs_nrows}, {strEm}, {strEm_nrows} }}}};
+ """
+diff --git a/scripts/lnp-quad-codegen.sage b/scripts/lnp-quad-codegen.sage
+index 333f494..eef15bd 100644
+--- a/scripts/lnp-quad-codegen.sage
++++ b/scripts/lnp-quad-codegen.sage
+@@ -316,7 +316,7 @@ printv(f"")
+ log2stdev1 = int(mp.log(stdev1/mpf(1.55), 2))
+ log2stdev2 = int(mp.log(stdev2/mpf(1.55), 2))
+ 
+-q_nlimbs = int2limbs(q, -1)[1]
++q_nlimbs = q_nlimbs_of(q)
+ if m % 2 == 0:
+     mby2 = m / 2
+ else:
+@@ -338,8 +338,8 @@ Ppmodq_array = strlist2ptrarray(Ppmodq_str)
+ out = ""
+ out += f"""
+ #include "lazer.h"
+-{int_t(f"{name}_q", q)}
+-{int_t(f"{name}_qminus1", q - 1)}
++{int_t(f"{name}_q", q, q_nlimbs)}
++{int_t(f"{name}_qminus1", q - 1, q_nlimbs)}
+ {int_t(f"{name}_m", m, q_nlimbs)}
+ {int_t(f"{name}_mby2", mby2, q_nlimbs)}
+ {int_t(f"{name}_gamma", gamma, q_nlimbs)}
+diff --git a/scripts/lnp-quad-eval-codegen.sage b/scripts/lnp-quad-eval-codegen.sage
+index 62fe6ac..380a65f 100644
+--- a/scripts/lnp-quad-eval-codegen.sage
++++ b/scripts/lnp-quad-eval-codegen.sage
+@@ -319,7 +319,7 @@ printv(f"")
+ log2stdev1 = int(mp.log(stdev1/mpf(1.55), 2))
+ log2stdev2 = int(mp.log(stdev2/mpf(1.55), 2))
+ 
+-q_nlimbs = int2limbs(q, -1)[1]
++q_nlimbs = q_nlimbs_of(q)
+ if m % 2 == 0:
+     mby2 = m / 2
+ else:
+@@ -341,8 +341,8 @@ Ppmodq_array = strlist2ptrarray(Ppmodq_str)
+ out = ""
+ out += f"""
+ #include "lazer.h"
+-{int_t(f"{name}_q", q)}
+-{int_t(f"{name}_qminus1", q - 1)}
++{int_t(f"{name}_q", q, q_nlimbs)}
++{int_t(f"{name}_qminus1", q - 1, q_nlimbs)}
+ {int_t(f"{name}_m", m, q_nlimbs)}
+ {int_t(f"{name}_mby2", mby2, q_nlimbs)}
+ {int_t(f"{name}_gamma", gamma, q_nlimbs)}
+diff --git a/scripts/lnp-tbox-codegen.sage b/scripts/lnp-tbox-codegen.sage
+index 21a90c7..da3fdff 100644
+--- a/scripts/lnp-tbox-codegen.sage
++++ b/scripts/lnp-tbox-codegen.sage
+@@ -448,7 +448,7 @@ log2stdev2 = int(mp.log(stdev2/mpf(1.55), 2))
+ log2stdev3 = int(mp.log(stdev3/mpf(1.55), 2))
+ log2stdev4 = int(mp.log(stdev4/mpf(1.55), 2))
+ 
+-q_nlimbs = int2limbs(q, -1)[1]
++q_nlimbs = q_nlimbs_of(q)
+ if m % 2 == 0:
+     mby2 = m / 2
+ else:
+@@ -474,8 +474,8 @@ Bz4 = floor(sqrt(2*KAPPA)*stdev4)
+ out = ""
+ out += f"""
+ #include "lazer.h"
+-{int_t(f"{name}_q", q)}
+-{int_t(f"{name}_qminus1", q - 1)}
++{int_t(f"{name}_q", q, q_nlimbs)}
++{int_t(f"{name}_qminus1", q - 1, q_nlimbs)}
+ {int_t(f"{name}_m", (q - 1) / gamma, q_nlimbs)}
+ {int_t(f"{name}_mby2", int((q - 1) / gamma / 2), q_nlimbs)}
+ {int_t(f"{name}_gamma", gamma, q_nlimbs)}
+diff --git a/src/int.c b/src/int.c
+index 2d19c43..559654a 100644
+--- a/src/int.c
++++ b/src/int.c
+@@ -150,9 +150,23 @@ int_mod (int_t r, const int_t a, const int_t m)
+ 
+   if (m->nlimbs == 1)
+     {
+-      const crtcoeff_t mod = (crtcoeff_t)m->limbs[0];
+-      crtcoeff_t x = int_mod_XXX (a, mod);
+-      int_set_i64 (r, x);
++      /* Unsigned throughout: a single-limb m may exceed 2^63 (e.g. the proof
++       * modulus 2^63 + 1701), and then neither m nor the remainder fits in a
++       * crtcoeff_t (int_mod_XXX and int_set_i64 wrapped them by 2^64). */
++      const limb_t mod = m->limbs[0];
++      limb_t x = 0;
++      int k;
++
++      for (k = a->nlimbs - 1; k >= 0; k--)
++        {
++          if (x == 0) /* P3: a 64-bit remainder when the high word is zero */
++            x = a->limbs[k] % mod;
++          else
++            x = (limb_t)((((unsigned __int128)x << NBITS_LIMB) | a->limbs[k])
++                         % mod);
++        }
++      r->limbs[0] = x;
++      r->neg = a->neg & (x != 0);
+     }
+   else
+     {

@@ -1,0 +1,133 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Anonymous <anonymous@example.org>
+Date: Thu, 1 Jan 1970 00:00:00 +0000
+Subject: [PATCH 13/20] lnp-tbox, lin-proofs: per-repetition challenges for the
+ evaluation equations
+
+Draw the challenges of repetition i > 0 of the evaluation equations from
+SHAKE128("lazer/eval-repetition" || seed || i), one set per repetition as
+lnp-quad-eval.c draws one row per repetition. Repetition 0 keeps the
+caller's seed, so proofs with lambda = 2 are unchanged, byte for byte.
+Prover and verifier share the function; generated parameters do not
+change.
+
+make check: 24 of 25 (sage-test.sh needs sage).
+---
+ src/lin-proofs.c | 37 ++++++++++++++++++++++++++++++++++++-
+ src/lnp-tbox.c   | 38 +++++++++++++++++++++++++++++++++++++-
+ 2 files changed, 73 insertions(+), 2 deletions(-)
+
+diff --git a/src/lin-proofs.c b/src/lin-proofs.c
+index ea9ee7c..4c69d0f 100644
+--- a/src/lin-proofs.c
++++ b/src/lin-proofs.c
+@@ -2201,6 +2201,32 @@ ___schwartz_zippel_auto (spolymat_ptr R2i, spolyvec_ptr r1i, poly_ptr r0i,
+  * R2primei r1primei, r0primei: input eqs (M eqs)
+  * Result is in first accumulator.
+  */
++/*
++ * The seed of repetition i of the evaluation equations' challenges: one set
++ * of challenges per repetition, as src/lnp-quad-eval.c draws one row per
++ * repetition. Repetition 0 keeps the caller's seed, so proofs with lambda = 2
++ * are unchanged; repetition i > 0 hashes the seed with i, which no caller's
++ * (seed, dom) sequence can produce.
++ */
++static inline void
++_lin_eval_rep_seed (uint8_t out[32], const uint8_t seed[32], unsigned int i)
++{
++  static const uint8_t label[] = "lazer/eval-repetition";
++  shake128_state_t st;
++  uint8_t ib[4];
++
++  ib[0] = (uint8_t)i;
++  ib[1] = (uint8_t)(i >> 8);
++  ib[2] = (uint8_t)(i >> 16);
++  ib[3] = (uint8_t)(i >> 24);
++  shake128_init (st);
++  shake128_absorb (st, label, sizeof (label) - 1);
++  shake128_absorb (st, seed, 32);
++  shake128_absorb (st, ib, sizeof (ib));
++  shake128_squeeze (st, out, 32);
++  shake128_clear (st);
++}
++
+ static void
+ ___schwartz_zippel_accumulate2 (
+     spolymat_ptr R2i[], spolyvec_ptr r1i[], poly_ptr r0i[],
+@@ -2226,7 +2252,16 @@ ___schwartz_zippel_accumulate2 (
+ 
+   for (i = 0; i < lambda / 2; i++)
+     {
+-      intvec_urandom (V, q, log2q, seed, dom);
++      uint8_t seed_i[32];
++
++      /* independent challenges per repetition (see _lin_eval_rep_seed) */
++      if (i == 0)
++        intvec_urandom (V, q, log2q, seed, dom);
++      else
++        {
++          _lin_eval_rep_seed (seed_i, seed, i);
++          intvec_urandom (V, q, log2q, seed_i, dom);
++        }
+ 
+       ___schwartz_zippel_accumulate (R2i[i], r1i[i], r0i[i], R2primei,
+                                      r1primei, r0primei, M, subv1, u0, u1, u2,
+diff --git a/src/lnp-tbox.c b/src/lnp-tbox.c
+index 8d5ce8d..fa79d96 100644
+--- a/src/lnp-tbox.c
++++ b/src/lnp-tbox.c
+@@ -2369,6 +2369,32 @@ __schwartz_zippel_auto (spolymat_ptr R2i, spolyvec_ptr r1i, poly_ptr r0i,
+  * R2primei r1primei, r0primei: input eqs (M eqs)
+  * Result is in first accumulator.
+  */
++/*
++ * The seed of repetition i of the evaluation equations' challenges: one set
++ * of challenges per repetition, as src/lnp-quad-eval.c draws one row per
++ * repetition. Repetition 0 keeps the caller's seed, so proofs with lambda = 2
++ * are unchanged; repetition i > 0 hashes the seed with i, which no caller's
++ * (seed, dom) sequence can produce.
++ */
++static inline void
++_eval_rep_seed (uint8_t out[32], const uint8_t seed[32], unsigned int i)
++{
++  static const uint8_t label[] = "lazer/eval-repetition";
++  shake128_state_t st;
++  uint8_t ib[4];
++
++  ib[0] = (uint8_t)i;
++  ib[1] = (uint8_t)(i >> 8);
++  ib[2] = (uint8_t)(i >> 16);
++  ib[3] = (uint8_t)(i >> 24);
++  shake128_init (st);
++  shake128_absorb (st, label, sizeof (label) - 1);
++  shake128_absorb (st, seed, 32);
++  shake128_absorb (st, ib, sizeof (ib));
++  shake128_squeeze (st, out, 32);
++  shake128_clear (st);
++}
++
+ static void
+ __schwartz_zippel_accumulate2 (spolymat_ptr R2i[], spolyvec_ptr r1i[],
+                                poly_ptr r0i[], spolymat_ptr R2i2[],
+@@ -2392,10 +2418,20 @@ __schwartz_zippel_accumulate2 (spolymat_ptr R2i[], spolyvec_ptr r1i[],
+ 
+   intvec_get_subvec (subv1, V, 0, M, 1);
+   intvec_get_subvec (subv2, V, M, M, 1);
+-  intvec_urandom (V, q, log2q, seed, dom);
+ 
+   for (i = 0; i < lambda / 2; i++)
+     {
++      uint8_t seed_i[32];
++
++      /* independent challenges per repetition (see _eval_rep_seed) */
++      if (i == 0)
++        intvec_urandom (V, q, log2q, seed, dom);
++      else
++        {
++          _eval_rep_seed (seed_i, seed, i);
++          intvec_urandom (V, q, log2q, seed_i, dom);
++        }
++
+       __schwartz_zippel_accumulate (R2i[i], r1i[i], r0i[i], R2primei, r1primei,
+                                     r0primei, M, subv1, params);
+       __schwartz_zippel_accumulate (R2i2[i], r1i2[i], r0i2[i], R2primei,
