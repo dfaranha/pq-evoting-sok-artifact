@@ -58,6 +58,23 @@ its bundled HEXL), `unzip` and `patch`. FLINT 3.1 or later is needed by `abgst21
 (shipped with GCC) and the MPC header (`libmpc-dev`). SageMath is needed only to
 regenerate the LaZer proof parameters or to rerun parameter searches.
 
+## Docker
+
+The `Dockerfile` gives a self-contained environment (Debian, FLINT, the
+libraries above) that builds and runs every codebase offline:
+
+    docker build -t pq-voting-sok .
+    docker run --rm -v "$PWD/results:/results" pq-voting-sok                 # all, 64 voters
+    docker run --rm -v "$PWD/results:/results" pq-voting-sok ./run-all.sh 1000 abgs23-updated
+
+`run-all.sh [VOTERS] [DIRECTORY ...]` builds LaZer, then builds and runs each
+election with the commands of the table above, and writes the logs and a
+summary to `results/`. Everything is compiled inside the container with
+`-march=native` for the host CPU, capped at AVX2 as in the paper's
+measurements (`-e AVX2_ONLY=0` lifts the cap); `-e CPU=N` pins the elections
+to core N, and `-e EVMLR_BALLOT_CACHE=/results/ballots` keeps blm25-evmlr's
+ballots between runs. At 1000 voters, give the container at least 12 GB.
+
 ## Directories
 
 - `abgst21-ctrsa21/README.md`: the CT-RSA 2021 shuffle, its soundness repair and 128-bit parameters.
