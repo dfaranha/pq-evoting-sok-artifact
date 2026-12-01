@@ -79,7 +79,7 @@ It exits non-zero if any check failed.
   coefficient-wise equality fixed as in `../abgs23-complete`.
 - **Serialization** of everything the board holds; every check reads only
   published bytes.
-- **Zero knowledge of the provers** (SOUNDNESS.md, Section 8). The masks
+- **Zero knowledge of the provers.** The masks
   `theta_i` of the proof of shuffle were ternary, which let anyone recover the
   permutation from the published `s_i` by guessing positions; they are now
   uniform, so the `s_i` are uniform whatever the permutation (`ntru_shuffle`
@@ -95,8 +95,8 @@ It exits non-zero if any check failed.
   product (probability about `2^-38`), the prover rebuilds the whole first
   message (up to 8 times) and publishes nothing of the failed attempt.
 
-The soundness and zero-knowledge argument is in [SOUNDNESS.md](SOUNDNESS.md), which gives what
-differs for the NTRU ring from `../abgs23-complete/SOUNDNESS.md`.
+The soundness argument is in the paper's appendices, together with that of
+`../abgs23-complete`.
 
 ## Known limitations
 

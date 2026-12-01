@@ -80,14 +80,13 @@ non-zero if any check failed.
 - **Serialization** of everything the board holds; every check reads only
   published bytes.
 
-The soundness argument for all of this is in [SOUNDNESS.md](SOUNDNESS.md),
-which `../abgs23-updated` and `../hss24-ntru` refer to.
+The soundness argument for all of this is in the paper's appendices.
 
 ## Known limitations
 
 - The linear proof's challenge differences are not proven invertible in a
   fully splitting ring; each repetition is taken to be worth about `1/q`
-  (see SOUNDNESS.md). The arguments have not been peer reviewed.
+  (see the paper's appendices).
 - `pismall` amortizes over a power of two (`TAU = 1024` rather than 1000),
   padding with zero witnesses.
 - The trustees' key is dealt by a trusted dealer.
