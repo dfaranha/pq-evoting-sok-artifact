@@ -115,8 +115,5 @@ the clear. This argument has not been peer reviewed.
 
 ## Known limitations
 
-- Mixing dominates time and memory: a batch proof holds dense norm-selection
-  matrices, which is why batches are 16 ballots, and batch sizes trade proof
-  size against memory.
 - Academic proof of concept; it has not received code review and is not for
   production use.

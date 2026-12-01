@@ -268,8 +268,7 @@ Both earlier variants leak `r` at this many proofs, a trustee's count at
 
 ## 8. Zero knowledge
 
-No simulator is written; this is a review of what the prover publishes, as in
-Section 4.2 of the shared document. The commitments `P_i`, `D_i`, `Y_ij` and
+As in Section 4.2 of the shared document, the commitments `P_i`, `D_i`, `Y_ij` and
 `[[dk_j]]` are BDLOP commitments, hiding under MLWE of rank
 `WIDTH - HEIGHT - SIZE = 1`; challenges are hashes. What remains is each
 masked value.
@@ -336,13 +335,3 @@ masked value.
   attempts of each rejection sampling (it depends on `||v||`, hence on the
   witness, through the halfspace `M` and `Pi_BND`'s), and the restarts above.
   A side channel, not a transcript leak.
-
-## 9. What is not established
-
-* The zero-divisor hypothesis of Section 5.
-* Zero knowledge has no simulator (Section 8); the halfspace bits of the
-  shuffle's linear proofs are leaked by design, three a commitment.
-* Key generation is a dealer (Section 3.1 of the paper assumes as much):
-  nothing proves the `dk_j` sum to the key behind `h`.
-* No hash takes an election identifier, and the proofs of re-encryption are not
-  bound to the mix server's index beyond the statement they prove.

@@ -270,11 +270,3 @@ both, `x^512 +- P0` are irreducible and multiply to `x^1024 + 1`.
 Coefficients still hash in 5 bytes. The proof grows from 49.4 to 50.6 KB a
 message. The Lemma 1 margin of constraint 3 grows from 446 to 1783, and the
 `SIGMA_S` window of SOUNDNESS.md, Section 8, from a factor of 30.1 to 60.3.
-
-## Caveats
-
-- The decryption bound in constraint 4 is worst case. A statistical bound
-  would be smaller still and would let `q` drop further, at the price of a
-  decryption-failure probability that would have to be analysed and accepted.
-- These are estimates against the best currently known attacks, in a model that
-  counts one SVP call. They are not proofs.

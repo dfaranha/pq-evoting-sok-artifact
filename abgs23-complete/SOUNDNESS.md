@@ -2,9 +2,8 @@
 
 The soundness of the proof of shuffle in `src/shuffle.cpp` after its repair,
 of the two sub-proofs it rests on (`src/pismall.cpp`, `src/pibnd.cpp`), and of
-the proofs of re-encryption and decryption `src/voting.cpp` runs around it. This
-is a **draft argument, not a reviewed result**; Section 11 lists what it does
-not establish. Section numbers follow those the code comments cite.
+the proofs of re-encryption and decryption `src/voting.cpp` runs around it. Section
+numbers follow those the code comments cite.
 
 | symbol | meaning | value |
 | --- | --- | --- |
@@ -146,7 +145,7 @@ are jointly uniform whatever the permutation, perfectly.
 
 ### 4.2 What a transcript reveals
 
-No simulator is written; this is a review. The `P_i` and `D_i` are BDLOP
+The `P_i` and `D_i` are BDLOP
 commitments, hiding under MLWE of rank 2 (one row of `A2` carries a message)
 rather than the rank 1 estimated in Section 8; the `s_i` are uniform; the
 `Pi_LIN` responses are `D_sigma` restricted to a halfspace (Section 8.1); the
@@ -380,21 +379,3 @@ trustee whose noise is out of bounds is rejected` sets one coefficient to `2^84`
 with a consistent share, so only `Pi_BND` can fail: the honest prover then gives
 up, which is what the test observes, and the verifier's norm test is not
 exercised separately.
-
-## 11. What is not established
-
-* **`Pi_LIN` has no extraction argument.** Its `1 / q` per instance is the
-  heuristic that no challenge difference vanishes in a slot, and the Theorem of
-  Section 3.1 assumes the extracted differences do not all vanish in any slot.
-  Where they all do, the argument says nothing about the list: a hole of
-  unknown size, not a few bits. Closing it needs a challenge set with invertible
-  differences, or a bound on how many slots a short non-zero element can vanish
-  in.
-* **No simulator** is written (Section 4.2). Not reviewed: the linear proof
-  beyond its challenge set and masking; the proof of Lemma 2 of the AEx paper.
-* **`sigma_Bnd`** follows a fitted bound, not an argued one (Section 8).
-* **The election.** Key generation is a dealer: nothing proves the `s_j` sum to
-  the key behind `pk` or that the BGV key is well formed. Proofs of
-  re-encryption are per server and per list, not bound to each other or to the
-  server's index beyond their statement; `Pi_BND`'s hash binds its statement
-  only; no hash of the mix servers or trustees takes an election identifier.

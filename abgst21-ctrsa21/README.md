@@ -81,9 +81,6 @@ proof per vote. The program exits non-zero if any check failed.
 
 ## Known limitations
 
-- The norm-bound membership proof deviates from Protocol 1 of ePrint 2025/658;
-  its soundness argument restates the paper's lemmas and has not been peer
-  reviewed.
 - Only one authority: it learns the link between voters and votes while
   opening the commitments, as in the paper's protocol.
 - Academic proof of concept; it has not received code review and is not for

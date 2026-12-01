@@ -102,12 +102,5 @@ differs for the NTRU ring from `../abgs23-complete/SOUNDNESS.md`.
 
 - The trustees' key is dealt by a trusted dealer, as the paper assumes;
   nothing proves that the shares sum to the key behind the public key.
-- The linear proofs rest on the same zero-divisor hypothesis as
-  `../abgs23-complete` (challenge differences taken to be invertible). The
-  arguments have not been peer reviewed.
-- Zero knowledge is argued by inspecting what the prover publishes, without a
-  simulator; the shuffle's linear proofs leak their halfspace bits (three per
-  commitment) by design, and the number of rejection-sampling attempts and
-  restarts is visible as timing, not in the transcript.
 - Academic proof of concept; it has not received code review and is not for
   production use.

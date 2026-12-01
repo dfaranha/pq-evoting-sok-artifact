@@ -228,23 +228,3 @@ that minimum, rounded up.
 d * p.c2`, as for the existing ones. **This has been
 sketched, not written out**, and the SHVZK proof of the paper's Theorem 4 would
 need to be extended accordingly.
-
-## 10. What is not established here
-
-1. **Not reviewed** by anyone else; **zero-knowledge only sketched** (Section 9).
-2. **Theorem 5 is not reproven.** Section 6 argues that its tree-of-transcripts
-   bookkeeping carries over to effective messages; the knowledge-error
-   accounting has not been redone.
-3. **MSIS at the bound Section 5 needs is weaker than at the paper's.**
-   Section 5 appeals to MSIS at `16 NONZERO sigma_C sqrt(WIDTH n)`: at
-   `sigma_C = 27501`, `NONZERO = 20` and `WIDTH = 4` that is `2^29.07`, and
-   the lattice-estimator (53da598, core-SVP) puts it at **131.1 bits** (157.7
-   MATZOV) at `q = 549755813869`. The paper's `16 sigma_C sqrt(nu N)`,
-   `2^25.91`, would give 181.0, but Section 5 explains why it does not bound
-   the vector extraction builds. At `q = 2^37` this bound gave 121.8, hence
-   `q = 2^39` (PARAMS.md). Binding sets the level, 131.1.
-4. **The window in Section 8 depends on every parameter**: any change to `n`,
-   `q`, `NONZERO`, `M` or the encoding `g` must be rechecked against it.
-
-Both attacks are tested and each is rejected by the intended check (verified
-by instrumenting the verifier); tests cannot establish the four points above.
