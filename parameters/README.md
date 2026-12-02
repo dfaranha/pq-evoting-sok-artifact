@@ -10,7 +10,7 @@ without Sage or the lattice estimator:
 
 | Script | Scheme | Reference output in `results/` |
 |---|---|---|
-| `params.sage` | updated CCS 2023 mix-net: MLWE, flooding analysed with adaptive hints, LNP and batched LaBRADOR stacks | `params.md` (default), `params_no_rc.md` (`--no-return-codes`), `params_t2.txt`, `params_t3.txt` (`--threshold 2`, `3`) |
+| `params.sage` | updated CCS 2023 mix-net: MLWE, flooding analysed with adaptive hints, LNP and batched LaBRADOR stacks | `params.md` (default), `params_no_rc.md` (`--no-return-codes`), `params_t2.txt`, `params_t3.txt` (`--threshold 2`, `3`), `params_1e6.txt`, `params_1e7.txt` (`--voters 1000000`, `10000000`); each also lists the security of the ranks it rejects |
 | `cybernetica_params.sage` | JoC 2025 homomorphic tallying over MLWE, keeping the key ceremony | `cybernetica_1000.md` (`--voters 1000 --candidates 8`), `cybernetica_2e20.md` (default: 2^20 voters, 2 candidates) |
 
 `--report FILE` writes a Markdown report; `--help` lists the options (number

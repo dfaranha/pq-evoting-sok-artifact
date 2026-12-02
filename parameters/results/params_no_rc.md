@@ -22,6 +22,8 @@ security (core-SVP), MLWE of dimension 1536:
   (3) ballot randomness    131.1 (usvp, beta = 449)
   (4) virtual shares       131.1 (usvp, beta = 449)
   fresh ciphertext         136.4 (usvp, beta = 467)
+  rank 4 rejected           75.3 bits at its own q (log2 q = 35.04)
+  rank 5 rejected           102.8 bits at its own q (log2 q = 35.18)
 
 sizes (KB = 1000 bytes; LaZer proofs at root Hermite factor 1.0036):
   public key                 6.81
@@ -61,6 +63,9 @@ security (core-SVP), MLWE of dimension 1792:
   (3) ballot randomness    155.3 (usvp, beta = 532)
   (4) virtual shares       155.3 (usvp, beta = 532)
   fresh ciphertext         161.5 (usvp, beta = 553)
+  rank 4 rejected           72.7 bits at its own q (log2 q = 35.81)
+  rank 5 rejected           99.3 bits at its own q (log2 q = 35.96)
+  rank 6 rejected           127.0 bits at its own q (log2 q = 36.08)
 
 sizes (KB = 1000 bytes; LaZer proofs at root Hermite factor 1.0036):
   public key                 8.14

@@ -345,6 +345,13 @@ def scheme(a, k, ks):
     Vdec = V * (2 if a.return_codes else 1)   # decryptions per server (votes + pre-codes)
     Q = n * Vdec                              # hint budget
     Qc = Vdec
+    if a.no_hints:
+        # --no-hints: the trustees decrypt jointly in an MPC that outputs only the rounded
+        # plaintext, so no partial decryption is published: no hints, no flooding noise
+        # (sigma_f = B_E = 0), no bound on the number of ballots, and the key and the
+        # ballot randomness are plain MLWE instances (widths sigma_s and sigma_r, kept as
+        # in the default so that only the hints differ). The MPC itself is not costed.
+        Q = Qc = 0
     nr = 2 * k + ELL
     eps = 2.0 ** -a.lam / (ELL * (4 * Q + 4 + 4 * (n - 1) * Qc))
     eta = smoothing_Z(eps)
@@ -354,6 +361,11 @@ def scheme(a, k, ks):
     for _ in range(100):
         R1 = E_QUARTER * sig_r * math.sqrt(nr * N)          # one encryption (rejection)
         R = (1 + a.mixers) * R1                             # voter + mixers (>= 2 R1 for pre-codes)
+        if a.no_hints:
+            sig_f = sf2 = sf4 = 0.0
+            K = TREJ * math.sqrt(2 * k * N) * sig_s
+            B1 = B2 = B3 = 0.0
+            break
         B1 = N * R ** 2 * Bli ** 2                          # hint coefficient bound
         B3 = N * R ** 2 * max(gamma, Bli * Bl) ** 2
         sf4 = smallest(lambda x: 0.0 if sigma1(x, eta, gamma) is None else
@@ -374,6 +386,8 @@ def scheme(a, k, ks):
         rho = l2_tail(eps_t) * math.sqrt(N)  # exact l2 bound (LNP); |coefficient| <= l2 norm
         rv, rd = 64, 64                      # rounding residuals would need bit proofs too
     B_E = math.ceil(rho * sig_f)
+    if a.no_hints:
+        rd = 64                              # no partial decryption is published
     # Rounding: each mixer rounds v to rv bits, each server rounds its share to rd bits.
     frac = (gamma * a.mixers / 2 ** (rv + 1) if rv < 64 else 0) + \
            (thr * Bl / 2 ** (rd + 1) if rd < 64 else 0)
@@ -382,8 +396,9 @@ def scheme(a, k, ks):
     return dict(proofs=a.proofs, round_v=rv, round_d=rd, k=k, ks=ks, V=V, Vdec=Vdec, Q=Q, eps=eps, eta=eta, sig_t=sig_t, sig_s=sig_s,
                 sig_r=sig_r, sig_f=sig_f, sf2=sf2, sf4=sf4, R1=R1, R=R, B1=B1, K=K, B2=B2,
                 rho=rho, B_E=B_E, frac=frac, err=err0 + frac * q, q=q, logq=log2(q),
-                sig2=ahmlwe_sigma(sig_s, sig_f, B1, Q), sig3=ahmlwe_sigma(sig_r, sig_f, B2, n),
-                sig4=ahmlwe_sigma(sigma1(sig_f, eta, gamma), sig_f, B3, Q),
+                sig2=sig_s if a.no_hints else ahmlwe_sigma(sig_s, sig_f, B1, Q),
+                sig3=sig_r if a.no_hints else ahmlwe_sigma(sig_r, sig_f, B2, n),
+                sig4=sig_s if a.no_hints else ahmlwe_sigma(sigma1(sig_f, eta, gamma), sig_f, B3, Q),
                 thr=thr, gamma=gamma, Bl=Bl, Bli=Bli, p=p)
 
 
@@ -399,12 +414,16 @@ def security(o):
 
 
 def search(a):
-    """Smallest rank k (and best ks) with all instances >= lam bits."""
+    """Smallest rank k (and best ks) with all instances >= lam bits; the ranks
+    tried below it are kept, with their q and security, in o["rejected"]."""
+    rejected = []
     for k in range(a.kmin, 16):
         cands = sorted((scheme(a, k, ks) for ks in KEY_SPLITS), key=lambda o: o["q"])
         o = security(cands[0])
         if o["bits"] is None or o["bits"] >= a.lam:
-            return o
+            break
+        rejected.append((k, o["logq"], o["bits"]))
+    o["rejected"] = rejected
     return o
 
 
@@ -468,11 +487,18 @@ def text(o, s, a):
     w("")
     w("threshold   %d-of-%d, gamma = %d, B_lambda = %.3f, B_lambda^-1 = %.3f, plaintext modulus p = %d" % (o["thr"], a.servers, o["gamma"], o["Bl"], o["Bli"], o["p"]))
     w("modulus     q = %d (log2 q = %.3f), q = 5 mod 8 (X^256+1 splits into 2 factors)" % (o["q"], o["logq"]))
-    w("hints       Q = %d (servers x %d decryptions), eps = 2^%.1f, eta = %.3f" % (o["Q"], o["Vdec"], log2(o["eps"]), o["eta"]))
+    if a.no_hints:
+        w("hints       none: the trustees decrypt in an MPC that publishes only the rounded plaintext (not costed); eps = 2^%.1f, eta = %.3f" % (log2(o["eps"]), o["eta"]))
+    else:
+        w("hints       Q = %d (servers x %d decryptions), eps = 2^%.1f, eta = %.3f" % (o["Q"], o["Vdec"], log2(o["eps"]), o["eta"]))
     w("widths      sigma_t = %.4f  sigma_s = %.3f (= %g sigma_t, shares sigma_s/2)  sigma_r = %.4f" % (o["sig_t"], o["sig_s"], o["ks"], o["sig_r"]))
-    w("flooding    sigma_f = %.6g (2^%.2f): (2) needs %.6g, (4) needs %.6g" % (o["sig_f"], log2(o["sig_f"]), o["sf2"], o["sf4"]))
+    if a.no_hints:
+        w("flooding    none")
+    else:
+        w("flooding    sigma_f = %.6g (2^%.2f): (2) needs %.6g, (4) needs %.6g" % (o["sig_f"], log2(o["sig_f"]), o["sf2"], o["sf4"]))
     w("bounds      R1 = %.2f  R = %.2f  K = %.1f  B1 = N R^2 B_l^-1^2 = %.4g  B2 = (1 + N K^2) B_l^-1^2 = %.4g" % (o["R1"], o["R"], o["K"], o["B1"], o["B2"]))
-    w("noise bound B_E = %d = %.2f sigma_f (%s)" % (o["B_E"], o["rho"], "l_inf, bits" if o["proofs"] == "labrador" else "exact l2"))
+    if not a.no_hints:
+        w("noise bound B_E = %d = %.2f sigma_f (%s)" % (o["B_E"], o["rho"], "l_inf, bits" if o["proofs"] == "labrador" else "exact l2"))
     if o["round_v"] < 64 or o["round_d"] < 64:
         w("rounding    v to %d bits, shares to %d bits (%.2f%% of q/4)" % (o["round_v"], o["round_d"], 400 * o["frac"]))
     else:
@@ -486,6 +512,8 @@ def text(o, s, a):
     w("security (core-SVP), MLWE of dimension %d:" % (o["k"] * N))
     for name, e in o["est"].items():
         w("  %-24s %s" % (name, fmt_est(e)))
+    for k, lq, bits in o.get("rejected", []):
+        w("  rank %d rejected           %.1f bits at its own q (log2 q = %.2f)" % (k, bits, lq))
     w("")
     w("sizes (KB = 1000 bytes; LaZer proofs at root Hermite factor %.4f):" % LNP_DELTA)
     w("  public key                 %.2f" % s["pk"])
@@ -547,6 +575,8 @@ def main():
     ap.add_argument("--round-d", type=int, default=8, help="bits kept of partial decryptions (64 = none)")
     ap.add_argument("--proofs", choices=("both", "labrador", "lnp"), default="both")
     ap.add_argument("--kmin", type=int, default=4, help="smallest module rank to try")
+    ap.add_argument("--no-hints", action="store_true",
+                    help="trustees decrypt in an MPC that publishes no partial decryption (no hints, no flooding)")
     ap.add_argument("--delta", type=float, default=1.0036, choices=sorted(LNP_SERVER),
                     help="root Hermite factor of the LaZer proofs (default 1.0036; LaZer's own default is 1.0044)")
     ap.add_argument("--report", help="write a markdown report to this file")
