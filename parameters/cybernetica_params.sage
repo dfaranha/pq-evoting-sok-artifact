@@ -92,6 +92,10 @@ SIG_KB = 2.420
 
 LAZER_DIR = os.environ.get("LAZER", os.path.join(HERE, "..", "lazer"))
 SAGE_BIN = os.environ.get("SAGE_BIN", "sage")
+# Root Hermite factor of the LaZer proofs (set by --delta): 1.0036 gives 128 bits or
+# more under core-SVP, as for every LaZer proof the paper measures; LaZer's default
+# 1.0044 gives about 102.
+LNP_DELTA = 1.0036
 
 # [FPSW25, Table 1]: homomorphic tallying, N_c = 2, l_c = l_s = 1, 192-bit, d = 4096, q ~ 2^62.
 FPSW25 = dict(ct_kib=64.0, ballot_kib=1120.0, note="ciphertext and ballot proof, 192-bit, "
@@ -218,8 +222,8 @@ def lnp_relation(kind, q, k, o):
         l2, binv, bound = [o["K"], 0], [0, 1], o["K"]
     else:
         raise ValueError(kind)
-    src = ('vname = "%s%d"\ndeg = %d\nmod = %d\ndim = %r\nwpart = %r\nwl2 = %r\nwbin = %r\n'
-           % (kind, k, N, q, dim, parts, l2, binv))
+    src = ('vname = "%s%d"\ndeg = %d\nmod = %d\ndim = %r\nwpart = %r\nwl2 = %r\nwbin = %r\nDELTA_TARGET = %r\n'
+           % (kind, k, N, q, dim, parts, l2, binv, LNP_DELTA))
     return src, bound
 
 
@@ -227,6 +231,8 @@ def lnp_kib(kind, q, k, o):
     """LNP proof size in KiB from LaZer's lin-codegen (None if LaZer/Sage is unavailable)."""
     src, bound = lnp_relation(kind, q, k, o)
     key = "lnp|%s|N=%d|q=%d|k=%d|ell=%d|L=%d|Lnu=%d|%.1f" % (kind, N, q, k, o["ell"], o["L"], o["Lnu"], bound)
+    if LNP_DELTA != 1.0044:
+        key += "|delta=%.4f" % LNP_DELTA
     if key in CACHE:
         return CACHE[key]
     script = os.path.join(LAZER_DIR, "scripts", "lin-codegen.sage")
@@ -356,7 +362,7 @@ def text(o, s, a):
     for name, e in o["est"].items():
         w("  %-30s %s" % (name, fmt_est(e)))
     w("")
-    w("sizes (KB = 1000 bytes):")
+    w("sizes (KB = 1000 bytes; LaZer proofs at root Hermite factor %.4f):" % LNP_DELTA)
     w("  public key                    %.2f" % s["pk"])
     w("  voter ciphertext              %.2f" % s["ct"])
     w("  ballot proof (LNP)            %s  (without the sum constraint)" % fmt_kb(s["ballot"]))
@@ -396,8 +402,12 @@ def main():
                     help="omit the ML-DSA-44 ballot signature (not part of [FPSW25])")
     ap.add_argument("--kmin", type=int, default=4)
     ap.add_argument("--kmax", type=int, default=20)
+    ap.add_argument("--delta", type=float, default=1.0036,
+                    help="root Hermite factor of the LaZer proofs (default 1.0036; LaZer's own default is 1.0044)")
     ap.add_argument("--report", help="write a markdown report to this file")
     a = ap.parse_args()
+    global LNP_DELTA
+    LNP_DELTA = a.delta
     if a.candidates > N * 64:
         ap.error("too many candidates")
     if not ESTIMATOR:

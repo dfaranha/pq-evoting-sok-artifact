@@ -9,12 +9,14 @@
 # default the compilers are capped at AVX2, as in the paper's measurements;
 # pass -e AVX2_ONLY=0 to lift the cap.
 
-FROM debian:trixie-slim
+# GCC 15.2, as in the paper's measurements: the official image (Debian trixie
+# with GCC built into /usr/local).
+FROM gcc:15.2
 
 ARG FLINT_VERSION=3.2.2
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        build-essential cmake make m4 unzip patch python3 \
+        cmake make m4 unzip patch python3 \
         libgmp-dev libmpfr-dev libmpc-dev libcpu-features-dev \
         ca-certificates wget xz-utils time util-linux \
     && rm -rf /var/lib/apt/lists/*
@@ -31,7 +33,8 @@ RUN wget -q https://github.com/flintlib/flint/releases/download/v${FLINT_VERSION
 # AVX2 ceiling: while AVX2_ONLY=1, these wrappers append -mno-avx512f (so that
 # -march=native emits no AVX-512) and turn off BLAKE3's AVX-512 dispatch.
 RUN mkdir -p /opt/avx2-bin && for c in gcc g++ cc c++; do \
-        printf '#!/bin/sh\nif [ "${AVX2_ONLY:-1}" = 1 ]; then exec /usr/bin/%s "$@" -mno-avx512f -DBLAKE3_NO_AVX512; fi\nexec /usr/bin/%s "$@"\n' "$c" "$c" > /opt/avx2-bin/$c; \
+        case $c in cc) t=gcc;; c++) t=g++;; *) t=$c;; esac; \
+        printf '#!/bin/sh\nif [ "${AVX2_ONLY:-1}" = 1 ]; then exec /usr/local/bin/%s "$@" -mno-avx512f -DBLAKE3_NO_AVX512; fi\nexec /usr/local/bin/%s "$@"\n' "$t" "$t" > /opt/avx2-bin/$c; \
         chmod +x /opt/avx2-bin/$c; \
     done
 ENV PATH=/opt/avx2-bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \

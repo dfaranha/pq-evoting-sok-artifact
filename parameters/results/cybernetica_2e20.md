@@ -18,15 +18,15 @@ security (core-SVP), MLWE of dimension 2560:
   public key (MLWE, secret s)    130.2 (usvp, beta = 446)
   ciphertext (MLWE, secret r2)   130.2 (usvp, beta = 446)
 
-sizes (KB = 1000 bytes):
+sizes (KB = 1000 bytes; LaZer proofs at root Hermite factor 1.0036):
   public key                    18.32
   voter ciphertext              20.12
-  ballot proof (LNP)            41.11  (without the sum constraint)
+  ballot proof (LNP)            44.80  (without the sum constraint)
   voter signature (ML-DSA-44)   2.42
-  sent by the voter             63.65
-  re-randomisation proof (LNP)  39.67  (cast-as-intended, per audit)
-  decryption proof (LNP)        66.07  (once per election)
-  decryption, per voter         0.00006
+  sent by the voter             67.34
+  re-randomisation proof (LNP)  43.27  (cast-as-intended, per audit)
+  decryption proof (LNP)        69.70  (once per election)
+  decryption, per voter         0.00007
 
 [FPSW25, Table 1]: 64 KiB ciphertext, 1120 KiB per voter (ciphertext and ballot proof, 192-bit, d = 4096, q ~ 2^62, BGV, key ceremony)
 ```
