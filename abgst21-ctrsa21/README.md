@@ -61,7 +61,11 @@ proof per vote. The program exits non-zero if any check failed.
   by a norm bound on a masked response (`SIGMA_S`), which is a relaxed
   statement; the adapted soundness and zero-knowledge arguments are in
   [SOUNDNESS.md](SOUNDNESS.md). Tests in `shuffle.c` mount both attacks and
-  check that they are rejected.
+  check that they are rejected. The repair adds commitments to the `sigma_i`,
+  a second challenge and a third commitment in the linear proof: at the
+  original parameters and 25 messages, the shuffle proof grew from 25.3 to
+  41.2 KiB per message (+63%). It saves the separate binary proof of their
+  Protocol 1.
 - **Verifier checks are real checks.** Norm checks were `assert`s, which
   vanish under `NDEBUG`, and could overflow on a large response.
 - **128-bit parameters.** The published parameters give 72 bits under
