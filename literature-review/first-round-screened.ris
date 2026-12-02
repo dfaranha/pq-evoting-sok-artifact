@@ -1,0 +1,3533 @@
+TY  - misc
+AN  - rayyan-556861366
+TI  - {RingSLIP}: {Ring} {Signatures} from the {Lattice} {Isomorphism} {Problem}
+Y1  - 2026
+AU  - London, Callum
+AU  - Gardham, Daniel
+AU  - Dragan, Constantin Catalin
+UR  - https://eprint.iacr.org/2026/889
+KW  - Lattice Isomorphism Problem
+KW  - Linkability
+KW  - Online/Offline Signatures
+KW  - Ring Signature
+AB  - Ring signatures provide authentication over messages, whilst providing anonymity amongst a set of signer-defined public keys. They see active use in cryptocurrencies, e-voting and concurrent signature domains. However, post-quantum constructions typically rely on lattices, specifically utilising the Learning with Errors (LWE) and Short-Integer-Solution (SIS) problems, which cause inefficiencies when compared with classical constructions.  One promising route to circumvent the inherent challenges of these underlying assumptions is the Lattice Isomorphism Problem (LIP), which underpins the HAWK signature scheme by Ducas et. al, currently a second round candidate in the NIST standardisation project Post Quantum Cryptography: Additional Digital Signature Schemes. It offers significant performance improvements over standard lattice assumptions due to its improved decoding, however, the only known construction of a ring signature from LIP has been shown to not satisfy linkability or correctness.  In this paper we propose RingSLIP, a secure linkable ring signature based on LIP, utilising the HAWK signature. The resulting ring signature is logarithmic in the number of ring members, and concretely has size 46KB when targeting 128 bits of security for 4096 ring members, which is competitive with other lattice-based schemes. Furthermore, we observe that our construction also benefits from online/offline computation, resulting in a signature with online signing and verification only requiring \$8.54 {\textbackslash}times 10{\textasciicircum}4\$ and \$1.48 {\textbackslash}times 10{\textasciicircum}5\$ CPU cycles respectively, compared to \$1.35 {\textbackslash}times 10{\textasciicircum}\{11\}\$ without these optimisations.
+N1  - Publication info: Published elsewhere. SECRYPT 2026
+ER  -
+
+TY  - misc
+AN  - rayyan-556861367
+TI  - Timed {Commitments} and {Timed} {Encryption}: {Generic} {Constructions} and {Instantiations} from {Isogenies}
+Y1  - 2026
+AU  - Chen, Mingjie
+AU  - Meers, Jonas
+UR  - https://eprint.iacr.org/2026/057
+KW  - Delay Based Cryptography
+KW  - Isogenies
+KW  - NITC
+KW  - Timed Commitment
+KW  - Timed PKE
+KW  - TPKE
+AB  - Introduced by Boneh and Naor (CRYPTO 2000), timed commitments are a versatile primitive that found numerous applications in e-voting, contract signing and auctions. In TCC 2020, Katz, Loss and Xu showed that non-interactive timed commitments (NITC) can be generically built from timed public key encryption (TPKE). Unfortunately, almost all constructions for either primitive rely on classical, i.e. non post-quantum, assumptions or require inefficient building blocks like indistinguishable obfuscation or fully homomorphic encryption.  In this work, we propose generic constructions for non-interactive timed commitments and timed encryption, assuming only efficient building blocks like verifiable random functions, trapdoor delay functions and NIZK proof systems. Both our NITC (called LEIBNITC) and our TPKE (called NYTPKE) can be instantiated from isogenies, making them post-quantum secure. The instantiation of LEIBNITC with isogenies is very efficient and yields commitments of size 2328 bits, representing one of the most efficient timed commitments in the literature.
+N1  - Publication info: Preprint.
+ER  -
+
+TY  - misc
+AN  - rayyan-556861369
+TI  - Strong {Designated} {Verifier} {Signatures} with {Non}-delegatability from {CSIDH}
+Y1  - 2025
+AU  - Minamide, Hiroki
+AU  - Tanaka, Keisuke
+AU  - Tezuka, Masayuki
+UR  - https://eprint.iacr.org/2025/1673
+KW  - CSIDH
+KW  - Non-delegatability
+KW  - Quadratic twist
+KW  - Strong designated verifier signature
+AB  - Abstract. Designated verifier signature allows a signer to designate a verifier who can verify the signature. A strong designated verifier signature (SDVS) enhances privacy by ensuring that the signature itself does not leak information about the signer’s identity to anyone other than the designated verifier. Non-delegatability is a property, as it prevents the signer’s ability to generate valid signatures from being delegated to others. This property is important for SDVS applications such as e-voting. To date, post-quantum SDVS schemes with non-delegatability have been proposed. These schemes are lattice-based or hash-based schemes. While isogeny-based SDVS schemes have been proposed, none of the existing works provide a proof of non-delegatability. In this paper, we present the first isogeny-based SDVS scheme with a formal proof of non-delegatability. Our construction uses the quadratic twists of elliptic curves. The security of our scheme is proven under the commutative supersingular isogeny gap Diffie–Hellman assumption and the group action inversion problem assumption in the random oracle model.
+N1  - Publication info: Published elsewhere. ICISC 2025
+ER  -
+
+TY  - misc
+AN  - rayyan-556861370
+TI  - A {Compact} {Post}-quantum {Strong} {Designated} {Verifier} {Signature} {Scheme} from {Isogenies}
+Y1  - 2025
+AU  - Renan, Farzin
+UR  - https://eprint.iacr.org/2025/1335
+KW  - Digital Signature
+KW  - Isogeny-based Cryptography
+KW  - Post-quantum Cryptography
+KW  - Strong Designated Verifier
+AB  - Digital signatures are fundamental cryptographic tools that provide authentication and integrity in digital communications. However, privacy-sensitive applications—such as e-voting and digital cash—require more restrictive verification models to ensure confidentiality and control. Strong Designated Verifier Signature (SDVS) schemes address this need by enabling the signer to designate a specific verifier, ensuring that only this party can validate the signature. Existing SDVS constructions are primarily based on number-theoretic assumptions and are therefore vulnerable to quantum attacks. Although post-quantum alternatives—particularly those based on lattices—have been proposed, they often entail large key and signature sizes.  In this work, we present \${\textbackslash}mathsf\{CSI{\textbackslash}text\{-\}SDVS\}\$, a novel isogeny-based SDVS scheme that offers a compact, quantum-resistant alternative to existing SDVS constructions. The scheme leverages the ideal class group action on \${\textbackslash}mathbb\{F\}\_p\$-isomorphism classes of supersingular elliptic curves and is founded on the hardness of the Multi-Target Group Action Inverse Problem (MT-GAIP). \${\textbackslash}mathsf\{CSI{\textbackslash}text\{-\}SDVS\}\$ achieves strong security guarantees—Strong Unforgeability under Chosen-Message Attacks (SUF-CMA), Non-Transferability (NT), and Privacy of Signer's Identity (PSI)—in the random oracle model, thereby making it among the most compact PQC-based SDVS schemes and the only post-quantum secure construction based on isogenies.
+N1  - Publication info: Preprint.
+ER  -
+
+TY  - misc
+AN  - rayyan-556861371
+TI  - K-{Linkable} {Ring} {Signatures} and {Applications} in {Generalized} {Voting}
+Y1  - 2025
+AU  - Choi, Wonseok
+AU  - Liu, Xiangyu
+AU  - Pang, Yanxin
+AU  - Xia, Lirong
+AU  - Zikas, Vassilis
+UR  - https://eprint.iacr.org/2025/243
+KW  - blockchain
+KW  - e-voting
+KW  - linkable ring signature
+AB  - Linkable ring signatures (LRS) allow a user to sign anonymously on behalf of a ring at most once: two signatures from the same signer are publicly identified, i.e., linked. Linkability makes LRS suitable for classical, plurality voting protocols---each voter casts at most one vote and the candidate with the most votes wins. Several voting and governance scenarios rely on (generalized) rules rather than plurality. For example, in ranked voting, voters submit a ranking of the candidates, and the outcome is a function of these rankings. Such generalized rules are common in social choice theory, and have recently found their way into blockchain governance, e.g., for prioritizing (voting on) proposed (candidate) projects. However, unlike plurality voting, using LRS for voters to sign their votes (rankings) does not guarantee vote privacy as one can observe the rankings of each individual voter. We introduce \$k\$-Linkable Ring Signatures (\$k\$-LRS), an extension of standard (1-)linkable signatures, which simultaneously achieves anonymity and privacy in generalized voting. A \$k\$-LRS scheme has the following properties:  (\$k\$-)Anonymity: a user can sign anonymously (on behalf of the ring) up to \$k\$ times, so that no one can link his signatures. (\$k\$-)Linkability: If any signer signs more than \$k\$ times, all his signatures are publicly linked (individual \$k\$-linkability); and, any set of \$c\$ signers cannot generate more than \$k {\textbackslash}cdot c\$ unlinked signatures (collective \$k\$-linkability). We provide two constructions of \$k\$-LRS: one is from the DDH, and the other is from SIS (hence post-quantum) achieving unconditional anonymity, which we believe is important for voting situations which keep state indefinitely., e.g., blockchain governance mechanisms. We, then, show how \$k\$-LRS can be applied to a broad range of voting rules, including score voting, multi-voting, and Borda. Our voting protocols are non-interactive---each voter just posts a message on a bulletin board---which highlights the potential of \$k\$-LRS in blockchain-governance scenarios. Finally, we initiate the study of computational hardness of linking, i.e., exposing violations of \$k\$-linkability. Our study shed light to trade-offs between privacy, statefulness, and linkability of \$k\$-LRS, and as a result to their usefulness (and limitations) for digital governance.
+N1  - Publication info: Preprint.
+ER  -
+
+TY  - misc
+AN  - rayyan-556861372
+TI  - On {Composing} {Generic} {Voting} {Schemes} for {Improved} {Privacy}
+Y1  - 2025
+AU  - Goldhahn, Oskar
+UR  - https://eprint.iacr.org/2025/069
+KW  - e-voting
+KW  - hybrid quantum-classical
+KW  - PQC
+AB  - Hybrid encryption provides a way for schemes to distribute trust among many computational assumptions, for instance by composing existing schemes. This is increasingly relevant as quantum computing advances because it lets us get the best of both worlds from the privacy of the post quantum schemes and the more battle tested classical schemes. We show how to compose members of a very general class of voting schemes and prove that this preserves correctness and integrity and improves privacy compared to its constituent parts. We also show an example composition using a lattice based decryption mixnet where the improvement in privacy can indirectly lead to an improvement in integrity.
+N1  - Publication info: Preprint.
+ER  -
+
+TY  - misc
+AN  - rayyan-556861373
+TI  - Improved {Lattice} {Blind} {Signatures} from {Recycled} {Entropy}
+Y1  - 2024
+AU  - Jeudy, Corentin
+AU  - Sanders, Olivier
+UR  - https://eprint.iacr.org/2024/1289
+KW  - Blind Signature
+KW  - Lattice-Based Cryptography
+KW  - Privacy
+AB  - Blind signatures represent a class of cryptographic primitives enabling privacy-preserving authentication with several applications such as e-cash or e-voting. It is still a very active area of research, in particular in the post-quantum setting where the history of blind signatures has been hectic. Although it started to shift very recently with the introduction of a few lattice-based constructions, all of the latter give up an important characteristic of blind signatures (size, efficiency, or security under well-known assumptions) to achieve the others. In this paper, we propose another design which revisits the link between the two main procedures of blind signatures, namely issuance and showing, demonstrating that we can significantly alleviate the second one by adapting the former. Concretely, we show that we can harmlessly inject excess randomness in the issuance phase, and then recycle the entropy surplus during showing to decrease the complexity of the zero-knowledge proof which constitutes the main component of the signature. This leads to a blind signature scheme with small sizes, low complexity, and that still relies on well-known lattice assumptions.
+N1  - Publication info: A major revision of an IACR publication in CRYPTO 2025
+ER  -
+
+TY  - misc
+AN  - rayyan-556861375
+TI  - Efficient {Unique} {Ring} {Signatures} {From} {Lattices}
+Y1  - 2022
+AU  - Nguyen, Tuong Ngoc
+AU  - Ta, Anh The
+AU  - Le, Huy Quoc
+AU  - Duong, Dung Hoang
+AU  - Susilo, Willy
+AU  - Guo, Fuchun
+AU  - Fukushima, Kazuhide
+AU  - Kiyomoto, Shinsaku
+UR  - https://eprint.iacr.org/2022/1070
+KW  - lattice-based cryptography
+KW  - Merkle-tree accumulator
+KW  - unique ring signatures
+KW  - zero knowledge argument of knowledge
+AB  - Unique ring signatures (URS) were introduced by Franklin and Zhang (FC 2012) as a unification of linkable and traceable ring signatures. In URS, each member within a ring can only produce, on behalf of the ring, at most one signature for a message. Applications of URS potentially are e-voting systems and e–token systems. In blockchain technology, URS has been implemented for mixing contracts. However, existing URS schemes are based on the Discrete Logarithm Problem, which is insecure in the post-quantum setting. In this paper, we design a new lattice-based URS scheme where the signature size is logarithmic in the number of ring members. The proposed URS exploits a Merkle tree-based accumulator as a building block in the lattice setting. Our scheme is secure under the Short Integer Solution and Learning With Rounding assumptions in the random oracle model.
+N1  - Publication info: Preprint.
+ER  -
+
+TY  - misc
+AN  - rayyan-556861379
+TI  - {MatRiCT}: {Efficient}, {Scalable} and {Post}-{Quantum} {Blockchain} {Confidential} {Transactions} {Protocol}
+Y1  - 2019
+AU  - Esgin, Muhammed F.
+AU  - Zhao, Raymond K.
+AU  - Steinfeld, Ron
+AU  - Liu, Joseph K.
+AU  - Liu, Dongxi
+UR  - https://eprint.iacr.org/2019/1287
+KW  - Group Signature
+KW  - Lattice
+KW  - Post-Quantum
+KW  - Ring Signature
+KW  - RingCT
+KW  - Zero-Knowledge
+AB  - We introduce MatRiCT, an efficient RingCT protocol for blockchain confidential transactions, whose security is based on ``post-quantum'' (module) lattice assumptions. The proof length of the protocol is around two orders of magnitude shorter than the existing post-quantum proposal, and scales efficiently to large anonymity sets, unlike the existing proposal. Further, we provide the first full implementation of a post-quantum RingCT, demonstrating the practicality of our scheme. In particular, a typical transaction can be generated in a fraction of a second and verified in about 23 ms on a standard PC. Moreover, we show how our scheme can be extended to provide auditability, where a user can select a particular authority from a set of authorities to reveal her identity. The user also has the ability to select no auditing and all these auditing options may co-exist in the same environment. The key ingredients, introduced in this work, of MatRiCT are 1) the shortest to date scalable ring signature from standard lattice assumptions with no Gaussian sampling required, 2) a novel balance zero-knowledge proof and 3) a novel extractable commitment scheme from (module) lattices. We believe these ingredients to be of independent interest for other privacy-preserving applications such as secure e-voting. Despite allowing 64-bit precision for transaction amounts, our new balance proof, and thus our protocol, does not require a range proof on a wide range (such as 32- or 64-bit ranges), which has been a major obstacle against efficient lattice-based solutions. Further, we provide new formal definitions for RingCT-like protocols, where the real-world blockchain setting is captured more closely. The definitions are applicable in a generic setting, and thus are believed to contribute to the development of future confidential transaction protocols in general (not only in the lattice setting).
+N1  - Publication info: Published elsewhere. Major revision. ACM CCS'19
+ER  -
+
+TY  - misc
+AN  - rayyan-556861380
+TI  - {BLAZE}: {Practical} {Lattice}-{Based} {Blind} {Signatures} for {Privacy}-{Preserving} {Applications}
+Y1  - 2019
+AU  - Alkadri, Nabil Alkeilani
+AU  - Bansarkhani, Rachid El
+AU  - Buchmann, Johannes
+UR  - https://eprint.iacr.org/2019/1167
+KW  - Blind Signatures
+KW  - Lattices
+KW  - Post-Quantum
+KW  - Privacy
+AB  - Blind signatures constitute basic cryptographic ingredients for privacy-preserving applications such as anonymous credentials, e-voting, and Bitcoin. Despite the great variety of cryptographic applications blind signatures also found their way in real-world scenarios. Due to the expected progress in cryptanalysis using quantum computers, it remains an important research question to find practical and secure alternatives to current systems based on the hardness of classical security assumptions such as factoring and computing discrete logarithms. In this work we present BLAZE: a new practical blind signature scheme from lattice assumptions. With respect to all relevant efficiency metrics BLAZE is more efficient than all previous blind signature schemes based on assumptions conjectured to withstand quantum computer attacks. For instance, at approximately 128 bits of security signatures are as small as 6.6 KB, which represents an improvement factor of 2.7 compared to all previous candidates, and an expansion factor of 2.5 compared to the NIST PQC submission Dilithium. Our software implementation demonstrates the efficiency of BLAZE to be deployed in practical applications. In particular, generating a blind signature takes just 18 ms. The running time of both key generation and verification is in the same order as state-of-the-art ordinary signature schemes.
+N1  - Publication info: Published elsewhere. Minor revision. An extended abstract of this paper will appear in the proceedings of Financial Cryptography and Data Security 2020. This is the full version.
+ER  -
+
+TY  - misc
+AN  - rayyan-556861382
+TI  - A {Traceable} {Ring} {Signature} {Scheme} based on {Coding} {Theory}
+Y1  - 2019
+AU  - Branco, Pedro
+AU  - Mateus, Paulo
+UR  - https://eprint.iacr.org/2019/324
+KW  - digital signatures
+AB  - Traceable ring signatures are a variant of ring signatures which allows the identity of a user to be revealed, when it signs two different messages with respect to the same group of users. It has applications in e-voting and in cryptocurrencies, such as the well-known Monero. We propose the first traceable ring signature scheme whose security is based on the hardness of the Syndrome Decoding problem, a problem in coding theory which is conjectured to be unsolvable by both classical and quantum algorithms. To construct the scheme, we use a variant of Stern's protocol and, by applying the Fiat-Shamir transform to it in an ingenious way, we obtain a ring signature that allows traceability. We prove that the resulting protocol has the standard security properties for traceable ring signatures in the random oracle model: tag-linkability, anonymity and exculpability. As far as we know, this is the first proposal for a traceable ring signature scheme in the post-quantum setting.
+N1  - Publication info: Published elsewhere. Minor revision. PQCrypto 2019
+ER  -
+
+TY  - misc
+AN  - rayyan-556861383
+TI  - A verifiable shuffle for the {GSW} cryptosystem
+Y1  - 2018
+AU  - Strand, Martin
+UR  - https://eprint.iacr.org/2018/027
+KW  - fully homomorphic encryption
+KW  - post-quantum
+KW  - verifiable shuffle
+AB  - We provide the first verifiable shuffle specifically for fully homomorphic schemes. A verifiable shuffle is a way to ensure that if a node receives and sends encrypted lists, the content will be the same, even though no adversary can trace individual list items through the node. Shuffles are useful in e-voting, traffic routing and other applications. We build our shuffle on the ideas and techniques of Groth's 2010 shuffle, but make necessary modifications for a less ideal setting where the randomness and ciphertexts admit no group structure. The protocol relies heavily on the properties of the so-called gadget matrices, so we have included a detailed introduction to these.
+N1  - Publication info: Published elsewhere. Minor revision. 3nd Workshop on Advances in Secure Electronic Voting Schemes
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568332979
+TI  - Three voting protocols: ThreeBallot, VAV, and twin
+Y1  - 2007
+T2  - USENIX Workshop on Accurate Electronic Voting Technology
+AU  - Rivest, Ronald L.
+AU  - Smith, Warren D.
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568332980
+TI  - On some incompatible properties of voting schemes
+Y1  - 2010
+T2  - Lecture Notes in Computer Science
+AU  - Chevallier-Mames, Benoît
+AU  - Fouque, Pierre-Alain
+AU  - Pointcheval, David
+AU  - Stern, Julien P.
+AU  - Traoré, Jacques
+DO  - 10.1007/978-3-642-12980-3_11
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568332983
+TI  - Swiss Online Voting Protocol
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568332985
+TI  - A New Implementation of a Dual (Paper and Cryptographic) Voting System
+Y1  - 2012
+T2  - Electronic Voting
+AU  - Ben-Nun, Jonathan
+AU  - Fahri, N.
+AU  - Llewellyn, Morgan
+AU  - Riva, Ben
+AU  - Rosen, Alon
+AU  - Ta-Shma, A.
+AU  - Wikström, Douglas
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568332986
+TI  - Cast-as-Intended Verification in Norway
+Y1  - 2012
+T2  - Electronic Voting
+AU  - Puigalli, Jordi
+AU  - Guasch, Sandra
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568332987
+TI  - Source Code Review of the Diebold Voting System
+Y1  - 2007
+AU  - Calandrino, Joseph A.
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568332989
+TI  - An information-theoretic model of voting systems
+Y1  - 2008
+T2  - Mathematical and Computer Modelling
+AU  - Hosp, Ben
+AU  - Vora, Poorvi L.
+DO  - 10.1016/J.MCM.2008.05.040
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568332990
+TI  - New Techniques for Electronic Voting
+Y1  - 2015
+T2  - IACR Cryptology ePrint Archive
+AU  - Szepieniec, Alan
+AU  - Preneel, Bart
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568332992
+TI  - Type-Based Verification of Electronic Voting Protocols
+Y1  - 2015
+T2  - Lecture Notes in Computer Science
+AU  - Cortier, Véronique
+AU  - Eigner, Fabienne
+AU  - Kremer, Steve
+AU  - Maffei, Matteo
+AU  - Wiedling, Cyrille
+DO  - 10.1007/978-3-662-46666-7_16
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568332993
+TI  - Weakness in Depth: A Voting Machine's Demise
+Y1  - 2015
+T2  - IEEE Security & Privacy
+AU  - Epstein, Jeremy
+DO  - 10.1109/MSP.2015.46
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568332994
+TI  - Election verifiability in electronic voting protocols
+Y1  - 2010
+T2  - Lecture Notes in Computer Science
+AU  - Kremer, Steve
+AU  - Ryan, Mark
+AU  - Smyth, Ben
+DO  - 10.1007/978-3-642-15497-3_24
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568332995
+TI  - Accountability: definition and relationship to verifiability
+Y1  - 2010
+T2  - CCS '10
+AU  - Küsters, Ralf
+AU  - Truderung, Tomasz
+AU  - Vogt, A.
+DO  - 10.1145/1866307.1866366
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568332996
+TI  - Civitas: Toward a Secure Voting System
+Y1  - 2008
+T2  - 2008 IEEE Symposium on Security and Privacy (sp 2008)
+AU  - Clarkson, Michael R.
+AU  - Chong, Stephen
+AU  - Myers, Andrew C.
+DO  - 10.1109/SP.2008.32
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568332997
+TI  - DEMOS-2: Scalable E2E Verifiable Elections without Random Oracles
+Y1  - 2015
+T2  - CCS
+AU  - Kiayias, Aggelos
+AU  - Zacharias, Thomas
+AU  - Zhang, Bingsheng
+DO  - 10.1145/2810103.2813727
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568332998
+TI  - Verifiability, Privacy, and Coercion-Resistance: New Insights from a Case Study
+Y1  - 2011
+T2  - 2011 IEEE Symposium on Security and Privacy
+AU  - Küsters, Ralf
+AU  - Truderung, Tomasz
+AU  - Vogt, A.
+DO  - 10.1109/SP.2011.21
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568333000
+TI  - A Peered Bulletin Board for Robust Use in Verifiable Voting Systems
+Y1  - 2014
+AU  - Culnane, Chris
+AU  - Schneider, Steve
+DO  - 10.1109/CSF.2014.20
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568333001
+TI  - Privacy and verifiability in voting systems: Methods, developments and trends
+Y1  - 2013
+T2  - Computer Science Review
+AU  - Jonker, Hugo
+AU  - Mauw, Sjouke
+AU  - Pang, Jun
+DO  - 10.1016/J.COSREV.2013.08.002
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568333002
+TI  - Performance requirements for end-to-end verifiable elections
+Y1  - 2010
+AU  - Popoveniuc, Stefan
+AU  - Kelsey, John
+AU  - Regenscheid, Andrew
+AU  - Vora, Poorvi L.
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568333003
+TI  - Verifiable Voting Systems
+Y1  - 2013
+T2  - Elsevier eBooks
+AU  - Peacock, Thea
+AU  - Ryan, Peter Y. A.
+AU  - Schneider, Steve
+AU  - Xia, Zhe
+DO  - 10.1016/B978-0-12-394397-2.00069-6
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568333004
+TI  - Security Analysis of the Estonian Internet Voting System
+Y1  - 2014
+T2  - Conference on Computer and Communications Security
+AU  - Springall, Drew
+AU  - Finkenauer, Travis
+AU  - Durumeric, Zakir
+AU  - Kitcat, Jason
+AU  - Hursti, Harri
+AU  - MacAlpine, Margaret
+AU  - Halderman, J. Alex
+DO  - 10.1145/2660267.2660315
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568333005
+TI  - Election Verifiability or Ballot Privacy: Do We Need to Choose?
+Y1  - 2013
+T2  - Lecture Notes in Computer Science
+AU  - Cuvelier, Édouard
+AU  - Pereira, Olivier
+AU  - Peters, Thomas
+DO  - 10.1007/978-3-642-40203-6_27
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568333006
+TI  - Clash Attacks on the Verifiability of E-Voting Systems
+Y1  - 2012
+T2  - 2012 IEEE Symposium on Security and Privacy
+AU  - Küsters, Ralf
+AU  - Truderung, Tomasz
+AU  - Vogt, A.
+DO  - 10.1109/SP.2012.32
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568333007
+TI  - Du-Vote: Remote Electronic Voting with Untrusted Computers
+Y1  - 2015
+T2  - 2015 IEEE 28th Computer Security Foundations Symposium
+AU  - Grewal, Gurchetan S.
+AU  - Ryan, Mark
+AU  - Chen, Liqun
+AU  - Clarkson, Michael R.
+DO  - 10.1109/CSF.2015.18
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568333008
+TI  - Attacking the Washington, D.C. Internet Voting System
+Y1  - 2012
+T2  - Lecture Notes in Computer Science
+AU  - Wolchok, Scott
+AU  - Wustrow, Eric
+AU  - Isabel, Dawn
+AU  - Halderman, J. Alex
+DO  - 10.1007/978-3-642-32946-3_10
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568333009
+TI  - Security analysis of the diebold AccuVote-TS voting machine
+Y1  - 2007
+T2  - USENIX Workshop on Accurate Electronic Voting Technology
+AU  - Feldman, Ariel J.
+AU  - Halderman, J. Alex
+AU  - Felten, Edward W.
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568333010
+TI  - Publicly Auditable Secure Multi-Party Computation
+Y1  - 2014
+T2  - Lecture Notes in Computer Science
+AU  - Baum, Carsten
+AU  - Damgård, Ivan
+AU  - Orlandi, Cláudio
+DO  - 10.1007/978-3-319-10879-7_11
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568333011
+TI  - 2015 Neuchâtel's Cast-as-Intended Verification Mechanism
+Y1  - 2015
+T2  - Lecture Notes in Computer Science
+AU  - Galindo, David
+AU  - Guasch, Sandra
+AU  - Puiggalí, Jordi
+DO  - 10.1007/978-3-319-22270-7_1
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568333012
+TI  - Formal Analysis of Chaumian Mix Nets with Randomized Partial Checking
+Y1  - 2014
+T2  - 2014 IEEE Symposium on Security and Privacy
+AU  - Küsters, Ralf
+AU  - Truderung, Tomasz
+AU  - Vogt, A.
+DO  - 10.1109/SP.2014.29
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568333013
+TI  - Privacy and Verifiability in Electronic Voting
+Y1  - 2010
+AU  - Langer, Lucie
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568333014
+TI  - End-to-End Verifiable Elections in the Standard Model
+Y1  - 2015
+T2  - Lecture Notes in Computer Science
+AU  - Kiayias, Aggelos
+AU  - Zacharias, Thomas
+AU  - Zhang, Bingsheng
+DO  - 10.1007/978-3-662-46803-6_16
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568333015
+TI  - Security analysis of India's electronic voting machines
+Y1  - 2010
+T2  - Conference on Computer and Communications Security
+AU  - Wolchok, Scott
+AU  - Wustrow, Eric
+AU  - Halderman, J. Alex
+AU  - Prasad, Hari K.
+AU  - Kankipati, Arun
+AU  - Sakhamuri, Sai Krishna
+AU  - Yagati, Vasavya
+AU  - Gonggrijp, Rop
+DO  - 10.1145/1866307.1866309
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568333016
+TI  - Electing a university president using open-audit voting: analysis of real-world use of Helios
+Y1  - 2009
+AU  - Adida, Ben
+AU  - Marneffe, Olivier de
+AU  - Pereira, Olivier
+AU  - Quisquater, Jean-Jacques
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568333017
+TI  - SoK: A Comprehensive Analysis of Game-Based Ballot Privacy Definitions
+Y1  - 2015
+T2  - 2015 IEEE Symposium on Security and Privacy
+AU  - Bernhard, David
+AU  - Cortier, Véronique
+AU  - Galindo, David
+AU  - Pereira, Olivier
+AU  - Warinschi, Bogdan
+DO  - 10.1109/SP.2015.37
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568333018
+TI  - Election Verifiability for Helios under Weaker Trust Assumptions
+Y1  - 2014
+T2  - Lecture Notes in Computer Science
+AU  - Cortier, Véronique
+AU  - Galindo, David
+AU  - Glondu, Stéphane
+AU  - Izabachène, Malika
+DO  - 10.1007/978-3-319-11212-1_19
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568333019
+TI  - Simple verifiable elections
+Y1  - 2006
+AU  - Benaloh, Josh
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568333020
+TI  - Coercion-resistant electronic elections
+Y1  - 2010
+T2  - Lecture Notes in Computer Science
+AU  - Juels, Ari
+AU  - Catalano, Dario
+AU  - Jakobsson, Markus
+DO  - 10.1007/978-3-642-12980-3_2
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568333021
+TI  - Attacking and fixing Helios: An analysis of ballot secrecy
+Y1  - 2013
+T2  - Journal of Computer Security
+AU  - Cortier, Véronique
+AU  - Smyth, Ben
+DO  - 10.3233/JCS-2012-0458
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568333022
+TI  - Replay attacks that violate ballot secrecy in Helios
+Y1  - 2012
+T2  - IACR Cryptology ePrint Archive
+AU  - Smyth, Ben
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568333023
+TI  - A Homomorphic LWE Based E-voting Scheme
+Y1  - 2016
+T2  - Lecture Notes in Computer Science
+AU  - Chillotti, Ilaria
+AU  - Gama, Nicolas
+AU  - Georgieva, Mariya
+AU  - Izabachène, Malika
+DO  - 10.1007/978-3-319-29360-8_16
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345543
+TI  - Zero-Knowledge Proofs from Learning Parity with Noise: Optimization, Verification, and Application
+Y1  - 2025
+T2  - IEEE Computer Security Foundations Symposium
+AU  - Haines, Thomas
+AU  - Mosaheb, Rafieh
+AU  - Müller, Johannes
+AU  - Reetika
+DO  - 10.1109/CSF64896.2025.00010
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345546
+TI  - A Novel Proof of Shuffle: Exponentially Secure Cut-and-Choose.
+Y1  - 2021
+T2  - Lecture Notes in Computer Science
+AU  - Haines, Thomas
+AU  - Müller, Johannes
+DO  - 10.1007/978-3-030-90567-5_15
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345548
+TI  - Koinonia: verifiable e-voting with long-term privacy
+Y1  - 2019
+T2  - ACSAC
+AU  - Ge, Huangyi
+AU  - Chau, Sze Yiu
+AU  - Gonsalves, Victor E
+AU  - Li, Huian
+AU  - Wang, Tianhao
+AU  - Zou, Xukai
+AU  - Li, Ninghui
+DO  - 10.1145/3359789.3359804
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345549
+TI  - Cicada: A framework for private non-interactive on-chain auctions and voting
+Y1  - 2023
+T2  - IACR Cryptology ePrint Archive
+AU  - Glaeser, Noemi
+AU  - Seres, István András
+AU  - Zhu, Michael
+AU  - Bonneau, Joseph
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345551
+TI  - More Efficient Lattice-Based Electronic Voting from NTRU
+Y1  - 2025
+T2  - IACR Communications in Cryptology
+AU  - Hough, Patrick
+AU  - Silde, Tjerand
+DO  - 10.62056/A69QUDHDJ
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345552
+TI  - Practical Quantum-Safe Voting from Lattices, Extended
+Y1  - 2022
+AU  - Black, Ian
+AU  - McFall, E.
+AU  - Whidden, Juliet
+AU  - Xie, Bryant
+AU  - Cartor, Ryann
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345554
+TI  - Designing a Robust Quantum Signature Protocol Based on Quantum Key Distribution for E-Voting Applications
+Y1  - 2024
+T2  - Mathematics
+AU  - Prajapat, Sunil
+AU  - Gautam, Urmika
+AU  - Gautam, Deepika
+AU  - Kumar, Pankaj
+AU  - Vasilakos, Athanasios V.
+DO  - 10.3390/MATH12162558
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345556
+TI  - A Practical Multi-candidate Voting Protocol on Quantum Blockchain Adapted for Various Tally Principles
+Y1  - 2024
+T2  - Lecture Notes in Computer Science
+AU  - Sun, Xin
+AU  - Cui, A jun
+AU  - Chen, Hui
+AU  - Su, Xingchi
+DO  - 10.1007/978-981-97-0945-8_17
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345557
+TI  - Koinonia
+Y1  - 2019
+T2  - Proceedings of the 35th Annual Computer Security Applications Conference
+AU  - Ge, Huangyi
+AU  - Chau, Sze Yiu
+AU  - Gonsalves, Victor
+AU  - Li, Huian
+AU  - Wang, Tianhao
+AU  - Zou, X.
+AU  - Li, Ninghui
+DO  - 10.1145/3359789.3359804
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345558
+TI  - Epoque: Practical End-to-End Verifiable Post-Quantum-Secure E-Voting
+Y1  - 2021
+T2  - European Symposium on Security and Privacy
+AU  - Boyen, Xavier
+AU  - Haines, Thomas
+AU  - Müller, Johannes
+DO  - 10.1109/EUROSP51992.2021.00027
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345559
+TI  - Election Eligibility with OpenID: Turning Authentication into Transferable Proof of Eligibility
+Y1  - 2024
+T2  - IACR Cryptology ePrint Archive
+AU  - Cortier, Véronique
+AU  - Debant, Alexandre
+AU  - Goetschmann, Anselme
+AU  - Hirschi, L Ferreyra
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345560
+TI  - Quantum-Secure Voting System: Leveraging QKD, Dual-Key Symmetric Encryption, and Receipt Verification for Practical Privacy and Integrity
+Y1  - 2025
+T2  - 2025 International Conference on Artificial Intelligence, Computer, Data Sciences and Applications (ACDSA)
+AU  - Mahmoud, T.
+AU  - Kaabouch, Naima
+DO  - 10.1109/ACDSA65407.2025.11165862
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345561
+TI  - ZKP-E-Vote: A Scalable, Receipt-Free and Coercion-Resistant Blockchain Framework for National-Level Electronic Elections
+Y1  - 2025
+T2  - 2025 International Conference on Intelligent Systems: Theories and Applications (SITA)
+AU  - Qasimi, Saud Sultan Al
+AU  - Nasir, Qassim
+AU  - Talib, Manar Abu
+DO  - 10.1109/SITA67914.2025.11273530
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345562
+TI  - A Protocol for Cast-as-Intended Verifiability with a Second Device
+Y1  - 2023
+T2  - arXiv (Cornell University)
+AU  - Müller, Johannes
+AU  - Truderung, Tomasz
+DO  - 10.48550/ARXIV.2304.09456
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345565
+TI  - An Approach to Blockchain Voting for RWA Governance
+Y1  - 2025
+T2  - IEEE International Symposium on Network Computing and Applications
+AU  - Braz, Nuno
+DO  - 10.1109/NCA67271.2025.00058
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345566
+TI  - (Semi-)Homomorphism as a Cure for The Inherent Weaknesses of Enveloping Protocols in eVoting?
+Y1  - 2025
+T2  - CEEeGov
+AU  - Bagnato, Domenica
+AU  - Prosser, Alexander
+DO  - 10.1145/3773002.3774810
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345568
+TI  - Privocracy: Online Democracy through Private Voting
+Y1  - 2026
+AU  - Camponês, Pedro
+AU  - Pereira, Hugo
+AU  - Persaud, Adrian
+AU  - Gallagher, Kevin
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345569
+TI  - Post-Quantum Anonymous Veto Networks
+Y1  - 2020
+T2  - IACR Cryptol. ePrint Arch.
+AU  - Ding, Jíntai
+AU  - Emery, Doug
+AU  - Mueller, Johannes Karl Martin
+AU  - Ryan, Peter
+AU  - Wong, Vonn Kee
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345570
+TI  - Shorter Lattice-Based Zero-Knowledge Proofs for the Correctness of a Shuffle
+Y1  - 2021
+T2  - Lecture Notes in Computer Science
+AU  - Herranz, Javier
+AU  - Pinilla, Ramiro
+AU  - Raya, Manuel Sánchez
+DO  - 10.1007/978-3-662-63958-0_27
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345571
+TI  - DeVoS: Deniable Yet Verifiable Vote Updating
+Y1  - 2024
+T2  - Proceedings on Privacy Enhancing Technologies
+AU  - Müller, Johannes
+AU  - Pejó, Balázs
+AU  - Pryvalov, Ivan
+DO  - 10.56553/POPETS-2024-0021
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345573
+TI  - Internet Voting Maturity Framework – Quantifying Maturity in Internet Voting Protocols
+Y1  - 2026
+T2  - Distributed Ledger Technologies Research and Practice
+AU  - Barański, Stanisław
+AU  - Biedermann, Ben
+AU  - Ellul, Joshua
+DO  - 10.1145/3797872
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345575
+TI  - Enhanced Anonymous Credentials for E-Voting Systems
+Y1  - 2025
+T2  - arXiv (Cornell University)
+AU  - Tomasz, Truderung
+DO  - 10.48550/ARXIV.2511.10265
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345578
+TI  - A new post-quantum voting protocol based on physical laws
+Y1  - 2022
+T2  - Quantum Information Processing
+AU  - Sun, Zeyu
+AU  - Gao, Wenhua
+AU  - Dong, Hua
+AU  - Xie, Huiqin
+AU  - Yang, Li
+DO  - 10.1007/S11128-022-03628-0
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345579
+TI  - Protecting the Privacy of Voters: New Definitions of Ballot Secrecy for E-Voting
+Y1  - 2020
+T2  - IACR Cryptol. ePrint Arch.
+AU  - Fraser, Ashley
+AU  - Quaglia, Elizabeth A.
+DO  - 10.1007/978-3-030-81652-0_26
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345580
+TI  - A New Quantum Resistant Electronic Voting Scheme Based on Fully Homomorphic Encryption
+Y1  - 2022
+AU  - Semmouni, Meryem Cherkaoui
+AU  - Nitaj, Abderrahmane
+AU  - Belkasmi, Mostafa
+AU  - Azougaghe, Ali
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345581
+TI  - Post-quantum Online Voting Scheme
+Y1  - 2021
+T2  - Springer eBooks
+AU  - Kaim, Guillaume
+AU  - Canard, Sébastien
+AU  - Roux-Langlois, Adeline
+AU  - Traoré, Jacques
+DO  - 10.1007/978-3-662-63958-0_25
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345582
+TI  - A voting scheme with post-quantum security based on physical laws
+Y1  - 2018
+T2  - arXiv: Cryptography and Security
+AU  - Dong, Hua
+AU  - Yang, Li
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345583
+TI  - Esquema de votação seguro e transparente através de encriptação homomórﬁca
+Y1  - 2019
+T2  - Anais do IV Workshop de Tecnologia Eleitora (WTE 2019)
+AU  - Araújo, Pedro Vinicius De
+AU  - Batista, Antônio Carlos
+AU  - Gazziro, Mario
+DO  - 10.5753/WTE.2019.14041
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345584
+TI  - Lattice-Based Proof of a Shuffle
+Y1  - 2020
+T2  - Lecture Notes in Computer Science
+AU  - Costa, Núria
+AU  - Ramiro, Martinez
+AU  - Paz, Morillo
+DO  - 10.1007/978-3-030-43725-1_23
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345585
+TI  - A Homomorphic LWE-Based Verifiable Electronic Voting System
+Y1  - 2018
+T2  - 2018 IEEE Conference on Dependable and Secure Computing (DSC)
+AU  - Chen, Wu
+AU  - Tang, Shaohua
+AU  - Yan, Xingfu
+DO  - 10.1109/DESEC.2018.8625100
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345588
+TI  - SoK: Secure E-Voting with Everlasting Privacy
+Y1  - 2023
+T2  - Proceedings on Privacy Enhancing Technologies
+AU  - Haines, Thomas H.
+AU  - Mosaheb, Rafieh
+AU  - Müller, Johannes
+AU  - Pryvalov, Ivan
+DO  - 10.56553/POPETS-2023-0017
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345589
+TI  - How Efficient are Replay Attacks against Vote Privacy? A Formal Quantitative Analysis
+Y1  - 2022
+T2  - IEEE Computer Security Foundations Symposium
+AU  - Mestel, David
+AU  - Müller, Johannes
+AU  - Reisert, Pascal
+DO  - 10.1109/CSF54842.2022.9979167
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345590
+TI  - VeriVoting: A decentralized, verifiable and privacy-preserving scheme for weighted voting
+Y1  - 2023
+T2  - IACR Cryptology ePrint Archive
+AU  - Yue, Xiaohan
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345592
+TI  - A Post-Quantum Secure End-to-End Verifiable E-Voting Protocol Based on Multivariate Polynomials
+Y1  - 2025
+T2  - arXiv (Cornell University)
+AU  - Srivastava, Vikas
+AU  - Roy, Debasish
+AU  - Mesnager, Sihem
+AU  - Kundu, Nibedita
+AU  - Debnath, Sumit Kumar
+AU  - Mukhopadhyay, Sourav
+DO  - 10.48550/ARXIV.2512.17613
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345593
+TI  - SoK: Techniques for Verifiable Mix Nets
+Y1  - 2020
+T2  - IEEE Computer Security Foundations Symposium
+AU  - Haines, Thomas
+AU  - Müller, Johannes
+DO  - 10.1109/CSF49147.2020.00012
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345594
+TI  - Thwarting Last-Minute Voter Coercion
+Y1  - 2024
+T2  - IEEE Symposium on Security and Privacy
+AU  - Giustolisi, Rosario
+AU  - Garjan, Maryam Sheikhi
+AU  - Schuermann, Carsten
+DO  - 10.1109/SP54263.2024.00112
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345596
+TI  - A Review of Cryptographic Electronic Voting
+Y1  - 2022
+T2  - Symmetry
+AU  - Kho, Yun-Xing
+AU  - Heng, Swee‐Huay
+AU  - Chin, Ji‐Jian
+DO  - 10.3390/SYM14050858
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345597
+TI  - Quantum-Resistant Electronic Voting System Using Lattice Cryptography Techniques
+Y1  - 2025
+T2  - Communications in computer and information science
+AU  - Sekar, P.
+AU  - Idhikash, J.
+AU  - Agrawal, Pankaj
+AU  - Aarthy, J. R.
+DO  - 10.1007/978-3-032-05144-8_19
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345598
+TI  - Efficient Verifiable Mixnets from Lattices, Revisited
+Y1  - 2025
+T2  - Lecture notes in computer science
+AU  - Bootle, Jonathan
+AU  - Lyubashevsky, Vadim
+AU  - Merino-Gallardo, Antonio
+DO  - 10.1007/978-3-031-91823-0_8
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345600
+TI  - Efficient and secure e‐voting scheme using elliptic curve cryptography
+Y1  - 2022
+T2  - Security and Privacy
+AU  - Chatterjee, Uddalak
+AU  - Ray, Sangram
+AU  - Adhikari, Sharmistha
+AU  - Khan, Muhammad Khurram
+AU  - Dasgupta, Mou
+AU  - Chatterjee, Uddalak
+AU  - Ray, Sangram
+AU  - Adhikari, Sharmistha
+AU  - Khan, Muhammad Khurram
+AU  - Dasgupta, Mou
+DO  - 10.1002/SPY2.283
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345601
+TI  - Experimental Quantum Electronic Voting
+Y1  - 2025
+AU  - Laurent-Puig, Nicolas
+AU  - Baroni, Matilde
+AU  - Centrone, Federico
+AU  - Diamanti, Eleni
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345602
+TI  - Secured Electronic Voting Using Ethereum Blockchain Technology
+Y1  - 2024
+T2  - 2024 2nd World Conference on Communication & Computing (WCONF)
+AU  - Balamanikandan, A
+AU  - Venkataramana, N
+AU  - Kudithi, Thirumalesu
+AU  - Prabha, Ankala Satya
+AU  - Venkatachalam, K
+AU  - Ashokkumar, N
+DO  - 10.1109/WCONF61366.2024.10692159
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345603
+TI  - A Certified-Input Mixnet from Two-Party Mercurial Signatures on Randomizable Ciphertexts
+Y1  - 2025
+T2  - Lecture notes in computer science
+AU  - Abe, Masayuki
+AU  - Nanri, Masaya
+AU  - Ohkubo, Miyako
+AU  - Kempner, Octavio Pérez
+AU  - Slamanig, Daniel
+AU  - Tibouchi, Mehdi
+DO  - 10.1007/978-3-032-07891-9_1
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345604
+TI  - B-Privacy: Defining and Enforcing Privacy in Weighted Voting
+Y1  - 2025
+T2  - arXiv.org
+AU  - Breckenridge, Samuel
+AU  - Vilardell, Dani
+AU  - F'abrega, Andr'es
+AU  - Zhao, Amy
+AU  - McCorry, Patrick
+AU  - Solari, Rafael
+AU  - Juels, Ari
+DO  - 10.48550/ARXIV.2509.17871
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345605
+TI  - Quantum-Resistant Zero-Knowledge Proof Blockchain Electronic Voting System
+Y1  - 2025
+T2  - Computer Fraud & Security
+AU  - Yu, Philip S.
+DO  - 10.52710/CFS.606
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345606
+TI  - How to Securely Shuffle? A survey about Secure Shufflers for privacy-preserving computations
+Y1  - 2025
+T2  - arXiv.org
+AU  - Damie, Marc
+AU  - Hahn, Florian
+AU  - Peter, Andreas
+AU  - Ramon, Jan
+DO  - 10.48550/ARXIV.2507.01487
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345607
+TI  - E2Easy: a Simple Lattice-Based in-Person End-to-End Voting Scheme
+Y1  - 2025
+T2  - Lecture notes in computer science
+AU  - Cominetti, Eduardo Lopes
+AU  - Simplício, Marcos A.
+AU  - Aranha, Diego F.
+AU  - Matias, Paulo
+AU  - Araújo, Roberto
+DO  - 10.1007/978-3-032-00495-6_16
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345608
+TI  - An Improved Secure and Efficient E-Voting Scheme Based on Blockchain Systems
+Y1  - 2024
+T2  - IEEE Internet of Things Journal
+AU  - Zhang, Jingyu
+AU  - Wu, C X
+AU  - Sherratt, R. Simon
+AU  - Wang, Jin
+DO  - 10.1109/JIOT.2024.3507366
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345609
+TI  - An efficient and versatile e-voting scheme on blockchain
+Y1  - 2024
+T2  - Cybersecurity
+AU  - Wang, Baowei
+AU  - Guo, Fengxiao
+AU  - Liu, Yuting
+AU  - Li, Bin
+AU  - Yi, Yuan
+DO  - 10.1186/S42400-024-00226-8
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345610
+TI  - Kite: How to Delegate Voting Power Privately
+Y1  - 2025
+T2  - arXiv.org
+AU  - Nazirkhanova, Kamilla
+AU  - Gunjur, Vrushank
+AU  - Jesus, X. P. C.
+AU  - Boneh, Daniel
+DO  - 10.48550/ARXIV.2501.05626
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345611
+TI  - Shuffle Arguments Based on Subset-Checking
+Y1  - 2024
+T2  - Lecture notes in computer science
+AU  - Abdolmaleki, Behzad
+AU  - Fauzi, Prastudy
+AU  - Krips, Toomas
+AU  - Siim, Janno
+DO  - 10.1007/978-3-031-71070-4_16
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345612
+TI  - A Trust-Centric Approach To Quantifying Maturity and Security in Internet Voting Protocols
+Y1  - 2024
+T2  - arXiv.org
+AU  - Barański, Stanisław
+AU  - Biedermann, Ben
+AU  - Ellul, Joshua
+DO  - 10.48550/ARXIV.2412.10611
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345613
+TI  - A Study on Extending the Mechanism for Preventing Fraud in Polling Stations to Electronic Voting Schemes
+Y1  - 2024
+T2  - Proceedings of the 2024 5th International Artificial Intelligence and Blockchain Conference
+AU  - Ueshige, Yoshifumi
+AU  - Sakurai, Kouichi
+DO  - 10.1145/3702359.3702368
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345614
+TI  - Managing E-voting Process through Blockchain
+Y1  - 2021
+AU  - Pisal, Anuja
+AU  - Phadatare, M M
+AU  - Badhe, Rutuja
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345617
+TI  - Verifiability Experiences in Ontario’s 2022 Online Elections
+Y1  - 2023
+T2  - Lecture Notes in Computer Science
+AU  - Goodman, Nicole
+AU  - Spycher-Krivonosova, Iuliia
+AU  - Essex, Aleksander
+AU  - Brunet, James
+DO  - 10.1007/978-3-031-43756-4_6
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345618
+TI  - Binary-Tree-Fed Mixnet: An Efficient Symmetric Encryption Solution
+Y1  - 2024
+T2  - Applied Sciences
+AU  - García, Diego
+AU  - Torreglosa, Juan P.
+AU  - Vera, David
+AU  - Raya, Manuel Sánchez
+DO  - 10.3390/APP14030966
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345619
+TI  - Elections in the Post-Quantum Era: Is the Complexity Shield Strong Enough?
+Y1  - 2024
+AU  - Schierreich, Šimon
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345620
+TI  - Quantum anonymous veto: a set of new protocols
+Y1  - 2021
+T2  - EPJ Quantum Technology
+AU  - Mishra, Sandeep
+AU  - Thapliyal, Kishore
+AU  - Parakh, Abhishek
+AU  - Pathak, Aishwarya
+DO  - 10.1140/EPJQT/S40507-022-00133-2
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568345621
+TI  - Æternum: A Decentralized Voting System with Unconditional Privacy
+Y1  - 2021
+T2  - International Conference on Blockchain
+AU  - Killer, Christian
+AU  - Knecht, Markus
+AU  - Müller, Claude
+AU  - Rodrigues, Bruno
+AU  - Scheid, Eder J.
+AU  - Franco, Muriel Figueredo
+AU  - Stiller, Burkhard
+DO  - 10.1109/ICBC51069.2021.9461101
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568347968
+TI  - Post-{Quantum} {Crystography} {System} for {Secure} {Electronic} {Voting}
+Y1  - 2019
+T2  - Open Comput. Sci.
+VL  - 9
+IS  - 1
+SP  - 292--298
+AU  - Gabriel, Arome Junior
+AU  - Alese, Boniface Kayode
+AU  - Adetunmbi, Adebayo O.
+AU  - Adewale, Olumide Sunday
+AU  - Sarumi, Oluwafemi A.
+UR  - https://doi.org/10.1515/comp-2019-0018
+DO  - 10.1515/COMP-2019-0018
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568347969
+TI  - A {Post}-{Quantum} {Secure} {End}-to-{End} {Verifiable} {E}-{Voting} {Protocol} {Based} on {Multivariate} {Polynomials}
+Y1  - 2025
+T2  - CoRR
+AU  - Srivastava, Vikas
+AU  - Roy, Debasish
+AU  - Mesnager, Sihem
+AU  - Kundu, Nibedita
+AU  - Debnath, Sumit Kumar
+AU  - Mukhopadhyay, Sourav
+UR  - https://doi.org/10.48550/arXiv.2512.17613
+N1  - arXiv: 2512.17613
+DO  - 10.48550/ARXIV.2512.17613
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568347974
+TI  - Coercion-{Resistant} {Voting} in {Linear} {Time} via {Fully} {Homomorphic} {Encryption}: {Towards} a {Quantum}-{Safe} {Scheme}
+Y1  - 2019
+T2  - CoRR
+AU  - Rønne, Peter B.
+AU  - Atashpendar, Arash
+AU  - Gjøsteen, Kristian
+AU  - Ryan, Peter Y. A.
+UR  - http://arxiv.org/abs/1901.02560
+N1  - arXiv: 1901.02560
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-568347975
+TI  - Practical {Quantum}-{Safe} {Voting} from {Lattices} - Proceedings of the 2017 {ACM} {SIGSAC} {Conference} on {Computer} and {Communications} {Security}, {CCS} 2017, {Dallas}, {TX}, {USA}, {October} 30 - {November} 03, 2017
+Y1  - 2017
+SP  - 1565--1581
+AU  - Pino, Rafaël del
+AU  - Lyubashevsky, Vadim
+AU  - Neven, Gregory
+AU  - Seiler, Gregor
+PB  - ACM
+DO  - 10.1145/3133956.3134101
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568347976
+TI  - Practical {Quantum}-{Safe} {Voting} from {Lattices}
+Y1  - 2017
+T2  - IACR Cryptol. ePrint Arch.
+VL  - 2017
+SP  - 1235
+AU  - Pino, Rafaël del
+AU  - Lyubashevsky, Vadim
+AU  - Neven, Gregory
+AU  - Seiler, Gregor
+UR  - http://eprint.iacr.org/2017/1235
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568347977
+TI  - Lattice-{Based} {Zero}-{Knowledge} {Proofs} in {Action}: {Applications} to {Electronic} {Voting}
+Y1  - 2025
+T2  - J. Cryptol.
+VL  - 38
+IS  - 1
+SP  - 6
+AU  - Farzaliyev, Valeh
+AU  - Pärn, Calvin
+AU  - Saarse, Heleen
+AU  - Willemson, Jan
+UR  - https://doi.org/10.1007/s00145-024-09530-5
+DO  - 10.1007/S00145-024-09530-5
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568347980
+TI  - Concrete {NTRU} {Security} and {Advances} in {Practical} {Lattice}-{Based} {Electronic} {Voting}
+Y1  - 2023
+T2  - IACR Cryptol. ePrint Arch.
+VL  - 2023
+SP  - 933
+AU  - Hough, Patrick
+AU  - Sandsbråten, Caroline
+AU  - Silde, Tjerand
+UR  - https://eprint.iacr.org/2023/933
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568347981
+TI  - Ring {Signature} {Scheme} {Based} on {Lattice} and {Its} {Application} on {Anonymous} {Electronic} {Voting}
+Y1  - 2022
+T2  - KSII Trans. Internet Inf. Syst.
+VL  - 16
+IS  - 1
+SP  - 287--304
+AU  - Zhou, Yihua
+AU  - Dong, Songshou
+AU  - Yang, Yuguang
+UR  - https://doi.org/10.3837/tiis.2022.01.016
+DO  - 10.3837/TIIS.2022.01.016
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-568347982
+TI  - Lattice-{Based} {Proof} of {Shuffle} and {Applications} to {Electronic} {Voting} - Topics in {Cryptology} - {CT}-{RSA} 2021 - {Cryptographers}' {Track} at the {RSA} {Conference} 2021, {Virtual} {Event}, {May} 17-20, 2021, {Proceedings}
+Y1  - 2021
+SP  - 227--251
+AU  - Aranha, Diego F.
+AU  - Baum, Carsten
+AU  - Gjøsteen, Kristian
+AU  - Silde, Tjerand
+AU  - Tunge, Thor
+UR  - https://doi.org/10.1007/978-3-030-75539-3\_10
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-030-75539-3_10
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-568347983
+TI  - Improved {Lattice}-{Based} {Mix}-{Nets} for {Electronic} {Voting} - Information {Security} and {Cryptology} - {ICISC} 2021 - 24th {International} {Conference}, {Seoul}, {South} {Korea}, {December} 1-3, 2021, {Revised} {Selected} {Papers}
+Y1  - 2021
+SP  - 119--136
+AU  - Farzaliyev, Valeh
+AU  - Willemson, Jan
+AU  - Kaasik, Jaan Kristjan
+UR  - https://doi.org/10.1007/978-3-031-08896-4\_6
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-031-08896-4_6
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568347986
+TI  - Logarithmic certificate-less linkable ring signature over lattices and application in electronic voting systems
+Y1  - 2026
+T2  - Comput. Stand. Interfaces
+VL  - 96
+SP  - 104081
+AU  - Gao, Wen
+AU  - Jin, Shixuan
+AU  - Fu, Tianyou
+AU  - Ren, Simeng
+AU  - Dong, Xiaoli
+AU  - Qin, Baodong
+AU  - Wang, Baocang
+UR  - https://doi.org/10.1016/j.csi.2025.104081
+DO  - 10.1016/J.CSI.2025.104081
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568347987
+TI  - An efficient rejection-free threshold ring signature from lattices and its application in receipt-free cloud e-voting
+Y1  - 2025
+T2  - Comput. Stand. Interfaces
+VL  - 94
+SP  - 104008
+AU  - Wu, Chunhui
+AU  - Zhou, Youkang
+AU  - Zhang, Fangguo
+AU  - Du, Yusong
+AU  - Lin, Qiping
+UR  - https://doi.org/10.1016/j.csi.2025.104008
+DO  - 10.1016/J.CSI.2025.104008
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-568347989
+TI  - From {ElGamal} to {Lattice}-{Based}: {Enhancing} {Helios} {Voting} with {Quantum}-{Safe} {Cryptography} - Applied {Cryptography} and {Network} {Security} - 23rd {International} {Conference}, {ACNS} 2025, {Munich}, {Germany}, {June} 23-26, 2025, {Proceedings}, {Part} {III}
+Y1  - 2025
+SP  - 29--49
+AU  - Barbosa, João Pedro Cardoso
+AU  - Zambonin, Gustavo
+AU  - Idalino, Thaís Bardini
+AU  - Custódio, Ricardo Felipe
+UR  - https://doi.org/10.1007/978-3-031-95767-3\_2
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-031-95767-3_2
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-568347990
+TI  - Blockchain-{Based} {Economic} {Voting} with {Posterior} {Security} from {Lattices} - Advances in {Information} and {Computer} {Security} - 20th {International} {Workshop} on {Security}, {IWSEC} 2025, {Fukuoka}, {Japan}, {November} 25-27, 2025, {Proceedings}
+Y1  - 2025
+SP  - 247--266
+AU  - Abapour, Navid
+AU  - Goharshady, Amir
+AU  - Dragan, Catalin
+AU  - Mahdavi, Mahdi
+UR  - https://doi.org/10.1007/978-981-95-4674-9\_13
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-981-95-4674-9_13
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568347993
+TI  - Depth {Optimized} {Circuits} for {Lattice} {Based} {Voting} with {Large} {Candidate} {Sets}
+Y1  - 2024
+T2  - IACR Cryptol. ePrint Arch.
+VL  - 2024
+SP  - 1513
+AU  - Goldhahn, Oskar
+AU  - Gjøsteen, Kristian
+UR  - https://eprint.iacr.org/2024/1513
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568347995
+TI  - Certificateless ring signature from {NTRU} lattice for electronic voting
+Y1  - 2023
+T2  - J. Inf. Secur. Appl.
+VL  - 75
+SP  - 103496
+AU  - Yu, Huifang
+AU  - Hui, Wenxuan
+UR  - https://doi.org/10.1016/j.jisa.2023.103496
+DO  - 10.1016/J.JISA.2023.103496
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568348000
+TI  - Practical {Quantum}-{Safe} {Voting} from {Lattices}, {Extended}
+Y1  - 2022
+T2  - IACR Cryptol. ePrint Arch.
+VL  - 2022
+SP  - 1686
+AU  - Black, Ian
+AU  - McFall, Emma
+AU  - Whidden, Juliet
+AU  - Xie, Bryant
+AU  - Cartor, Ryann
+UR  - https://eprint.iacr.org/2022/1686
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-568348007
+TI  - Lattice {Reduction} {Aided} {Detection} for {Underdetermined} {MIMO} {Systems}: {A} {Pre}-{Voting} {Cancellation} {Approach} - Proceedings of the 71st {IEEE} {Vehicular} {Technology} {Conference}, {VTC} {Spring} 2010, 16-19 {May} 2010, {Taipei}, {Taiwan}
+Y1  - 2010
+SP  - 1--5
+AU  - Bai, Lin
+AU  - Chen, Chen
+AU  - Choi, Jinho
+PB  - IEEE
+DO  - 10.1109/VETECS.2010.5493738
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568348008
+TI  - More {Efficient} {Lattice}-{Based} {Electronic} {Voting} from {NTRU}
+Y1  - 2024
+T2  - IACR Commun. Cryptol.
+VL  - 1
+IS  - 4
+SP  - 10
+AU  - Hough, Patrick
+AU  - Sandsbråten, Caroline
+AU  - Silde, Tjerand
+UR  - https://doi.org/10.62056/a69qudhdj
+DO  - 10.62056/A69QUDHDJ
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568348011
+TI  - A smart card oriented secure electronic voting machine built on {NTRU}
+Y1  - 2020
+T2  - Int. Arab J. Inf. Technol.
+VL  - 17
+IS  - 3
+SP  - 386--393
+AU  - Shaheen, Safdar Hussain
+AU  - Yousaf, Muhammad
+AU  - Jalil, Mudassar
+UR  - https://doi.org/10.34028/iajit/17/3/12
+DO  - 10.34028/IAJIT/17/3/12
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-568348012
+TI  - A {Homomorphic} {LWE}-{Based} {Verifiable} {Electronic} {Voting} {System} - {IEEE} {Conference} on {Dependable} and {Secure} {Computing}, {DSC} 2018, {Kaohsiung}, {Taiwan}, {December} 10-13, 2018
+Y1  - 2018
+SP  - 1--8
+AU  - Wu, Chen
+AU  - Tang, Shaohua
+AU  - Yan, Xingfu
+PB  - IEEE
+DO  - 10.1109/DESEC.2018.8625100
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-568348013
+TI  - A {Homomorphic} {LWE} {Based} {E}-voting {Scheme} - Post-{Quantum} {Cryptography} - 7th {International} {Workshop}, {PQCrypto} 2016, {Fukuoka}, {Japan}, {February} 24-26, 2016, {Proceedings}
+Y1  - 2016
+SP  - 245--265
+AU  - Chillotti, Ilaria
+AU  - Gama, Nicolas
+AU  - Georgieva, Mariya
+AU  - Izabachène, Malika
+UR  - https://doi.org/10.1007/978-3-319-29360-8\_16
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-319-29360-8_16
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-568348014
+TI  - Verifiable {Mix}-{Nets} and {Distributed} {Decryption} for {Voting} from {Lattice}-{Based} {Assumptions} - Proceedings of the 2023 {ACM} {SIGSAC} {Conference} on {Computer} and {Communications} {Security}, {CCS} 2023, {Copenhagen}, {Denmark}, {November} 26-30, 2023
+Y1  - 2023
+SP  - 1467--1481
+AU  - Aranha, Diego F.
+AU  - Baum, Carsten
+AU  - Gjøsteen, Kristian
+AU  - Silde, Tjerand
+PB  - ACM
+DO  - 10.1145/3576915.3616683
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568348016
+TI  - Improved lattice-based mix-nets for electronic voting
+Y1  - 2023
+T2  - IET Inf. Secur.
+VL  - 17
+IS  - 1
+SP  - 18--34
+AU  - Farzaliyev, Valeh
+AU  - Willemson, Jan
+AU  - Kaasik, Jaan Kristjan
+UR  - https://doi.org/10.1049/ise2.12089
+DO  - 10.1049/ISE2.12089
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-568348021
+TI  - A {Verifiable} and {Practical} {Lattice}-{Based} {Decryption} {Mix} {Net} with {External} {Auditing} - Computer {Security} - {ESORICS} 2020 - 25th {European} {Symposium} on {Research} in {Computer} {Security}, {ESORICS} 2020, {Guildford}, {UK}, {September} 14-18, 2020, {Proceedings}, {Part} {II}
+Y1  - 2020
+SP  - 336--356
+AU  - Boyen, Xavier
+AU  - Haines, Thomas
+AU  - Müller, Johannes
+UR  - https://doi.org/10.1007/978-3-030-59013-0\_17
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-030-59013-0_17
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568348023
+TI  - Lattice {Based} {Mix} {Network} for {Location} {Privacy} in {Mobile} {System}
+Y1  - 2015
+T2  - Mob. Inf. Syst.
+VL  - 2015
+SP  - 963628:1--963628:9
+AU  - Singh, Kunwar
+AU  - Rangan, C. Pandu
+AU  - Banerjee, A. K.
+DO  - 10.1155/2015/963628
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568371562
+TI  - Helios: Web-based Open-Audit Voting
+Y1  - 2008
+T2  - USENIX Security Symposium
+AU  - Adida, Ben
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568371567
+TI  - SoK: Verifiability Notions for E-Voting Protocols
+Y1  - 2016
+T2  - IEEE Symposium on Security and Privacy
+AU  - Cortier, Véronique
+AU  - Galindo, David
+AU  - Küsters, Ralf
+AU  - Müller, Johannes
+AU  - Truderung, Tomasz
+DO  - 10.1109/SP.2016.52
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568371589
+TI  - vVote: A Verifiable Voting System
+Y1  - 2015
+T2  - ACM Transactions on Information and System Security
+AU  - Culnane, Chris
+AU  - Ryan, Peter Y. A.
+AU  - Schneider, Steve
+AU  - Teague, Vanessa
+DO  - 10.1145/2746338
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568371606
+TI  - STAR-Vote: A Secure, Transparent, Auditable, and Reliable Voting System
+Y1  - 2013
+AU  - Bell, Susan
+AU  - Benaloh, Josh
+AU  - Byrne, Michael D.
+AU  - DeBeauvoir, Dana
+AU  - Eakin, Bryce
+AU  - Fisher, Gail
+AU  - Kortum, Philip
+AU  - McBurnett, Neal
+AU  - Montoya, Julian
+AU  - Parker, Michelle
+AU  - Pereira, Olivier
+AU  - Stark, Philip B.
+AU  - Wallach, Dan S.
+AU  - Winn, Michael
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568371611
+TI  - Using Prêt à Voter in Victoria State Elections
+Y1  - 2012
+T2  - Conference on Electronic voting technology/workshop on trustworthy elections
+AU  - Burton, Craig
+AU  - Culnane, Chris
+AU  - Heather, James
+AU  - Peacock, Thea
+AU  - Ryan, Peter
+AU  - Schneider, Steve
+AU  - Teague, Vanessa
+AU  - Wen, Roland
+AU  - Xia, Zhe
+AU  - Srinivasan, Sriramkrishnan
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568371612
+TI  - Studying the Nedap/Groenendaal ES3B Voting Computer: A Computer Security Perspective
+Y1  - 2007
+T2  - USENIX Workshop on Accurate Electronic Voting Technology
+AU  - Gonggrijp, Rop
+AU  - Hengeveld, W.
+ER  -
+
+TY  - JOUR
+AN  - rayyan-568371613
+TI  - Scantegrity II: End-to-End Verifiability for Optical Scan Election Systems using Invisible Ink Confirmation Codes
+Y1  - 2008
+T2  - USENIX Workshop on Accurate Electronic Voting Technology
+AU  - Chaum, David
+AU  - Carback, Richard T
+AU  - Clark, Jeremy
+AU  - Essex, Aleks
+AU  - Popoveniuc, Stefan
+AU  - Rivest, R.
+AU  - Ryan, Peter
+AU  - Shen, Emily
+AU  - Sherman, Alan T.
+ER  -
+
+TY  - Book
+AN  - rayyan-569236618
+TI  - Electronic {Voting} - 10th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2025, {Nancy}, {France}, {October} 1-3, 2025, {Proceedings}
+Y1  - 2026
+VL  - 16028
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-032-05036-6
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236619
+TI  - {MERGE}: {Matching} {Electronic} {Results} with {Genuine} {Evidence}, for {Verifiable} {Voting} in {Person} at {Remote} {Locations} - Electronic {Voting} - 10th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2025, {Nancy}, {France}, {October} 1-3, 2025, {Proceedings}
+Y1  - 2025
+SP  - 1--16
+AU  - Adida, Ben
+AU  - Caron, John
+AU  - Mirzaei, Arash
+AU  - Teague, Vanessa
+UR  - https://doi.org/10.1007/978-3-032-05036-6\_1
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-032-05036-6_1
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236620
+TI  - {REACTIVE}: {Rethinking} {Effective} {Approaches} {Concerning} {Trustees} in {Verifiable} {Elections} - Electronic {Voting} - 10th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2025, {Nancy}, {France}, {October} 1-3, 2025, {Proceedings}
+Y1  - 2025
+SP  - 17--37
+AU  - Benaloh, Josh
+AU  - Naehrig, Michael
+AU  - Pereira, Olivier
+UR  - https://doi.org/10.1007/978-3-032-05036-6\_2
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-032-05036-6_2
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236621
+TI  - Revisiting {Silent} {Coercion} - Electronic {Voting} - 10th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2025, {Nancy}, {France}, {October} 1-3, 2025, {Proceedings}
+Y1  - 2025
+SP  - 38--54
+AU  - Chaum, David
+AU  - Carback, Richard
+AU  - Clark, Jeremy
+AU  - Liu, Chao
+AU  - Nejadgholi, Mahdi
+AU  - Preneel, Bart
+AU  - Sherman, Alan T.
+AU  - Yaksetig, Mario
+AU  - Yin, Zeyuan
+AU  - Zagórski, Filip
+AU  - Zhang, Bingsheng
+UR  - https://doi.org/10.1007/978-3-032-05036-6\_3
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-032-05036-6_3
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236622
+TI  - Threshold {Receipt}-{Free} {Voting} with {Server}-{Side} {Vote} {Validation} - Electronic {Voting} - 10th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2025, {Nancy}, {France}, {October} 1-3, 2025, {Proceedings}
+Y1  - 2025
+SP  - 55--72
+AU  - Doan, Thi Van Thao
+AU  - Pereira, Olivier
+AU  - Peters, Thomas
+UR  - https://doi.org/10.1007/978-3-032-05036-6\_4
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-032-05036-6_4
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236623
+TI  - End-{To}-{End} {Verifiable} {Internet} {Voting} with {Partially} {Private} {Bulletin} {Boards} - Electronic {Voting} - 10th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2025, {Nancy}, {France}, {October} 1-3, 2025, {Proceedings}
+Y1  - 2025
+SP  - 73--89
+AU  - Farzaliyev, Valeh
+AU  - Willemson, Jan
+UR  - https://doi.org/10.1007/978-3-032-05036-6\_5
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-032-05036-6_5
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236624
+TI  - Attack {Once}, {Compromise} {All}? {On} the {Scalability} of {Attacks} - Electronic {Voting} - 10th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2025, {Nancy}, {France}, {October} 1-3, 2025, {Proceedings}
+Y1  - 2025
+SP  - 90--106
+AU  - Hetzel, Eva
+AU  - Nemes, Marc
+AU  - Müller-Quade, Jörn
+UR  - https://doi.org/10.1007/978-3-032-05036-6\_6
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-032-05036-6_6
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236625
+TI  - Development and {Expert} {Evaluation} of an {Informative} {Video} {Concerning} {Verifiable} {Internet} {Voting} - Electronic {Voting} - 10th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2025, {Nancy}, {France}, {October} 1-3, 2025, {Proceedings}
+Y1  - 2025
+SP  - 107--123
+AU  - Hilt, Tobias
+AU  - Moser, Florian
+AU  - Matheis, Philipp
+AU  - Volkamer, Melanie
+UR  - https://doi.org/10.1007/978-3-032-05036-6\_7
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-032-05036-6_7
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236626
+TI  - How to {Implement} {Anywhere} {Voting}: {A} {Case} {Study} of {Brazil} - Electronic {Voting} - 10th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2025, {Nancy}, {France}, {October} 1-3, 2025, {Proceedings}
+Y1  - 2025
+SP  - 124--140
+AU  - Kimura, Leonardo T.
+AU  - Araújo, Roberto
+AU  - Jr, Marcos A. Simplício
+UR  - https://doi.org/10.1007/978-3-032-05036-6\_8
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-032-05036-6_8
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236627
+TI  - Credential {Attacks} in {Ontario}'s {Online} {Elections} - Electronic {Voting} - 10th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2025, {Nancy}, {France}, {October} 1-3, 2025, {Proceedings}
+Y1  - 2025
+SP  - 141--157
+AU  - Klassen, Eric
+AU  - Brunet, James
+AU  - Goodman, Nicole J.
+AU  - Essex, Aleksander
+UR  - https://doi.org/10.1007/978-3-032-05036-6\_9
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-032-05036-6_9
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236628
+TI  - Voting {Under} {Pressure}: {Perceptions} of {Counter}-{Strategies} in {Internet} {Voting} - Electronic {Voting} - 10th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2025, {Nancy}, {France}, {October} 1-3, 2025, {Proceedings}
+Y1  - 2025
+SP  - 158--174
+AU  - Nissen, Christina
+AU  - Hilt, Tobias
+AU  - Budurushi, Jurlind
+AU  - Volkamer, Melanie
+AU  - Kulyk, Oksana
+UR  - https://doi.org/10.1007/978-3-032-05036-6\_10
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-032-05036-6_10
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236629
+TI  - Dice, but {Don}'t {Slice}: {Optimizing} the {Efficiency} of {ONEAudit} - Electronic {Voting} - 10th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2025, {Nancy}, {France}, {October} 1-3, 2025, {Proceedings}
+Y1  - 2025
+SP  - 175--190
+AU  - Spertus, Jacob V.
+AU  - Glazer, Amanda K.
+AU  - Stark, Philip B.
+UR  - https://doi.org/10.1007/978-3-032-05036-6\_11
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-032-05036-6_11
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236630
+TI  - Re-voting {Under} {Surveillance}: {National} {eID} {Transaction} {Logs} as a {Threat} to {Coercion} {Resistance} in {Estonian} {Internet} {Voting} - Electronic {Voting} - 10th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2025, {Nancy}, {France}, {October} 1-3, 2025, {Proceedings}
+Y1  - 2025
+SP  - 191--207
+AU  - Treier, Tarvo
+UR  - https://doi.org/10.1007/978-3-032-05036-6\_12
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-032-05036-6_12
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236631
+TI  - Recommendations to {OSCE}/{ODIHR} (on {How} to {Give} {Better} {Recommendations} for {Internet} {Voting}) - Electronic {Voting} - 10th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2025, {Nancy}, {France}, {October} 1-3, 2025, {Proceedings}
+Y1  - 2025
+SP  - 208--223
+AU  - Willemson, Jan
+UR  - https://doi.org/10.1007/978-3-032-05036-6\_13
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-032-05036-6_13
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236633
+TI  - Belenios with {Cast}-as-{Intended}: {Towards} a {Usable} {Interface} - Electronic {Voting} - 9th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2024, {Tarragona}, {Spain}, {October} 2-4, 2024, {Proceedings}
+Y1  - 2024
+SP  - 1--19
+AU  - Cortier, Véronique
+AU  - Gaudry, Pierrick
+AU  - Goetschmann, Anselme
+AU  - Lemonnier, Sophie
+UR  - https://doi.org/10.1007/978-3-031-72244-8\_1
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-031-72244-8_1
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236634
+TI  - Threshold {Receipt}-{Free} {Single}-{Pass} {eVoting} - Electronic {Voting} - 9th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2024, {Tarragona}, {Spain}, {October} 2-4, 2024, {Proceedings}
+Y1  - 2024
+SP  - 20--36
+AU  - Doan, Thi Van Thao
+AU  - Pereira, Olivier
+AU  - Peters, Thomas
+UR  - https://doi.org/10.1007/978-3-031-72244-8\_2
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-031-72244-8_2
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236635
+TI  - Improving the {Computational} {Efficiency} of {Adaptive} {Audits} of {IRV} {Elections} - Electronic {Voting} - 9th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2024, {Tarragona}, {Spain}, {October} 2-4, 2024, {Proceedings}
+Y1  - 2024
+SP  - 37--53
+AU  - Ek, Alexander
+AU  - Blom, Michelle L.
+AU  - Stark, Philip B.
+AU  - Stuckey, Peter J.
+AU  - Vukcevic, Damjan
+UR  - https://doi.org/10.1007/978-3-031-72244-8\_3
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-031-72244-8_3
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236636
+TI  - A {Framework} for {Voters}' {Trust} {Repair} in {Internet} {Voting} - Electronic {Voting} - 9th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2024, {Tarragona}, {Spain}, {October} 2-4, 2024, {Proceedings}
+Y1  - 2024
+SP  - 54--71
+AU  - Fel, Leo
+UR  - https://doi.org/10.1007/978-3-031-72244-8\_4
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-031-72244-8_4
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236637
+TI  - Efficient {Cleansing} in {Coercion}-{Resistant} {Voting} - Electronic {Voting} - 9th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2024, {Tarragona}, {Spain}, {October} 2-4, 2024, {Proceedings}
+Y1  - 2024
+SP  - 72--88
+AU  - Giustolisi, Rosario
+AU  - Garjan, Maryam Sheikhi
+UR  - https://doi.org/10.1007/978-3-031-72244-8\_5
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-031-72244-8_5
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236638
+TI  - Absentee {Online} {Voters} in the {Northwest} {Territories}:{Attitudes} and {Impacts} on {Participation} - Electronic {Voting} - 9th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2024, {Tarragona}, {Spain}, {October} 2-4, 2024, {Proceedings}
+Y1  - 2024
+SP  - 89--106
+AU  - Goodman, Nicole J.
+AU  - Hayes, Helen A.
+AU  - Dunbar, Stephen
+UR  - https://doi.org/10.1007/978-3-031-72244-8\_6
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-031-72244-8_6
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236639
+TI  - {ZK}-{SNARKs} for {Ballot} {Validity}: {A} {Feasibility} {Study} - Electronic {Voting} - 9th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2024, {Tarragona}, {Spain}, {October} 2-4, 2024, {Proceedings}
+Y1  - 2024
+SP  - 107--123
+AU  - Huber, Nicolas
+AU  - Küsters, Ralf
+AU  - Liedtke, Julian
+AU  - Rausch, Daniel
+UR  - https://doi.org/10.1007/978-3-031-72244-8\_7
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-031-72244-8_7
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236640
+TI  - Direct and {Transparent} {Voter} {Verification} with {Everlasting} {Receipt}-{Freeness} - Electronic {Voting} - 9th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2024, {Tarragona}, {Spain}, {October} 2-4, 2024, {Proceedings}
+Y1  - 2024
+SP  - 124--140
+AU  - Mosaheb, Rafieh
+AU  - Rønne, Peter B.
+AU  - Ryan, Peter Y. A.
+AU  - Sarfaraz, Sara
+UR  - https://doi.org/10.1007/978-3-031-72244-8\_8
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-031-72244-8_8
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236641
+TI  - Expanding the {Toolbox}: {Coercion} and {Vote}-{Selling} at {Vote}-{Casting} {Revisited} - Electronic {Voting} - 9th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2024, {Tarragona}, {Spain}, {October} 2-4, 2024, {Proceedings}
+Y1  - 2024
+SP  - 141--157
+AU  - Rønne, Peter B.
+AU  - Finogina, Tamara
+AU  - Herranz, Javier
+UR  - https://doi.org/10.1007/978-3-031-72244-8\_9
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-031-72244-8_9
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236642
+TI  - Intelligo {Ut} {Confido}: {Understanding}, {Trust} and {User} {Experience} in {Verifiable} {Receipt}-{Free} {E}-{Voting} - Electronic {Voting} - 9th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2024, {Tarragona}, {Spain}, {October} 2-4, 2024, {Proceedings}
+Y1  - 2024
+SP  - 158--174
+AU  - Zollinger, Marie-Laure
+AU  - Rønne, Peter B.
+AU  - Schneider, Steve
+AU  - Ryan, Peter Y. A.
+AU  - Jamroga, Wojciech
+UR  - https://doi.org/10.1007/978-3-031-72244-8\_10
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-031-72244-8_10
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236644
+TI  - Investigating {Transparency} {Dimensions} for {Internet} {Voting} - Electronic {Voting}: 8th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2023, {Luxembourg} {City}, {Luxembourg}, {October} 3-6, 2023, {Proceedings}
+Y1  - 2023
+SP  - 1--17
+AU  - Agbesi, Samuel
+AU  - Budurushi, Jurlind
+AU  - Dalela, Asmita
+AU  - Kulyk, Oksana
+UR  - https://doi.org/10.1007/978-3-031-43756-4\_1
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-031-43756-4_1
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236645
+TI  - {OpenVoting}: {Recoverability} from {Failures} in {Dual} {Voting} - Electronic {Voting}: 8th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2023, {Luxembourg} {City}, {Luxembourg}, {October} 3-6, 2023, {Proceedings}
+Y1  - 2023
+SP  - 18--34
+AU  - Agrawal, Prashant
+AU  - Tomer, Kabir
+AU  - Nakarmi, Abhinav
+AU  - Jhanwar, Mahabir Prasad
+AU  - Sharma, Subodh Vishnu
+AU  - Banerjee, Subhashis
+UR  - https://doi.org/10.1007/978-3-031-43756-4\_2
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-031-43756-4_2
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236646
+TI  - Adaptively {Weighted} {Audits} of {Instant}-{Runoff} {Voting} {Elections}: {AWAIRE} - Electronic {Voting}: 8th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2023, {Luxembourg} {City}, {Luxembourg}, {October} 3-6, 2023, {Proceedings}
+Y1  - 2023
+SP  - 35--51
+AU  - Ek, Alexander
+AU  - Stark, Philip B.
+AU  - Stuckey, Peter J.
+AU  - Vukcevic, Damjan
+UR  - https://doi.org/10.1007/978-3-031-43756-4\_3
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-031-43756-4_3
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236647
+TI  - Online {Voting} in {Ontario} {Municipalities}: {A} {Standards}-{Based} {Review} - Electronic {Voting}: 8th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2023, {Luxembourg} {City}, {Luxembourg}, {October} 3-6, 2023, {Proceedings}
+Y1  - 2023
+SP  - 52--68
+AU  - Brunet, James
+AU  - Essex, Aleksander
+UR  - https://doi.org/10.1007/978-3-031-43756-4\_4
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-031-43756-4_4
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236648
+TI  - Coercion {Mitigation} for {Voting} {Systems} with {Trackers}: {A} {Selene} {Case} {Study} - Electronic {Voting}: 8th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2023, {Luxembourg} {City}, {Luxembourg}, {October} 3-6, 2023, {Proceedings}
+Y1  - 2023
+SP  - 69--86
+AU  - Gjøsteen, Kristian
+AU  - Haines, Thomas
+AU  - Solberg, Morten Rotvold
+UR  - https://doi.org/10.1007/978-3-031-43756-4\_5
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-031-43756-4_5
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236649
+TI  - Verifiability {Experiences} in {Ontario}'s 2022 {Online} {Elections} - Electronic {Voting}: 8th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2023, {Luxembourg} {City}, {Luxembourg}, {October} 3-6, 2023, {Proceedings}
+Y1  - 2023
+SP  - 87--105
+AU  - Goodman, Nicole J.
+AU  - Spycher-Krivonosova, Iuliia
+AU  - Essex, Aleksander
+AU  - Brunet, James
+UR  - https://doi.org/10.1007/978-3-031-43756-4\_6
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-031-43756-4_6
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236650
+TI  - Pretty {Good} {Strategies} for {Benaloh} {Challenge} - Electronic {Voting}: 8th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2023, {Luxembourg} {City}, {Luxembourg}, {October} 3-6, 2023, {Proceedings}
+Y1  - 2023
+SP  - 106--122
+AU  - Jamroga, Wojciech
+UR  - https://doi.org/10.1007/978-3-031-43756-4\_7
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-031-43756-4_7
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236651
+TI  - {CAISED}: {A} {Protocol} for {Cast}-as-{Intended} {Verifiability} with a {Second} {Device} - Electronic {Voting}: 8th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2023, {Luxembourg} {City}, {Luxembourg}, {October} 3-6, 2023, {Proceedings}
+Y1  - 2023
+SP  - 123--139
+AU  - Müller, Johannes
+AU  - Truderung, Tomasz
+UR  - https://doi.org/10.1007/978-3-031-43756-4\_8
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-031-43756-4_8
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236652
+TI  - Estimating {Carbon} {Footprint} of {Paper} and {Internet} {Voting} - Electronic {Voting}: 8th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2023, {Luxembourg} {City}, {Luxembourg}, {October} 3-6, 2023, {Proceedings}
+Y1  - 2023
+SP  - 140--155
+AU  - Willemson, Jan
+AU  - Krips, Kristjan
+UR  - https://doi.org/10.1007/978-3-031-43756-4\_9
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-031-43756-4_9
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236654
+TI  - An {Analysis} of the {Security} and {Privacy} {Issues} of the {Neovote} {Online} {Voting} {System} - Electronic {Voting} - 7th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2022, {Bregenz}, {Austria}, {October} 4-7, 2022, {Proceedings}
+Y1  - 2022
+SP  - 1--18
+AU  - Blanchard, Enka
+AU  - Gallais, Antoine
+AU  - Leblond, Emmanuel
+AU  - Sidhoum-Rahal, Djohar
+AU  - Walter, Juliette
+UR  - https://doi.org/10.1007/978-3-031-15911-4\_1
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-031-15911-4_1
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236655
+TI  - Time, {Privacy}, {Robustness}, {Accuracy}: {Trade}-{Offs} for the {Open} {Vote} {Network} {Protocol} - Electronic {Voting} - 7th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2022, {Bregenz}, {Austria}, {October} 4-7, 2022, {Proceedings}
+Y1  - 2022
+SP  - 19--35
+AU  - Orche, Fatima-Ezzahra El
+AU  - Géraud-Stewart, Rémi
+AU  - Rønne, Peter B.
+AU  - Bana, Gergei
+AU  - Naccache, David
+AU  - Ryan, Peter Y. A.
+AU  - Biroli, Marco
+AU  - Dervishi, Megi
+AU  - Waltsburger, Hugo
+UR  - https://doi.org/10.1007/978-3-031-15911-4\_2
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-031-15911-4_2
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236656
+TI  - Review {Your} {Choices}: {When} {Confirmation} {Pages} {Break} {Ballot} {Secrecy} in {Online} {Elections} - Electronic {Voting} - 7th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2022, {Bregenz}, {Austria}, {October} 4-7, 2022, {Proceedings}
+Y1  - 2022
+SP  - 36--52
+AU  - Brunet, James
+AU  - Pananos, Athanasios Demetri
+AU  - Essex, Aleksander
+UR  - https://doi.org/10.1007/978-3-031-15911-4\_3
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-031-15911-4_3
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236657
+TI  - Running the {Race}: {A} {Swiss} {Voting} {Story} - Electronic {Voting} - 7th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2022, {Bregenz}, {Austria}, {October} 4-7, 2022, {Proceedings}
+Y1  - 2022
+SP  - 53--69
+AU  - Haines, Thomas
+AU  - Pereira, Olivier
+AU  - Teague, Vanessa
+UR  - https://doi.org/10.1007/978-3-031-15911-4\_4
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-031-15911-4_4
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236658
+TI  - The {Effect} of {Exogenous} {Shocks} on the {Administration} of {Online} {Voting}: {Evidence} from {Ontario}, {Canada} - Electronic {Voting} - 7th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2022, {Bregenz}, {Austria}, {October} 4-7, 2022, {Proceedings}
+Y1  - 2022
+SP  - 70--89
+AU  - Hayes, Helen A.
+AU  - Goodman, Nicole J.
+AU  - McGregor, R. Michael
+AU  - Spicer, Zachary
+AU  - Pruysers, Scott
+UR  - https://doi.org/10.1007/978-3-031-15911-4\_5
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-031-15911-4_5
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236659
+TI  - The {Council} of {Europe}'s {CM}/{Rec}(2017)5 on e-voting and {Secret} {Suffrage}: {Time} for yet {Another} {Update}? - Electronic {Voting} - 7th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2022, {Bregenz}, {Austria}, {October} 4-7, 2022, {Proceedings}
+Y1  - 2022
+SP  - 90--105
+AU  - Rodríguez-Pérez, Adrià
+UR  - https://doi.org/10.1007/978-3-031-15911-4\_6
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-031-15911-4_6
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236660
+TI  - Sweeter than {SUITE}: {Supermartingale} {Stratified} {Union}-{Intersection} {Tests} of {Elections} - Electronic {Voting} - 7th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2022, {Bregenz}, {Austria}, {October} 4-7, 2022, {Proceedings}
+Y1  - 2022
+SP  - 106--121
+AU  - Spertus, Jacob V.
+AU  - Stark, Philip B.
+UR  - https://doi.org/10.1007/978-3-031-15911-4\_7
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-031-15911-4_7
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236661
+TI  - They {May} {Look} and {Look}, {Yet} {Not} {See}: {BMDs} {Cannot} be {Tested} {Adequately} - Electronic {Voting} - 7th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2022, {Bregenz}, {Austria}, {October} 4-7, 2022, {Proceedings}
+Y1  - 2022
+SP  - 122--138
+AU  - Stark, Philip B.
+AU  - Xie, Ran
+UR  - https://doi.org/10.1007/978-3-031-15911-4\_8
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-031-15911-4_8
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236662
+TI  - Individual {Verifiability} with {Return} {Codes}: {Manipulation} {Detection} {Efficacy} - Electronic {Voting} - 7th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2022, {Bregenz}, {Austria}, {October} 4-7, 2022, {Proceedings}
+Y1  - 2022
+SP  - 139--156
+AU  - Thürwächter, Paul Tim
+AU  - Volkamer, Melanie
+AU  - Kulyk, Oksana
+UR  - https://doi.org/10.1007/978-3-031-15911-4\_9
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-031-15911-4_9
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236663
+TI  - Logic and {Accuracy} {Testing}: {A} {Fifty}-{State} {Review} - Electronic {Voting} - 7th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2022, {Bregenz}, {Austria}, {October} 4-7, 2022, {Proceedings}
+Y1  - 2022
+SP  - 157--184
+AU  - Walker, Josiah
+AU  - Bajaj, Nakul
+AU  - Crimmins, Braden L.
+AU  - Halderman, J. Alex
+UR  - https://doi.org/10.1007/978-3-031-15911-4\_10
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-031-15911-4_10
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236665
+TI  - Provably {Improving} {Election} {Verifiability} in {Belenios} - Electronic {Voting} - 6th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2021, {Virtual} {Event}, {October} 5-8, 2021, {Proceedings}
+Y1  - 2021
+SP  - 1--16
+AU  - Baloglu, Sevdenur
+AU  - Bursuc, Sergiu
+AU  - Mauw, Sjouke
+AU  - Pang, Jun
+UR  - https://doi.org/10.1007/978-3-030-86942-7\_1
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-030-86942-7_1
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236666
+TI  - Improving the {Accuracy} of {Ballot} {Scanners} {Using} {Supervised} {Learning} - Electronic {Voting} - 6th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2021, {Virtual} {Event}, {October} 5-8, 2021, {Proceedings}
+Y1  - 2021
+SP  - 17--32
+AU  - Barretto, Sameer
+AU  - Chown, William
+AU  - Meyer, David
+AU  - Soni, Aditya
+AU  - Tata, Atreya
+AU  - Halderman, J. Alex
+UR  - https://doi.org/10.1007/978-3-030-86942-7\_2
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-030-86942-7_2
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236667
+TI  - {STROBE}-{Voting}: {Send} {Two}, {Receive} {One} {Ballot} {Encoding} - Electronic {Voting} - 6th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2021, {Virtual} {Event}, {October} 5-8, 2021, {Proceedings}
+Y1  - 2021
+SP  - 33--46
+AU  - Benaloh, Josh
+UR  - https://doi.org/10.1007/978-3-030-86942-7\_3
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-030-86942-7_3
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236668
+TI  - Assertion-{Based} {Approaches} to {Auditing} {Complex} {Elections}, with {Application} to {Party}-{List} {Proportional} {Elections} - Electronic {Voting} - 6th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2021, {Virtual} {Event}, {October} 5-8, 2021, {Proceedings}
+Y1  - 2021
+SP  - 47--62
+AU  - Blom, Michelle L.
+AU  - Budurushi, Jurlind
+AU  - Rivest, Ronald L.
+AU  - Stark, Philip B.
+AU  - Stuckey, Peter J.
+AU  - Teague, Vanessa
+AU  - Vukcevic, Damjan
+UR  - https://doi.org/10.1007/978-3-030-86942-7\_4
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-030-86942-7_4
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236669
+TI  - Cyber {Awareness} {Training} for {Election} {Staff} {Using} {Constructive} {Alignment} - Electronic {Voting} - 6th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2021, {Virtual} {Event}, {October} 5-8, 2021, {Proceedings}
+Y1  - 2021
+SP  - 63--74
+AU  - Chanussot, Thomas
+AU  - Schürmann, Carsten
+UR  - https://doi.org/10.1007/978-3-030-86942-7\_5
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-030-86942-7_5
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236670
+TI  - Party {Cues} and {Trust} in {Remote} {Internet} {Voting}: {Data} from {Estonia} 2005-2019 - Electronic {Voting} - 6th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2021, {Virtual} {Event}, {October} 5-8, 2021, {Proceedings}
+Y1  - 2021
+SP  - 75--90
+AU  - Ehin, Piret
+AU  - Solvak, Mihkel
+UR  - https://doi.org/10.1007/978-3-030-86942-7\_6
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-030-86942-7_6
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236671
+TI  - To i-vote or {Not} to i-vote: {Drivers} and {Barriers} to the {Implementation} of {Internet} {Voting} - Electronic {Voting} - 6th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2021, {Virtual} {Event}, {October} 5-8, 2021, {Proceedings}
+Y1  - 2021
+SP  - 91--105
+AU  - Licht, Nathan
+AU  - Duenas-Cid, David
+AU  - Krivonosova, Iuliia
+AU  - Krimmer, Robert
+UR  - https://doi.org/10.1007/978-3-030-86942-7\_7
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-030-86942-7_7
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236672
+TI  - Who {Was} that {Masked} {Voter}? {The} {Tally} {Won}'t {Tell}! - Electronic {Voting} - 6th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2021, {Virtual} {Event}, {October} 5-8, 2021, {Proceedings}
+Y1  - 2021
+SP  - 106--123
+AU  - Ryan, Peter Y. A.
+AU  - Roenne, Peter B.
+AU  - Ostrev, Dimiter
+AU  - Orche, Fatima-Ezzahra El
+AU  - Soroush, Najmeh
+AU  - Stark, Philip B.
+UR  - https://doi.org/10.1007/978-3-030-86942-7\_8
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-030-86942-7_8
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236673
+TI  - {RiLACS}: {Risk} {Limiting} {Audits} via {Confidence} {Sequences} - Electronic {Voting} - 6th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2021, {Virtual} {Event}, {October} 5-8, 2021, {Proceedings}
+Y1  - 2021
+SP  - 124--139
+AU  - Waudby-Smith, Ian
+AU  - Stark, Philip B.
+AU  - Ramdas, Aaditya
+UR  - https://doi.org/10.1007/978-3-030-86942-7\_9
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-030-86942-7_9
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236674
+TI  - Vote {Secrecy} and {Voter} {Feedback} in {Remote} {Voting} - {Can} {We} {Have} {Both}? - Electronic {Voting} - 6th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2021, {Virtual} {Event}, {October} 5-8, 2021, {Proceedings}
+Y1  - 2021
+SP  - 140--154
+AU  - Koitmäe, Arne
+AU  - Willemson, Jan
+AU  - Vinkel, Priit
+UR  - https://doi.org/10.1007/978-3-030-86942-7\_10
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-030-86942-7_10
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236675
+TI  - "{Just} for the {Sake} of {Transparency}": {Exploring} {Voter} {Mental} {Models} of {Verifiability} - Electronic {Voting} - 6th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2021, {Virtual} {Event}, {October} 5-8, 2021, {Proceedings}
+Y1  - 2021
+SP  - 155--170
+AU  - Zollinger, Marie-Laure
+AU  - Estaji, Ehsan
+AU  - Ryan, Peter Y. A.
+AU  - Marky, Karola
+UR  - https://doi.org/10.1007/978-3-030-86942-7\_11
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-030-86942-7_11
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236677
+TI  - Shifting the {Balance}-of-{Power} in {STV} {Elections} - Electronic {Voting} - 5th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2020, {Bregenz}, {Austria}, {October} 6-9, 2020, {Proceedings}
+Y1  - 2020
+SP  - 1--18
+AU  - Blom, Michelle L.
+AU  - Conway, Andrew
+AU  - Stuckey, Peter J.
+AU  - Teague, Vanessa J.
+UR  - https://doi.org/10.1007/978-3-030-60347-2\_1
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-030-60347-2_1
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236678
+TI  - Random {Errors} {Are} {Not} {Necessarily} {Politically} {Neutral} - Electronic {Voting} - 5th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2020, {Bregenz}, {Austria}, {October} 6-9, 2020, {Proceedings}
+Y1  - 2020
+SP  - 19--35
+AU  - Blom, Michelle L.
+AU  - Conway, Andrew
+AU  - Stuckey, Peter J.
+AU  - Teague, Vanessa J.
+AU  - Vukcevic, Damjan
+UR  - https://doi.org/10.1007/978-3-030-60347-2\_2
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-030-60347-2_2
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236679
+TI  - Tripped at the {Finishing} {Line}: {The} Åland {Islands} {Internet} {Voting} {Project} - Electronic {Voting} - 5th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2020, {Bregenz}, {Austria}, {October} 6-9, 2020, {Proceedings}
+Y1  - 2020
+SP  - 36--49
+AU  - Duenas-Cid, David
+AU  - Krivonosova, Iuliia
+AU  - Serrano-Iova, Radu-Antonio
+AU  - Freire, Marlon
+AU  - Krimmer, Robert
+UR  - https://doi.org/10.1007/978-3-030-60347-2\_3
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-030-60347-2_3
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236680
+TI  - Revisiting {Practical} and {Usable} {Coercion}-{Resistant} {Remote} {E}-{Voting} - Electronic {Voting} - 5th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2020, {Bregenz}, {Austria}, {October} 6-9, 2020, {Proceedings}
+Y1  - 2020
+SP  - 50--66
+AU  - Estaji, Ehsan
+AU  - Haines, Thomas
+AU  - Gjøsteen, Kristian
+AU  - Rønne, Peter B.
+AU  - Ryan, Peter Y. A.
+AU  - Soroush, Najmeh
+UR  - https://doi.org/10.1007/978-3-030-60347-2\_4
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-030-60347-2_4
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236681
+TI  - Privacy-{Preserving} {Dispute} {Resolution} in the {Improved} {Bingo} {Voting} - Electronic {Voting} - 5th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2020, {Bregenz}, {Austria}, {October} 6-9, 2020, {Proceedings}
+Y1  - 2020
+SP  - 67--83
+AU  - Giustolisi, Rosario
+AU  - Bruni, Alessandro
+UR  - https://doi.org/10.1007/978-3-030-60347-2\_5
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-030-60347-2_5
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236682
+TI  - Bayesian {Audits} {Are} {Average} {But} {Risk}-{Limiting} {Audits} are {Above} {Average} - Electronic {Voting} - 5th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2020, {Bregenz}, {Austria}, {October} 6-9, 2020, {Proceedings}
+Y1  - 2020
+SP  - 84--94
+AU  - Glazer, Amanda K.
+AU  - Spertus, Jacob V.
+AU  - Stark, Philip B.
+UR  - https://doi.org/10.1007/978-3-030-60347-2\_6
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-030-60347-2_6
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236683
+TI  - {CHVote}: {Sixteen} {Best} {Practices} and {Lessons} {Learned} - Electronic {Voting} - 5th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2020, {Bregenz}, {Austria}, {October} 6-9, 2020, {Proceedings}
+Y1  - 2020
+SP  - 95--111
+AU  - Haenni, Rolf
+AU  - Dubuis, Eric
+AU  - Koenig, Reto E.
+AU  - Locher, Philipp
+UR  - https://doi.org/10.1007/978-3-030-60347-2\_7
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-030-60347-2_7
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236684
+TI  - A {Unified} {Evaluation} of {Two}-{Candidate} {Ballot}-{Polling} {Election} {Auditing} {Methods} - Electronic {Voting} - 5th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2020, {Bregenz}, {Austria}, {October} 6-9, 2020, {Proceedings}
+Y1  - 2020
+SP  - 112--128
+AU  - Huang, Zhuoqun
+AU  - Rivest, Ronald L.
+AU  - Stark, Philip B.
+AU  - Teague, Vanessa J.
+AU  - Vukcevic, Damjan
+UR  - https://doi.org/10.1007/978-3-030-60347-2\_8
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-030-60347-2_8
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236685
+TI  - Towards {Model} {Checking} of {Voting} {Protocols} in {Uppaal} - Electronic {Voting} - 5th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2020, {Bregenz}, {Austria}, {October} 6-9, 2020, {Proceedings}
+Y1  - 2020
+SP  - 129--146
+AU  - Jamroga, Wojciech
+AU  - Kim, Yan
+AU  - Kurpiewski, Damian
+AU  - Ryan, Peter Y. A.
+UR  - https://doi.org/10.1007/978-3-030-60347-2\_9
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-030-60347-2_9
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236686
+TI  - E-{Voting} {System} {Evaluation} {Based} on the {Council} of {Europe} {Recommendations}: {nVotes} - Electronic {Voting} - 5th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2020, {Bregenz}, {Austria}, {October} 6-9, 2020, {Proceedings}
+Y1  - 2020
+SP  - 147--166
+AU  - Blanco, David Yeregui Marcos del
+AU  - Duenas-Cid, David
+AU  - Alaiz-Moretón, Héctor
+UR  - https://doi.org/10.1007/978-3-030-60347-2\_10
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-030-60347-2_10
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236687
+TI  - My {Vote}, {My} ({Personal}) {Data}: {Remote} {Electronic} {Voting} and the {General} {Data} {Protection} {Regulation} - Electronic {Voting} - 5th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2020, {Bregenz}, {Austria}, {October} 6-9, 2020, {Proceedings}
+Y1  - 2020
+SP  - 167--182
+AU  - Rodríguez-Pérez, Adrià
+UR  - https://doi.org/10.1007/978-3-030-60347-2\_11
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-030-60347-2_11
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236688
+TI  - The {Oxymoron} of the {Internet} {Voting} in {Illiberal} and {Hybrid} {Political} {Contexts} - Electronic {Voting} - 5th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2020, {Bregenz}, {Austria}, {October} 6-9, 2020, {Proceedings}
+Y1  - 2020
+SP  - 183--195
+AU  - Romanov, Bogdan
+AU  - Kabanov, Yury
+UR  - https://doi.org/10.1007/978-3-030-60347-2\_12
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-030-60347-2_12
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236689
+TI  - Effective {Cybersecurity} {Awareness} {Training} for {Election} {Officials} - Electronic {Voting} - 5th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2020, {Bregenz}, {Austria}, {October} 6-9, 2020, {Proceedings}
+Y1  - 2020
+SP  - 196--212
+AU  - Schürmann, Carsten
+AU  - Jensen, Lisa Hartmann
+AU  - Sigbjörnsdóttir, Rósa María
+UR  - https://doi.org/10.1007/978-3-030-60347-2\_13
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-030-60347-2_13
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236690
+TI  - Does {Vote} {Verification} {Work}: {Usage} and {Impact} of {Confidence} {Building} {Technology} in {Internet} {Voting} - Electronic {Voting} - 5th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2020, {Bregenz}, {Austria}, {October} 6-9, 2020, {Proceedings}
+Y1  - 2020
+SP  - 213--228
+AU  - Solvak, Mihkel
+UR  - https://doi.org/10.1007/978-3-030-60347-2\_14
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-030-60347-2_14
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236692
+TI  - E-{Voting} - {An} {Overview} of the {Development} in the {Past} 15 {Years} and {Current} {Discussions} - Electronic {Voting} - 4th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2019, {Bregenz}, {Austria}, {October} 1-4, 2019, {Proceedings}
+Y1  - 2019
+SP  - 1--13
+AU  - Krimmer, Robert
+AU  - Volkamer, Melanie
+AU  - Duenas-Cid, David
+UR  - https://doi.org/10.1007/978-3-030-30625-0\_1
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-030-30625-0_1
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236693
+TI  - {UnclearBallot}: {Automated} {Ballot} {Image} {Manipulation} - Electronic {Voting} - 4th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2019, {Bregenz}, {Austria}, {October} 1-4, 2019, {Proceedings}
+Y1  - 2019
+SP  - 14--31
+AU  - Bernhard, Matthew
+AU  - Kandula, Kartikeya
+AU  - Wink, Jeremy
+AU  - Halderman, J. Alex
+UR  - https://doi.org/10.1007/978-3-030-30625-0\_2
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-030-30625-0_2
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236694
+TI  - Election {Manipulation} with {Partial} {Information} - Electronic {Voting} - 4th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2019, {Bregenz}, {Austria}, {October} 1-4, 2019, {Proceedings}
+Y1  - 2019
+SP  - 32--49
+AU  - Blom, Michelle L.
+AU  - Stuckey, Peter J.
+AU  - Teague, Vanessa J.
+UR  - https://doi.org/10.1007/978-3-030-30625-0\_3
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-030-30625-0_3
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236695
+TI  - Online {Voting} in a {First} {Nation} in {Canada}: {Implications} for {Participation} and {Governance} - Electronic {Voting} - 4th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2019, {Bregenz}, {Austria}, {October} 1-4, 2019, {Proceedings}
+Y1  - 2019
+SP  - 50--66
+AU  - Budd, Brian
+AU  - Gabel, Chelsea
+AU  - Goodman, Nicole J.
+UR  - https://doi.org/10.1007/978-3-030-30625-0\_4
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-030-30625-0_4
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236696
+TI  - Online {Voting} in {Ontario} {Municipal} {Elections}: {A} {Conflict} of {Legal} {Principles} and {Technology}? - Electronic {Voting} - 4th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2019, {Bregenz}, {Austria}, {October} 1-4, 2019, {Proceedings}
+Y1  - 2019
+SP  - 67--82
+AU  - Cardillo, Anthony
+AU  - Akinyokun, Nicholas
+AU  - Essex, Aleksander
+UR  - https://doi.org/10.1007/978-3-030-30625-0\_5
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-030-30625-0_5
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236697
+TI  - The {Swiss} {Post}/{Scytl} {Transparency} {Exercise} and {Its} {Possible} {Impact} on {Internet} {Voting} {Regulation} - Electronic {Voting} - 4th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2019, {Bregenz}, {Austria}, {October} 1-4, 2019, {Proceedings}
+Y1  - 2019
+SP  - 83--99
+AU  - Driza-Maurer, Ardita
+UR  - https://doi.org/10.1007/978-3-030-30625-0\_6
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-030-30625-0_6
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236698
+TI  - How do the {Swiss} {Perceive} {Electronic} {Voting}? {Social} {Insights} from an {Exploratory} {Qualitative} {Research} - Electronic {Voting} - 4th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2019, {Bregenz}, {Austria}, {October} 1-4, 2019, {Proceedings}
+Y1  - 2019
+SP  - 100--115
+AU  - Fragnière, Emmanuel
+AU  - Grèzes, Sandra
+AU  - Ramseyer, Randolf
+UR  - https://doi.org/10.1007/978-3-030-30625-0\_7
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-030-30625-0_7
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236699
+TI  - Improvements in {Everlasting} {Privacy}: {Efficient} and {Secure} {Zero} {Knowledge} {Proofs} - Electronic {Voting} - 4th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2019, {Bregenz}, {Austria}, {October} 1-4, 2019, {Proceedings}
+Y1  - 2019
+SP  - 116--133
+AU  - Haines, Thomas
+AU  - Gritti, Clémentine
+UR  - https://doi.org/10.1007/978-3-030-30625-0\_8
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-030-30625-0_8
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236700
+TI  - The {Swiss} {Postal} {Voting} {Process} and {Its} {System} and {Security} {Analysis} - Electronic {Voting} - 4th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2019, {Bregenz}, {Austria}, {October} 1-4, 2019, {Proceedings}
+Y1  - 2019
+SP  - 134--149
+AU  - Killer, Christian
+AU  - Stiller, Burkhard
+UR  - https://doi.org/10.1007/978-3-030-30625-0\_9
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-030-30625-0_9
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236702
+TI  - Election {Integrity} and {Electronic} {Voting} {Machines} in 2018 {Georgia}, {USA} - Electronic {Voting} - 4th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2019, {Bregenz}, {Austria}, {October} 1-4, 2019, {Proceedings}
+Y1  - 2019
+SP  - 166--182
+AU  - Ottoboni, Kellie
+AU  - Stark, Philip B.
+UR  - https://doi.org/10.1007/978-3-030-30625-0\_11
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-030-30625-0_11
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236704
+TI  - Technical and {Socio}-{Technical} {Attacks} on the {Danish} {Party} {Endorsement} {System} - Electronic {Voting} - 4th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2019, {Bregenz}, {Austria}, {October} 1-4, 2019, {Proceedings}
+Y1  - 2019
+SP  - 200--215
+AU  - Schürmann, Carsten
+AU  - Bruni, Alessandro
+UR  - https://doi.org/10.1007/978-3-030-30625-0\_13
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-030-30625-0_13
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236705
+TI  - On {Practical} {Aspects} of {Coercion}-{Resistant} {Remote} {Voting} {Systems} - Electronic {Voting} - 4th {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2019, {Bregenz}, {Austria}, {October} 1-4, 2019, {Proceedings}
+Y1  - 2019
+SP  - 216--232
+AU  - Krips, Kristjan
+AU  - Willemson, Jan
+UR  - https://doi.org/10.1007/978-3-030-30625-0\_14
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-030-30625-0_14
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236707
+TI  - Computing the {Margin} of {Victory} in {Preferential} {Parliamentary} {Elections} - Electronic {Voting} - {Third} {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2018, {Bregenz}, {Austria}, {October} 2-5, 2018, {Proceedings}
+Y1  - 2018
+SP  - 1--16
+AU  - Blom, Michelle L.
+AU  - Stuckey, Peter J.
+AU  - Teague, Vanessa J.
+UR  - https://doi.org/10.1007/978-3-030-00419-4\_1
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-030-00419-4_1
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236708
+TI  - Ballot-{Polling} {Risk} {Limiting} {Audits} for {IRV} {Elections} - Electronic {Voting} - {Third} {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2018, {Bregenz}, {Austria}, {October} 2-5, 2018, {Proceedings}
+Y1  - 2018
+SP  - 17--34
+AU  - Blom, Michelle L.
+AU  - Stuckey, Peter J.
+AU  - Teague, Vanessa J.
+UR  - https://doi.org/10.1007/978-3-030-00419-4\_2
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-030-00419-4_2
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236709
+TI  - The {Threat} of {SSL}/{TLS} {Stripping} to {Online} {Voting} - Electronic {Voting} - {Third} {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2018, {Bregenz}, {Austria}, {October} 2-5, 2018, {Proceedings}
+Y1  - 2018
+SP  - 35--50
+AU  - Cardillo, Anthony
+AU  - Essex, Aleksander
+UR  - https://doi.org/10.1007/978-3-030-00419-4\_3
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-030-00419-4_3
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236710
+TI  - Modular {Formalisation} and {Verification} of {STV} {Algorithms} - Electronic {Voting} - {Third} {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2018, {Bregenz}, {Austria}, {October} 2-5, 2018, {Proceedings}
+Y1  - 2018
+SP  - 51--66
+AU  - Ghale, Milad K.
+AU  - Goré, Rajeev
+AU  - Pattinson, Dirk
+AU  - Tiwari, Mukesh
+UR  - https://doi.org/10.1007/978-3-030-00419-4\_4
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-030-00419-4_4
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236711
+TI  - Online {Voting} in {Indigenous} {Communities}: {Lessons} from {Canada} - Electronic {Voting} - {Third} {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2018, {Bregenz}, {Austria}, {October} 2-5, 2018, {Proceedings}
+Y1  - 2018
+SP  - 67--83
+AU  - Goodman, Nicole J.
+AU  - Gabel, Chelsea
+AU  - Budd, Brian
+UR  - https://doi.org/10.1007/978-3-030-00419-4\_5
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-030-00419-4_5
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236712
+TI  - Process {Models} for {Universally} {Verifiable} {Elections} - Electronic {Voting} - {Third} {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2018, {Bregenz}, {Austria}, {October} 2-5, 2018, {Proceedings}
+Y1  - 2018
+SP  - 84--99
+AU  - Haenni, Rolf
+AU  - Dubuis, Eric
+AU  - Koenig, Reto E.
+AU  - Locher, Philipp
+UR  - https://doi.org/10.1007/978-3-030-00419-4\_6
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-030-00419-4_6
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236713
+TI  - Model {Checking} the {SELENE} {E}-{Voting} {Protocol} in {Multi}-agent {Logics} - Electronic {Voting} - {Third} {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2018, {Bregenz}, {Austria}, {October} 2-5, 2018, {Proceedings}
+Y1  - 2018
+SP  - 100--116
+AU  - Jamroga, Wojciech
+AU  - Knapik, Michal
+AU  - Kurpiewski, Damian
+UR  - https://doi.org/10.1007/978-3-030-00419-4\_7
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-030-00419-4_7
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236714
+TI  - How {Much} {Does} an e-{Vote} {Cost}? {Cost} {Comparison} per {Vote} in {Multichannel} {Elections} in {Estonia} - Electronic {Voting} - {Third} {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2018, {Bregenz}, {Austria}, {October} 2-5, 2018, {Proceedings}
+Y1  - 2018
+SP  - 117--131
+AU  - Krimmer, Robert
+AU  - Duenas-Cid, David
+AU  - Krivonosova, Iuliia
+AU  - Vinkel, Priit
+AU  - Koitmae, Arne
+UR  - https://doi.org/10.1007/978-3-030-00419-4\_8
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-030-00419-4_8
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236715
+TI  - Implementing an {Audio} {Side} {Channel} for {Paper} {Voting} - Electronic {Voting} - {Third} {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2018, {Bregenz}, {Austria}, {October} 2-5, 2018, {Proceedings}
+Y1  - 2018
+SP  - 132--145
+AU  - Krips, Kristjan
+AU  - Willemson, Jan
+AU  - Värv, Sebastian
+UR  - https://doi.org/10.1007/978-3-030-00419-4\_9
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-030-00419-4_9
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236716
+TI  - The {E}-voting {Readiness} {Index} and the {Netherlands} - Electronic {Voting} - {Third} {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2018, {Bregenz}, {Austria}, {October} 2-5, 2018, {Proceedings}
+Y1  - 2018
+SP  - 146--159
+AU  - Loeber, Leontine
+UR  - https://doi.org/10.1007/978-3-030-00419-4\_10
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-030-00419-4_10
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236717
+TI  - Winning the {Election}, but {Losing} the {Litigation}: {A} {Prognosis} of {Nigerian} {Judicial} {Attitudes} {Toward} {Evidence} {Produced} from '{E}-{Accreditation} {Machines}' - Electronic {Voting} - {Third} {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2018, {Bregenz}, {Austria}, {Octob...
+Y1  - 2018
+SP  - 160--173
+AU  - Omosele, Felix Oludare
+UR  - https://doi.org/10.1007/978-3-030-00419-4\_11
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-030-00419-4_11
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236718
+TI  - Risk-{Limiting} {Audits} by {Stratified} {Union}-{Intersection} {Tests} of {Elections} ({SUITE}) - Electronic {Voting} - {Third} {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2018, {Bregenz}, {Austria}, {October} 2-5, 2018, {Proceedings}
+Y1  - 2018
+SP  - 174--188
+AU  - Ottoboni, Kellie
+AU  - Stark, Philip B.
+AU  - Lindeman, Mark
+AU  - McBurnett, Neal
+UR  - https://doi.org/10.1007/978-3-030-00419-4\_12
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-030-00419-4_12
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236719
+TI  - Rounding {Considered} {Harmful} - Electronic {Voting} - {Third} {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2018, {Bregenz}, {Austria}, {October} 2-5, 2018, {Proceedings}
+Y1  - 2018
+SP  - 189--202
+AU  - Schürmann, Carsten
+UR  - https://doi.org/10.1007/978-3-030-00419-4\_13
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-030-00419-4_13
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236721
+TI  - Election {Security} and {Economics}: {It}'s {All} {About} {Eve} - Electronic {Voting} - {Second} {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2017, {Bregenz}, {Austria}, {October} 24-27, 2017, {Proceedings}
+Y1  - 2017
+SP  - 1--20
+AU  - Basin, David A.
+AU  - Gersbach, Hans
+AU  - Mamageishvili, Akaki
+AU  - Schmid, Lara
+AU  - Tejada, Oriol
+UR  - https://doi.org/10.1007/978-3-319-68687-5\_1
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-319-68687-5_1
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236722
+TI  - Cryptographic {Security} {Analysis} of {E}-voting {Systems}: {Achievements}, {Misconceptions}, and {Limitations} - Electronic {Voting} - {Second} {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2017, {Bregenz}, {Austria}, {October} 24-27, 2017, {Proceedings}
+Y1  - 2017
+SP  - 21--41
+AU  - Küsters, Ralf
+AU  - Müller, Johannes
+UR  - https://doi.org/10.1007/978-3-319-68687-5\_2
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-319-68687-5_2
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236723
+TI  - Voting in {E}-{Participation}: {A} {Set} of {Requirements} to {Support} {Accountability} and {Trust} by {Electoral} {Committees} - Electronic {Voting} - {Second} {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2017, {Bregenz}, {Austria}, {October} 24-27, 2017, {Proceedings}
+Y1  - 2017
+SP  - 42--56
+AU  - Parycek, Peter
+AU  - Sachs, Michael
+AU  - Virkar, Shefali
+AU  - Krimmer, Robert
+UR  - https://doi.org/10.1007/978-3-319-68687-5\_3
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-319-68687-5_3
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236725
+TI  - No {More} {Excuses}: {Automated} {Synthesis} of {Practical} and {Verifiable} {Vote}-{Counting} {Programs} for {Complex} {Voting} {Schemes} - Electronic {Voting} - {Second} {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2017, {Bregenz}, {Austria}, {October} 24-27, 2017, {Proceedings}
+Y1  - 2017
+SP  - 66--83
+AU  - Moses, Lyria Bennett
+AU  - Goré, Rajeev
+AU  - Levy, Ron
+AU  - Pattinson, Dirk
+AU  - Tiwari, Mukesh
+UR  - https://doi.org/10.1007/978-3-319-68687-5\_5
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-319-68687-5_5
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236727
+TI  - Towards a {Mechanized} {Proof} of {Selene} {Receipt}-{Freeness} and {Vote}-{Privacy} - Electronic {Voting} - {Second} {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2017, {Bregenz}, {Austria}, {October} 24-27, 2017, {Proceedings}
+Y1  - 2017
+SP  - 110--126
+AU  - Bruni, Alessandro
+AU  - Drewsen, Eva
+AU  - Schürmann, Carsten
+UR  - https://doi.org/10.1007/978-3-319-68687-5\_7
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-319-68687-5_7
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236728
+TI  - Trust {Implications} of {DDoS} {Protection} in {Online} {Elections} - Electronic {Voting} - {Second} {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2017, {Bregenz}, {Austria}, {October} 24-27, 2017, {Proceedings}
+Y1  - 2017
+SP  - 127--145
+AU  - Culnane, Chris
+AU  - Eldridge, Mark
+AU  - Essex, Aleksander
+AU  - Teague, Vanessa
+UR  - https://doi.org/10.1007/978-3-319-68687-5\_8
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-319-68687-5_8
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236729
+TI  - Updated {European} {Standards} for {E}-voting - {The} {Council} of {Europe} {Recommendation} {Rec}(2017)5 on {Standards} for {E}-voting - Electronic {Voting} - {Second} {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2017, {Bregenz}, {Austria}, {October} 24-27, 2017, {Proceedings}
+Y1  - 2017
+SP  - 146--162
+AU  - Driza-Maurer, Ardita
+UR  - https://doi.org/10.1007/978-3-319-68687-5\_9
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-319-68687-5_9
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236730
+TI  - A {Formally} {Verified} {Single} {Transferable} {Voting} {Scheme} with {Fractional} {Values} - Electronic {Voting} - {Second} {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2017, {Bregenz}, {Austria}, {October} 24-27, 2017, {Proceedings}
+Y1  - 2017
+SP  - 163--182
+AU  - Ghale, Milad K.
+AU  - Goré, Rajeev
+AU  - Pattinson, Dirk
+UR  - https://doi.org/10.1007/978-3-319-68687-5\_10
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-319-68687-5_10
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236731
+TI  - Reverse {Bayesian} {Poisoning}: {How} to {Use} {Spam} {Filters} to {Manipulate} {Online} {Elections} - Electronic {Voting} - {Second} {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2017, {Bregenz}, {Austria}, {October} 24-27, 2017, {Proceedings}
+Y1  - 2017
+SP  - 183--197
+AU  - Jonker, Hugo
+AU  - Mauw, Sjouke
+AU  - Schmitz, Tom
+UR  - https://doi.org/10.1007/978-3-319-68687-5\_11
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-319-68687-5_11
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236733
+TI  - Eos a {Universal} {Verifiable} and {Coercion} {Resistant} {Voting} {Protocol} - Electronic {Voting} - {Second} {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2017, {Bregenz}, {Austria}, {October} 24-27, 2017, {Proceedings}
+Y1  - 2017
+SP  - 210--227
+AU  - Patachi, Stefan
+AU  - Schürmann, Carsten
+UR  - https://doi.org/10.1007/978-3-319-68687-5\_13
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-319-68687-5_13
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236735
+TI  - Verifiability {Experiences} in {Government} {Online} {Voting} {Systems} - Electronic {Voting} - {Second} {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2017, {Bregenz}, {Austria}, {October} 24-27, 2017, {Proceedings}
+Y1  - 2017
+SP  - 248--263
+AU  - Puiggali, Jordi
+AU  - Cucurull, Jordi
+AU  - Guasch, Sandra
+AU  - Krimmer, Robert
+UR  - https://doi.org/10.1007/978-3-319-68687-5\_15
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-319-68687-5_15
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236736
+TI  - Cast-as-{Intended} {Mechanism} with {Return} {Codes} {Based} on {PETs} - Electronic {Voting} - {Second} {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2017, {Bregenz}, {Austria}, {October} 24-27, 2017, {Proceedings}
+Y1  - 2017
+SP  - 264--279
+AU  - Brelle, Achim
+AU  - Truderung, Tomasz
+UR  - https://doi.org/10.1007/978-3-319-68687-5\_16
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-319-68687-5_16
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236737
+TI  - How {Could} {Snowden} {Attack} an {Election}? - Electronic {Voting} - {Second} {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2017, {Bregenz}, {Austria}, {October} 24-27, 2017, {Proceedings}
+Y1  - 2017
+SP  - 280--291
+AU  - Wikström, Douglas
+AU  - Barrat, Jordi
+AU  - Heiberg, Sven
+AU  - Krimmer, Robert
+AU  - Schürmann, Carsten
+UR  - https://doi.org/10.1007/978-3-319-68687-5\_17
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-319-68687-5_17
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236738
+TI  - Bits or {Paper}: {Which} {Should} {Get} to {Carry} {Your} {Vote}? - Electronic {Voting} - {Second} {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2017, {Bregenz}, {Austria}, {October} 24-27, 2017, {Proceedings}
+Y1  - 2017
+SP  - 292--305
+AU  - Willemson, Jan
+UR  - https://doi.org/10.1007/978-3-319-68687-5\_18
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-319-68687-5_18
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236739
+TI  - Estonian {Voting} {Verification} {Mechanism} {Revisited} {Again} - Electronic {Voting} - {Second} {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2017, {Bregenz}, {Austria}, {October} 24-27, 2017, {Proceedings}
+Y1  - 2017
+SP  - 306--317
+AU  - Kubjas, Ivo
+AU  - Pikma, Tiit
+AU  - Willemson, Jan
+UR  - https://doi.org/10.1007/978-3-319-68687-5\_19
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-319-68687-5_19
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236744
+TI  - The {Weakness} of {Cumulative} {Voting} - Electronic {Voting} - {Second} {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2017, {Bregenz}, {Austria}, {October} 24-27, 2017, {Proceedings}
+Y1  - 2017
+SP  - 57--65
+AU  - Benaloh, Josh
+UR  - https://doi.org/10.1007/978-3-319-68687-5\_4
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-319-68687-5_4
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236746
+TI  - Public {Evidence} from {Secret} {Ballots} - Electronic {Voting} - {Second} {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2017, {Bregenz}, {Austria}, {October} 24-27, 2017, {Proceedings}
+Y1  - 2017
+SP  - 84--109
+AU  - Bernhard, Matthew
+AU  - Benaloh, Josh
+AU  - Halderman, J. Alex
+AU  - Rivest, Ronald L.
+AU  - Ryan, Peter Y. A.
+AU  - Stark, Philip B.
+AU  - Teague, Vanessa
+AU  - Vora, Poorvi L.
+AU  - Wallach, Dan S.
+UR  - https://doi.org/10.1007/978-3-319-68687-5\_6
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-319-68687-5_6
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236752
+TI  - Return {Code} {Schemes} for {Electronic} {Voting} {Systems} - Electronic {Voting} - {Second} {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2017, {Bregenz}, {Austria}, {October} 24-27, 2017, {Proceedings}
+Y1  - 2017
+SP  - 198--209
+AU  - Khazaei, Shahram
+AU  - Wikström, Douglas
+UR  - https://doi.org/10.1007/978-3-319-68687-5\_12
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-319-68687-5_12
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236754
+TI  - Clash {Attacks} and the {STAR}-{Vote} {System} - Electronic {Voting} - {Second} {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2017, {Bregenz}, {Austria}, {October} 24-27, 2017, {Proceedings}
+Y1  - 2017
+SP  - 228--247
+AU  - Pereira, Olivier
+AU  - Wallach, Dan S.
+UR  - https://doi.org/10.1007/978-3-319-68687-5\_14
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-319-68687-5_14
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236761
+TI  - Preventing {Coercion} in {E}-{Voting}: {Be} {Open} and {Commit} - Electronic {Voting} - {First} {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2016, {Bregenz}, {Austria}, {October} 18-21, 2016, {Proceedings}
+Y1  - 2016
+SP  - 1--17
+AU  - Jamroga, Wojciech
+AU  - Tabatabaei, Masoud
+UR  - https://doi.org/10.1007/978-3-319-52240-1\_1
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-319-52240-1_1
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236762
+TI  - Automatic {Margin} {Computation} for {Risk}-{Limiting} {Audits} - Electronic {Voting} - {First} {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2016, {Bregenz}, {Austria}, {October} 18-21, 2016, {Proceedings}
+Y1  - 2016
+SP  - 18--35
+AU  - Beckert, Bernhard
+AU  - Kirsten, Michael
+AU  - Klebanov, Vladimir
+AU  - Schürmann, Carsten
+UR  - https://doi.org/10.1007/978-3-319-52240-1\_2
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-319-52240-1_2
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236763
+TI  - E-{Voting} in {Developing} {Countries} - {Current} {Landscape} and {Future} {Research} {Agenda} - Electronic {Voting} - {First} {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2016, {Bregenz}, {Austria}, {October} 18-21, 2016, {Proceedings}
+Y1  - 2016
+SP  - 36--55
+AU  - Hapsara, Manik
+AU  - Imran, Ahmed
+AU  - Turner, Timothy
+UR  - https://doi.org/10.1007/978-3-319-52240-1\_3
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-319-52240-1_3
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236764
+TI  - Truly {Multi}-authority '{Prêt}-à-{Voter}' - Electronic {Voting} - {First} {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2016, {Bregenz}, {Austria}, {October} 18-21, 2016, {Proceedings}
+Y1  - 2016
+SP  - 56--72
+AU  - Haines, Thomas
+AU  - Boyen, Xavier
+UR  - https://doi.org/10.1007/978-3-319-52240-1\_4
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-319-52240-1_4
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236765
+TI  - Cast-as-{Intended} {Verification} in {Electronic} {Elections} {Based} on {Oblivious} {Transfer} - Electronic {Voting} - {First} {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2016, {Bregenz}, {Austria}, {October} 18-21, 2016, {Proceedings}
+Y1  - 2016
+SP  - 73--91
+AU  - Haenni, Rolf
+AU  - Koenig, Reto E.
+AU  - Dubuis, Eric
+UR  - https://doi.org/10.1007/978-3-319-52240-1\_5
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-319-52240-1_5
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236766
+TI  - Improving the {Verifiability} of the {Estonian} {Internet} {Voting} {Scheme} - Electronic {Voting} - {First} {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2016, {Bregenz}, {Austria}, {October} 18-21, 2016, {Proceedings}
+Y1  - 2016
+SP  - 92--107
+AU  - Heiberg, Sven
+AU  - Martens, Tarvi
+AU  - Vinkel, Priit
+AU  - Willemson, Jan
+UR  - https://doi.org/10.1007/978-3-319-52240-1\_6
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-319-52240-1_6
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236767
+TI  - Breaching the {Privacy} of {Israel}'s {Paper} {Ballot} {Voting} {System} - Electronic {Voting} - {First} {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2016, {Bregenz}, {Austria}, {October} 18-21, 2016, {Proceedings}
+Y1  - 2016
+SP  - 108--124
+AU  - Ashur, Tomer
+AU  - Dunkelman, Orr
+AU  - Talmon, Nimrod
+UR  - https://doi.org/10.1007/978-3-319-52240-1\_7
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-319-52240-1_7
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236768
+TI  - Apollo - {End}-to-{End} {Verifiable} {Internet} {Voting} with {Recovery} from {Vote} {Manipulation} - Electronic {Voting} - {First} {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2016, {Bregenz}, {Austria}, {October} 18-21, 2016, {Proceedings}
+Y1  - 2016
+SP  - 125--143
+AU  - Gawel, Dawid
+AU  - Kosarzecki, Maciej
+AU  - Vora, Poorvi L.
+AU  - Wu, Hua
+AU  - Zagórski, Filip
+UR  - https://doi.org/10.1007/978-3-319-52240-1\_8
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-319-52240-1_8
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236769
+TI  - Simulating {STV} {Hand}-{Counting} by {Computers} {Considered} {Harmful}: {A}.{C}.{T} - Electronic {Voting} - {First} {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2016, {Bregenz}, {Austria}, {October} 18-21, 2016, {Proceedings}
+Y1  - 2016
+SP  - 144--163
+AU  - Goré, Rajeev
+AU  - Lebedeva, Ekaterina
+UR  - https://doi.org/10.1007/978-3-319-52240-1\_9
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-319-52240-1_9
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236770
+TI  - Internet {Voting} in {Sub}-national {Elections}: {Policy} {Learning} in {Canada} and {Australia} - Electronic {Voting} - {First} {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2016, {Bregenz}, {Austria}, {October} 18-21, 2016, {Proceedings}
+Y1  - 2016
+SP  - 164--177
+AU  - Goodman, Nicole J.
+AU  - Smith, Rodney
+UR  - https://doi.org/10.1007/978-3-319-52240-1\_10
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-319-52240-1_10
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236771
+TI  - The {How} and {Why} to {Internet} {Voting} an {Attempt} to {Explain} {E}-{Stonia} - Electronic {Voting} - {First} {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2016, {Bregenz}, {Austria}, {October} 18-21, 2016, {Proceedings}
+Y1  - 2016
+SP  - 178--191
+AU  - Vinkel, Priit
+AU  - Krimmer, Robert
+UR  - https://doi.org/10.1007/978-3-319-52240-1\_11
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-319-52240-1_11
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236772
+TI  - A {Risk}-{Limiting} {Audit} in {Denmark}: {A} {Pilot} - Electronic {Voting} - {First} {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2016, {Bregenz}, {Austria}, {October} 18-21, 2016, {Proceedings}
+Y1  - 2016
+SP  - 192--202
+AU  - Schürmann, Carsten
+UR  - https://doi.org/10.1007/978-3-319-52240-1\_12
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-319-52240-1_12
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236773
+TI  - Legislating for {E}-{Enabled} {Elections}: {Dilemmas} and {Concerns} for the {Legislator} - Electronic {Voting} - {First} {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2016, {Bregenz}, {Austria}, {October} 18-21, 2016, {Proceedings}
+Y1  - 2016
+SP  - 203--217
+AU  - Loeber, Leontine
+UR  - https://doi.org/10.1007/978-3-319-52240-1\_13
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-319-52240-1_13
+ER  -
+
+TY  - Conference Article
+AN  - rayyan-569236774
+TI  - Electronic {Voting} as an {Additional} {Method} of {Participating} in {Elections}. {Opinions} of {Poles} - Electronic {Voting} - {First} {International} {Joint} {Conference}, {E}-{Vote}-{ID} 2016, {Bregenz}, {Austria}, {October} 18-21, 2016, {Proceedings}
+Y1  - 2016
+SP  - 218--232
+AU  - Musial-Karg, Magdalena
+UR  - https://doi.org/10.1007/978-3-319-52240-1\_14
+PB  - Springer
+T3  - Lecture {Notes} in {Computer} {Science}
+DO  - 10.1007/978-3-319-52240-1_14
+ER  -
+

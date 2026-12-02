@@ -1,0 +1,56 @@
+corpus_no,bib_key,title,role,found_in
+1,WuTanYan18,A Homomorphic LWE-Based Verifiable Electronic Voting System,scheme,first round
+3,ACISP:HaiMul21b,A Novel Proof of Shuffle: Exponentially Secure Cut-and-Choose,block,first round
+4,DBLP:journals/corr/abs-2512-17613,A Post-Quantum Secure End-to-End Verifiable E-Voting Protocol Based on Multivariate Polynomials,scheme,first round
+6,acf2980a3cd444e0829eb4453fc2d082,A Review of Cryptographic Electronic Voting,context (survey),first round
+7,FCW:Strand18,A Verifiable Shuffle for the GSW Cryptosystem,block,first round
+8,Wu2025AnER,An Efficient Rejection-Free Threshold Ring Signature from Lattices and Its Application in Receipt-Free Cloud E-Voting,block,first round
+10,10.1016/j.jisa.2023.103496,Certificateless Ring Signature from NTRU Lattice for Electronic Voting,block,first round
+11,EPRINT:GolGjo24,Depth Optimized Circuits for Lattice Based Voting with Large Candidate Sets,scheme,first round
+12,FC:CSAMA25,E2Easy: A Simple Lattice-Based In-Person End-to-End Voting Scheme,scheme,first round
+13,PKC:BooLyuMer25,"Efficient Verifiable Mixnets from Lattices, Revisited",block,first round
+14,EUROSP:BoyHaiMul21,Epoque: Practical End-to-End Verifiable Post-Quantum-Secure E-Voting,scheme,first round
+15,ICISC:FarWilKaa21,Improved Lattice-Based Mix-Nets for Electronic Voting,block,first round
+16,10.1145/3359789.3359804,Koinonia: Verifiable E-Voting with Long-term Privacy,context (classical),first round
+17,FCW:CosMarMor19,Lattice-Based Proof of a Shuffle,block,first round
+18,RSA:ABGST21,Lattice-Based Proof of Shuffle and Applications to Electronic Voting,scheme,first round
+19,JC:FPSW25,Lattice-Based Zero-Knowledge Proofs in Action: Applications to Electronic Voting,block,first round
+20,10.1016/j.csi.2025.104081,Logarithmic Certificate-less Linkable Ring Signature over Lattices and Application in Electronic Voting Systems,block,first round
+21,CiC:HouSanSil24,More Efficient Lattice-Based Electronic Voting from NTRU,scheme,first round
+22,EPRINT:Goldhahn25,On Composing Generic Voting Schemes for Improved Privacy,framework,first round
+24,FCW:KCRT21,Post-quantum Online Voting Scheme,scheme,first round
+25,CCS:PLNS17,Practical Quantum-Safe Voting from Lattices,scheme,first round
+26,EPRINT:BMWXC22,Practical Quantum-Safe Voting from Lattices (Extended),scheme,first round
+27,10.1007/978-3-032-05144-8_19,Quantum-Resistant Electronic Voting System Using Lattice Cryptography Techniques,system,first round
+28,article2025958-981,Quantum-Resistant Zero-Knowledge Proof Blockchain Electronic Voting System,scheme,first round
+30,ZhouRingSS,Ring Signature Scheme Based on Lattice and Its Application on Anonymous Electronic Voting,block,first round
+31,FCW:HerMarSan21,Shorter Lattice-Based Zero-Knowledge Proofs for the Correctness of a Shuffle,block,first round
+32,PoPETS:HMMP23,SoK: Secure E-Voting with Everlasting Privacy,context (survey),first round
+33,CSF:HaiMul20,SoK: Techniques for Verifiable Mix Nets,context (survey),first round
+34,PQCRYPTO:CGGI16,A Homomorphic LWE Based E-voting Scheme,scheme,first round
+35,CCS:ABGS23,Verifiable Mix-Nets and Distributed Decryption for Voting from Lattice-Based Assumptions,scheme,first round
+36,ESORICS:BoyHaiMul20,A Verifiable and Practical Lattice-Based Decryption Mix Net with External Auditing,block,first round
+37,RAGR19,Coercion-Resistant Voting in Linear Time via Fully Homomorphic Encryption: Towards a Quantum-Safe Scheme,scheme,first round
+38,ACNS:BZIC25,From ElGamal to Lattice-Based: Enhancing Helios Voting with Quantum-Safe Cryptography,system,first round
+39,IWSEC:AGDM25,Blockchain-Based Economic Voting with Posterior Security from Lattices,scheme,first round
+40,Semmouni24,A New Quantum-Resistant Electronic Voting Based on Fully Homomorphic Encryption,scheme,first round
+43,HubKusRei26,PQKryvos: Post-Quantum Secure E-Voting With Flexible Ballot Formats and Public Tally-Hiding,scheme,update round
+44,AliImaHus26,Threshold Post-Quantum E-Voting from Lattice Commitments,scheme,update round
+45,AFGKR26,Lattice-Based Shuffle Arguments using Subset Checking,block,update round
+47,FarWil25,End-To-End Verifiable Internet Voting with Partially Private Bulletin Boards,scheme,first round
+48,HogSil22,Return Codes from Lattice Assumptions,block,update round
+49,FCW:Silde22,Short Paper: Verifiable Decryption for BGV,block,update round
+51,NORDSEC:CosMarMor17,Proof of a Shuffle for Lattice-Based Cryptography,block,update round
+52,EVOTEID:DEMRW20,Post-Quantum Anonymous Veto Networks,scheme,update round
+53,FCW:GjoStr17,"A Roadmap to Fully Homomorphic Elections: Stronger Security, Better Verifiability",scheme,update round
+54,Mosaheb25; CSF:HMMR25,Quantum-Safe Electronic Voting Schemes (PhD thesis); code-based scheme also in CSF 2025,scheme,update round
+55,EPRINT:KNNPB26,Haechi: Simple Commitment-based Keyless In-person Verifiable Elections,scheme,update round
+56,PKC:PerPet26,Post-Quantum Privacy for Traceable Receipt-Free Encryption,block,update round
+57,ChenXGYJX26,Lattice-Based Blind Ring Signature With Applications to Anonymous Voting Systems,block,update round
+60,ShaYouJal20,A Smart Card Oriented Secure Electronic Voting Machine Built on NTRU,system,update round
+61,EPRINT:CLXZ25,K-Linkable Ring Signatures and Applications in Generalized Voting,block,update round
+62,AFT:ChoLiuZik25,Blockchain Governance via Sharp Anonymous Multisignatures,block,update round
+63,10.1016/j.jisa.2024.103714,An Efficient Quantum-Resistant Undeniable Signature Protocol for the E-Voting System,block,update round
+64,ParBanCha23,Democracy in Your Hands!: Practical Multi-key Homomorphic E-Voting,scheme,update round
+65,ACISP:GHMRS22,Verifiable Decryption in the Head,context (added by hand),added by hand after screening
+66,HORS25,More Efficient Lattice-Based Verifiable Decryption from LWR,context (added by hand),added by hand after screening

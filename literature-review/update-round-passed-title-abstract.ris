@@ -1,0 +1,783 @@
+
+TY  - THES
+AN  - rayyan-822539465
+TI  - Quantum-Safe Electronic Voting Schemes
+Y1  - 2025
+T2  - Open Repository and Bibliography (University of Luxembourg)
+AU  - Rafieh Mosaheb
+UR  - https://openalex.org/W7110632282
+KW  - update search
+KW  - OpenAlex forward snowballing
+AB  - Electronic voting (e-voting) has emerged as a transformative technology in the modern digital era. Many countries across the world are using e-voting systems in different types of elections, from political to non-political. One of the primary goals of e-voting is ensuring both verifiability and privacy simultaneously, which we refer to as security. Verifiability is a security feature that guarantees voters can confirm their vote is reflected in the final election result, while privacy guarantees that no one is able to link a vote to the voter who cast it. Verifiability needs to hold only for the duration of the election, whereas privacy needs to extend beyond the election period, even decades after the election. This property, known as everlasting privacy in the literature, ensures that even computationally unbounded adversaries cannot compromise voter privacy, securing elections against future advances in computing, including quantum computing. Researchers have proposed a wide variety of protocols to achieve this ambitious goal in secure e-voting, however, these protocols differ significantly, making the analysis and state-of-the-art complicated. In this thesis, we first address this fragmentation by systematically analyzing all existing e-voting protocols designed to ensure everlasting privacy. We map out the relationships and dependencies among these protocols, evaluate their security and efficiency under realistic assumptions, and identify unresolved challenges in the field. Our work provides a foundational reference for researchers aiming to design secure e-voting systems with everlasting privacy, paving the way for privacypreserving elections in the post-quantum era. Building on these insights, we propose a novel e-voting system that integrates the best practices from prior research while addressing their limitations. Leveraging the Hyperion scheme as a foundation, we develop an enhanced protocol that not only guarantees everlasting privacy but also introduces everlasting receipt-freeness and coercion mitigation. Unlike existing systems like Selene and Hyperion, which rely on computational assumptions for privacy, our protocol offers privacy even against adversaries with unlimited computational power. In secure electronic voting systems with everlasting privacy, the focus is on futureproofing privacy, while sometimes election verifiability relies on the computational soundness of zero-knowledge proofs (ZKP), which are vulnerable to quantum adversaries. Therefore, a key technical challenge is designing e-voting systems with efficient post-quantum cryptographic primitives to secure both privacy and verifiability against quantum attacks. In this thesis, we advance the state of post-quantum ZKPs by focusing on the ZKPs proposed by Jain et al., which are based on the conservative Learning Parity with Noise (LPN) assumption. We optimize the efficiency of these ZKPs, achieve formal security verification using EasyCrypt, and uncover flaws in existing implementations, demonstrating their vulnerability to malicious provers. Additionally, we construct the first code-based ZKP of shuffle, enabling a verifiable and privacy-preserving e-voting protocol with mixing-based tallying. Our e-voting system ensures both verifiability and vote privacy through the computational difficulty of decoding random linear codes, marking it as the first verifiable code-based e-voting system.
+N1  - OpenAlex | RAYYAN-INCLUSION: {"Reviewer 1"=>"Included"} | RAYYAN-LABELS: full text assessed
+ER  -
+
+TY  - JOUR
+AN  - rayyan-822539469
+TI  - Evosmt: A Novel Verifiable Privacy-Preserving E-Voting Protocol With a Sole Potentially Malicious Tallier
+Y1  - 2026
+T2  - IEEE Internet of Things Journal
+AU  - Jiawei Qian
+AU  - Zhusen Liu
+AU  - Youcheng Liu
+AU  - Mengting Zhang
+AU  - Binzheng Lin
+AU  - Xingchi Su
+AU  - Zhenfu Cao
+UR  - https://doi.org/10.1109/jiot.2026.3686393
+KW  - update search
+KW  - OpenAlex forward snowballing
+AB  - Electronic voting systems play an important role in modern democratic governance and smart city services supported by the Internet of Things (IoT). However, ensuring privacy and verifiability effectively remains a considerable challenge, especially for identifiable ballot (B-ID) schemes. To address this issue, this paper introduces Evosmt, a novel verifiable privacy-preserving e-voting scheme. As far as we know, this is the first scheme aiming to safeguard voters’ privacy in the presence of a potentially malicious tallier without trusting multiple authorities. Evosmt uses bit-XOR encryption to provide compact 0/1 ciphertext proofs and adopts an optimized authenticated garbled circuit (GC) with almost universal linear hash functions for efficient tallying and verification. A security analysis of the scheme has been conducted to demonstrate its correctness, privacy preservation, and verifiability. Through experimental evaluation and comparison with classic authenticated garbled circuit schemes, the proposed scheme has shown more than 100× improvement in terms of setup speed and communication efficiency of each voter when the number of voters exceeds 1000. Compared with classic e-voting schemes, the proposed scheme exhibits negligible encryption and proof cost and much faster verification due to the optimized authenticated garbled circuit method. Thanks to its lightweight and efficient design, the scheme is highly suitable for large-scale IoT-enabled e-voting applications in smart city governance and distributed democratic services.
+N1  - OpenAlex | RAYYAN-INCLUSION: {"Reviewer 1"=>"Excluded"} | RAYYAN-LABELS: full text assessed
+DO  - 10.1109/jiot.2026.3686393
+ER  -
+
+TY  - GEN
+AN  - rayyan-822539473
+TI  - Democracy in Your Hands!: Practical Multi-key Homomorphic E-Voting
+Y1  - 2023
+T2  - Lecture notes in computer science
+AU  - Tanusree Parbat
+AU  - Aniket Banerjee
+AU  - Ayantika Chatterjee
+UR  - https://doi.org/10.1007/978-3-031-49099-6_16
+KW  - update search
+KW  - OpenAlex forward snowballing
+N1  - OpenAlex | RAYYAN-INCLUSION: {"Reviewer 1"=>"Included"} | RAYYAN-LABELS: full text assessed
+DO  - 10.1007/978-3-031-49099-6_16
+ER  -
+
+TY  - GEN
+AN  - rayyan-822539481
+TI  - Secrecy and Verifiability: An Introduction to Electronic Voting
+Y1  - 2026
+T2  - arXiv
+AU  - Paul Holger Keeler
+AU  - Ben Smyth
+UR  - https://doi.org/10.48550/arxiv.2602.12398
+KW  - update search
+KW  - OpenAlex forward snowballing
+AB  - Democracies are built upon secure and reliable voting systems. Electronic voting systems seek to replace ballot papers and boxes with computer hardware and software. Proposed electronic election schemes have been subjected to scrutiny, with researchers spotting inherent faults and weaknesses. Inspired by physical voting systems, we argue that any electronic voting system needs two essential properties: ballot secrecy and verifiability. These properties seemingly work against each other. An election scheme that is a complete black box offers ballot secrecy, but verification of the outcome is impossible. This challenge can be tackled using standard tools from modern cryptography, reaching a balance that delivers both properties. This tutorial makes these ideas accessible to readers outside electronic voting. We introduce fundamental concepts such as asymmetric and homomorphic encryption, which we use to describe a general electronic election scheme while keeping mathematical formalism minimal. We outline game-based cryptography, a standard approach in modern cryptography, and introduce notation for formulating elections as games. We then give precise definitions of ballot secrecy and verifiability in the framework of game-based cryptography. A principal aim is introducing modern research approaches to electronic voting.
+N1  - OpenAlex | RAYYAN-INCLUSION: {"Reviewer 1"=>"Excluded"} | RAYYAN-LABELS: full text assessed
+DO  - 10.48550/arxiv.2602.12398
+ER  -
+
+TY  - GEN
+AN  - rayyan-822539490
+TI  - A Privacy-Preserving E-voting Scheme with Verifiable Format
+Y1  - 2023
+T2  - International Conference on Data Security and Privacy Protection (DSPP)
+AU  - Yuhong Sun
+AU  - Jiatao Wang
+AU  - Fengyin Li
+UR  - https://doi.org/10.1109/dspp58763.2023.10404652
+KW  - update search
+KW  - OpenAlex forward snowballing
+AB  - Electronic-voting (e-voting) is taking place of the traditional paper voting, due to its efficiency and environmental protection. However, the e-voting must pay attention to the security threat, such as the legality, privacy, integrity, correctness and coercion-resistance, etc. To protect the privacy of the vote, voters usually blind or encrypt their ballots before submitting them. But the blinded or encrypted ballots also hide the format of them and the receiver cannot distinguish if they are legal or not in format. This paper aims to solve such a problem, and proposes a novel e-voting scheme based on homomorphic encryption, that can validate the correctness of counted ballots in format, besides meeting the requirements of other respects in security.
+N1  - OpenAlex | RAYYAN-INCLUSION: {"Reviewer 1"=>"Excluded"} | RAYYAN-LABELS: full text assessed
+DO  - 10.1109/dspp58763.2023.10404652
+ER  -
+
+TY  - GEN
+AN  - rayyan-822539499
+TI  - Short Paper: Verifiable Decryption for BGV
+Y1  - 2023
+T2  - Lecture notes in computer science
+AU  - Tjerand Aga Silde
+UR  - https://doi.org/10.1007/978-3-031-32415-4_26
+KW  - update search
+KW  - OpenAlex forward snowballing
+N1  - OpenAlex | RAYYAN-INCLUSION: {"Reviewer 1"=>"Excluded"} | RAYYAN-LABELS: full text assessed
+DO  - 10.1007/978-3-031-32415-4_26
+ER  -
+
+TY  - THES
+AN  - rayyan-822539507
+TI  - Fully homomorphic encryption with applications to electronic voting
+Y1  - 2018
+T2  - NVA (Nasjonalt vitenarkiv)
+AU  - Martin Strand
+UR  - https://openalex.org/W2790709358
+KW  - update search
+KW  - OpenAlex forward snowballing
+AB  - This thesis means that I am about to complete a PhD in cryptology. It has been four challenging and instructive years, and as most PhD students experience, my self confidence has swung between 'world champion' and 'impostor'.I was given some rest at Eurocrypt 2017: in his invited talk Nigel Smart called for more research in the area between new theoretical discoveries and ready-to-use products, and I finally felt at home. My results are not at a stage of maturity where they can be used out there. Neither are they new theoretical results. Nonetheless, the hope is that my work can make it easier to design new cryptographic tools, and perhaps help other researchers avoid some blind alleys.I am indebted to many for making it here. First and foremost, I wish to thank my advisor Kristian Gjøsteen for taking the time to answer any question I've had, and in particular for also answering the questions I should have asked. Despite many obligations, there always seems to be time to spare.
+N1  - OpenAlex | RAYYAN-INCLUSION: {"Reviewer 1"=>"Excluded"} | RAYYAN-LABELS: full text assessed
+ER  -
+
+TY  - GEN
+AN  - rayyan-822539517
+TI  - Encryption Mechanisms for Receipt-Free and Perfectly Private Verifiable Elections
+Y1  - 2024
+T2  - Lecture notes in computer science
+AU  - Thi Van Thao Doan
+AU  - Olivier Pereira
+AU  - Thomas Peters
+UR  - https://doi.org/10.1007/978-3-031-54770-6_11
+KW  - update search
+KW  - OpenAlex forward snowballing
+N1  - OpenAlex | RAYYAN-INCLUSION: {"Reviewer 1"=>"Excluded"} | RAYYAN-LABELS: full text assessed
+DO  - 10.1007/978-3-031-54770-6_11
+ER  -
+
+TY  - GEN
+AN  - rayyan-822539520
+TI  - On the Applicability of STARKs to Counted-as-Collected Verification in Existing Homomorphic E-Voting Systems
+Y1  - 2024
+T2  - Lecture notes in computer science
+AU  - Max Harrison
+AU  - Thomas Haines
+UR  - https://doi.org/10.1007/978-3-031-69231-4_4
+KW  - update search
+KW  - OpenAlex forward snowballing
+N1  - OpenAlex | RAYYAN-INCLUSION: {"Reviewer 1"=>"Excluded"} | RAYYAN-LABELS: full text assessed
+DO  - 10.1007/978-3-031-69231-4_4
+ER  -
+
+TY  - GEN
+AN  - rayyan-822539522
+TI  - Efficient Universally-Verifiable Electronic Voting with Everlasting Privacy
+Y1  - 2024
+T2  - Lecture notes in computer science
+AU  - David Pointcheval
+UR  - https://doi.org/10.1007/978-3-031-71070-4_15
+KW  - update search
+KW  - OpenAlex forward snowballing
+N1  - OpenAlex | RAYYAN-INCLUSION: {"Reviewer 1"=>"Excluded"} | RAYYAN-LABELS: full text assessed
+DO  - 10.1007/978-3-031-71070-4_15
+ER  -
+
+TY  - GEN
+AN  - rayyan-822539523
+TI  - Verifiable Weighted Electronic Voting against Tally Leakage for Popular Voting Methods
+Y1  - 2025
+T2  - International Conference on Computer Communications and Networks (ICCCN)
+AU  - Chenrui Zeng
+AU  - Yuan Zhang
+AU  - Yaqing Song
+AU  - Xinyu He
+AU  - Pengfei Liu
+AU  - Yuanyuan He
+AU  - Hongwei Li
+UR  - https://doi.org/10.1109/icccn65249.2025.11134014
+KW  - update search
+KW  - OpenAlex forward snowballing
+AB  - Electronic voting (e-voting) plays a key role in modern democratic processes, especially in scenarios where consensus or collective decisions need to be reached. Existing e-voting schemes share the same paradigm of "one-person-one-vote" and treat all voters equally, which is unsatisfactory for weighted settings where every voter is associated with a weight. Furthermore, existing schemes suffer from critical threats towards voters’ privacy and voting results, which becomes a major hindrance towards the broad adoption of e-voting schemes in reality. In this paper, we propose a verifiable e-voting scheme, dubbed WEAPT, to support weighted e-voting with a strong security guarantee. The key technique behind WEAPT is a threshold weighted matrix aggregation mechanism with public verifiability and privacy preservation, where the Shamir secret sharing scheme, Pedersen vector commitment scheme, and zeroknowledge proofs are deployed. We provide security analyses to show that WEAPT is secure against internal and external adversaries. We implement a WEAPT prototype and conduct a comprehensive performance evaluation, which demonstrates its practical efficiency.
+N1  - OpenAlex | RAYYAN-INCLUSION: {"Reviewer 1"=>"Excluded"} | RAYYAN-LABELS: full text assessed
+DO  - 10.1109/icccn65249.2025.11134014
+ER  -
+
+TY  - GEN
+AN  - rayyan-822539524
+TI  - Receipt-Free Electronic Voting from zk-SNARK
+Y1  - 2023
+T2  - International Conference on Security and Cryptography
+AU  - Maryam Sheikhi Garjan
+AU  - Rosario Giustolisi
+AU  - Carsten Schürmann
+UR  - https://doi.org/10.5220/0012140000003555
+KW  - update search
+KW  - OpenAlex forward snowballing
+AB  - In 2016, Locher and Haenni (Locher and Haenni, 2016) proposed an e-voting scheme that offers verifiability, everlasting vote privacy, and computational receipt-freeness, as well as an informal discussion of how the scheme achieves such properties. We advance this line of work by proposing a new cryptographic scheme that provably satisfies those properties as well as everlasting participation privacy and efficient tallying. Receipt-freeness relies on deniable vote updating and verifiable null ballot posting, generated from public knowledge stored on the bulletin board. The everlasting vote and participation privacy properties directly result from the hash-based commitment scheme and efficient zero-knowledge proofs (SNARKs). Finally, we provide mathematical proofs for all the properties, including a new game-based definition of participation privacy.
+N1  - OpenAlex | RAYYAN-INCLUSION: {"Reviewer 1"=>"Excluded"} | RAYYAN-LABELS: full text assessed
+DO  - 10.5220/0012140000003555
+ER  -
+
+TY  - THES
+AN  - rayyan-822539526
+TI  - Formal Methods For Analysis Of Secure, Reliable, And Verifiable Voting Schemes
+Y1  - 2024
+T2  - Open Repository and Bibliography (University of Luxembourg)
+AU  - KIM, Yan
+UR  - https://openalex.org/W7110608756
+KW  - update search
+KW  - OpenAlex forward snowballing
+AB  - Voting procedures are of utmost importance for society and are widely believed to be the foundation of democracy. They appear in different forms, in various scenarios, and often within certain legal framework and operational context; naturally, they encompass a broad range of interdisciplinary features and can be studied on different levels (e.g., voting scheme, stand-alone voting mechanism, implementation, etc.) under different perspective (e.g., legal, social, security, etc.). Recently proposed, solutions for electronic voting offer a great range of improvements and enhancements to speed, accuracy and overall efficiency, not to mention promises of integrity and transparency. Their design and implementation are highly challenging tasks, which should also be carefully planned to avoid shortcomings and thus not undermine the voters' trust in the technology itself. The formal analysis must consider both the technological side and the human/social context, in which the system is embedded. First of all, I would like to thank my supervisors, Prof. Wojciech Jamroga and Prof. Peter.Y.A. Ryan, for granting me an exceptional opportunity to work on this research and for their immense help as well as unwavering support over the years it took me to complete this thesis.I would like to give
+N1  - OpenAlex | RAYYAN-INCLUSION: {"Reviewer 1"=>"Excluded"} | RAYYAN-LABELS: full text assessed
+ER  -
+
+TY  - GEN
+AN  - rayyan-822539527
+TI  - A Blockchain-Powered E-Voting System That Preserves Privacy with Homomorphic Tallying and Zero-Trust Authentication
+Y1  - 2026
+T2  - International Conference on Multi-Agent Systems for Collaborative Intelligence (ICMSCI)
+AU  - Abdul Kalam Aasath J
+AU  - Ajay Kumar K
+AU  - A. Sathiyaraj
+AU  - L. Mary Gladence
+UR  - https://doi.org/10.1109/icmsci67830.2026.11469753
+KW  - update search
+KW  - OpenAlex forward snowballing
+AB  - This paper introduces a Zero-Trust, provably secure electronic voting protocol that overcomes the long-standing trilemma of security, privacy, and end-toend verifiability by combining advanced cryptographic mechanisms with multimodal biometric authentication. Electronic voting promises improved accessibility and efficiency, yet traditional systems depend heavily on centralized trusted authorities, leaving them vulnerable to insider threats, coercion, and large-scale manipulation. To eliminate such vulnerabilities, the proposed framework employs deep-learning-based facial and fingerprint recognition with liveness detection to prevent identity spoofing at the edge. Voter privacy and coercion resistance are ensured through a Nullifiable Commitment Scheme integrated with Paillier Homomorphic Encryption, enabling vote tallying directly over encrypted ballots without exposing vote contents. Additionally, the system introduces a novel Homomorphic Encrypted Anomaly Detection (HE-AD) module capable of identifying malicious traffic patterns on ciphertext features with an accuracy of 98.2%, thereby enabling real-time threat monitoring without compromising confidentiality. All encrypted ballots, Zero-Knowledge Proofs (ZKPs), and audit logs are recorded on a permissioned blockchain to guarantee Verifiability of Cast as Intended and Recorded as Cast. Experimental results confirm that the system achieves an Equal Error Rate (EER) of 0.85% in biometric verification and maintains an average transaction latency below 2.5 seconds, demonstrating its feasibility for national-scale elections in high-assurance environments.
+N1  - OpenAlex | RAYYAN-INCLUSION: {"Reviewer 1"=>"Excluded"} | RAYYAN-LABELS: full text assessed
+DO  - 10.1109/icmsci67830.2026.11469753
+ER  -
+
+TY  - GEN
+AN  - rayyan-822539531
+TI  - Deniable Vote Updating with Eligibility Verifiability via Trapdoor Chains
+Y1  - 2026
+T2  - Lecture notes in computer science
+AU  - Jānis Erdmanis
+UR  - https://doi.org/10.1007/978-3-032-39512-2_2
+KW  - update search
+KW  - OpenAlex forward snowballing
+AB  - Remote e-voting systems that implement coercion resistance via deniable vote updating require a cleansing phase to discard superseded ballots before tallying. However, achieving a cleansing that is simultaneously publicly verifiable, robust to interrupted ballot chains, and efficient without leaking revoting patterns remains an open challenge. We present a publicly verifiable cleansing protocol that uses trapdoor chains to verifiably force the collector to select a single final ballot for each voter from a shuffled ballot list. As a result, each eligible voter who participates contributes exactly one final ballot without leaking information about superseded ballots. The protocol runs in linear time with a single, publicly verifiable cleansing authority and integrates with both mixnet and homomorphic tallying. The system supports revoting, fake credentials, and credential recovery via the trapdoor-chain mechanism. It further provides individual verifiability under signing key and trapdoor secrecy. This enables revoting-based coercion-resistant systems (such as the Estonian i-voting system) to achieve public cleansing verifiability without requiring trust in internal auditors.
+N1  - OpenAlex | RAYYAN-INCLUSION: {"Reviewer 1"=>"Excluded"} | RAYYAN-LABELS: full text assessed
+DO  - 10.1007/978-3-032-39512-2_2
+ER  -
+
+TY  - GEN
+AN  - rayyan-822539534
+TI  - Ordinos: A Verifiable Tally-Hiding E-Voting System
+Y1  - 2020
+T2  - IEEE European Symposium on Security and Privacy
+AU  - Ralf Küsters
+AU  - Julian Liedtke
+AU  - Johannes Müller
+AU  - Daniel Rausch
+AU  - Andreas Vogt
+UR  - https://doi.org/10.1109/eurosp48549.2020.00022
+KW  - update search
+KW  - OpenAlex forward snowballing
+AB  - Modern electronic voting systems (e-voting systems) are designed to provide not only vote privacy but also (end-to-end) verifiability. Several verifiable e-voting systems have been proposed in the literature, with Helios being one of the most prominent ones. Almost all such systems, however, reveal not just the voting result but also the full tally, consisting of the exact number of votes per candidate or even all single votes. There are several situations where this is undesirable. For example, in elections with only a few voters (e.g., boardroom or jury votings), revealing the complete tally leads to a low privacy level, possibly deterring voters from voting for their actual preference. In other cases, revealing the complete tally might unnecessarily embarrass some candidates. Often, the voting result merely consists of a single winner or a ranking of candidates, so revealing only this information but not the complete tally is sufficient. This property is called tally-hiding and it offers completely new options for e-voting. In this paper, we propose the first provably secure end-to-end verifiable tally-hiding e-voting system, called Ordinos. We instantiated our system with suitable cryptographic primitives, including an MPC protocol for greater-than tests, implemented the system, and evaluated its performance, demonstrating its practicality. Moreover, our work provides a deeper understanding of tally-hiding in general, in particular in how far tally-hiding affects the levels of privacy and verifiability of e-voting systems.
+N1  - OpenAlex | RAYYAN-INCLUSION: {"Reviewer 1"=>"Excluded"} | RAYYAN-LABELS: full text assessed
+DO  - 10.1109/eurosp48549.2020.00022
+ER  -
+
+TY  - CONF
+AN  - rayyan-822539539
+TI  - Traceable mixnets
+Y1  - 2024
+T2  - Proceedings on Privacy Enhancing Technologies
+AU  - Prashant Agrawal
+AU  - Abhinav Nakarmi
+AU  - Mahabir Prasad Jhanwar
+AU  - Subodh Kumar Sharma
+AU  - Subhashis Banerjee
+UR  - https://doi.org/10.56553/popets-2024-0049
+KW  - update search
+KW  - OpenAlex forward snowballing
+AB  - We introduce the notion of traceable mixnets. In a traditional mixnet, multiple mix-servers jointly permute and decrypt a list of ciphertexts to produce a list of plaintexts, along with a proof of correctness, such that the association between individual ciphertexts and plaintexts remains completely hidden. However, in many applications, the privacy-utility tradeoff requires answering some specific queries about this association, without revealing any information beyond the query result. We consider queries of the following types: a) given a ciphertext in the mixnet input list, whether it encrypts one of a given subset of plaintexts in the output list, and b) given a plaintext in the mixnet output list, whether it is a decryption of one of a given subset of ciphertexts in the input list. Traceable mixnets allow the mix-servers to jointly prove answers to the above queries to a querier such that neither the querier nor a threshold number of mix-servers learn any information beyond the query result. Further, if the querier is not corrupted, the corrupted mix-servers do not even learn the query result. We first comprehensively formalise these security properties of traceable mixnets and then propose a construction of traceable mixnets using novel distributed zero-knowledge proofs (ZKPs) of set membership and of a statement we call reverse set membership. Although set membership has been studied in the single-prover setting, the main challenge in our distributed setting lies in making sure that none of the mix-servers learn the association between ciphertexts and plaintexts during the proof. We implement our distributed ZKPs and show that they are faster than state-of-the-art by at least one order of magnitude.
+N1  - OpenAlex | RAYYAN-INCLUSION: {"Reviewer 1"=>"Excluded"} | RAYYAN-LABELS: full text assessed
+DO  - 10.56553/popets-2024-0049
+ER  -
+
+TY  - JOUR
+AN  - rayyan-822539540
+TI  - An Improved Coercion-Resistant E-Voting Scheme
+Y1  - 2021
+T2  - Security and Communication Networks
+AU  - Yuanjing Hao
+AU  - Zhixin Zeng
+AU  - Liang Chang
+UR  - https://doi.org/10.1155/2021/5448370
+KW  - update search
+KW  - OpenAlex forward snowballing
+AB  - E-voting has gradually replaced the traditional voting methods to make it easier for people to conduct an election. Recently, Liu et al. propose an unconditional secure e-voting scheme using secret sharing and k-anonymity. Their scheme achieves correct tallying results without revealing raw voting information. However, in this paper, we observe that Liu et al.’s scheme cannot achieve coercion resistance in e-voting since the voter can prove the content of his ballot to the colluded candidates. Then, we propose an improved e-voting scheme to cover up the ballot of the voter with masked values. In this way, even if the voter colludes with corresponding candidates, he cannot prove which candidate he has voted for. Moreover, comparing with Liu et al.’s scheme, the security analysis shows that our proposed e-voting scheme achieves these security requirements like the coercion resistance, integrity of ballots, privacy of ballots, multiple-voting detection, and fairness. Through performance analysis, the experimental results show that our proposed e-voting scheme has higher time efficiency. Compared with other schemes, our scheme achieves a complete voting process and obtains the correct tallying result without complex computation and intricate communication process.
+N1  - OpenAlex | RAYYAN-INCLUSION: {"Reviewer 1"=>"Excluded"} | RAYYAN-LABELS: full text assessed
+DO  - 10.1155/2021/5448370
+ER  -
+
+TY  - GEN
+AN  - rayyan-822539542
+TI  - Optimal Randomized Partial Checking for Decryption Mix Nets
+Y1  - 2021
+T2  - Lecture notes in computer science
+AU  - Thomas Haines
+AU  - Johannes Müller
+UR  - https://doi.org/10.1007/978-3-030-90567-5_14
+KW  - update search
+KW  - OpenAlex forward snowballing
+N1  - OpenAlex | RAYYAN-INCLUSION: {"Reviewer 1"=>"Excluded"} | RAYYAN-LABELS: full text assessed
+DO  - 10.1007/978-3-030-90567-5_14
+ER  -
+
+TY  - JOUR
+AN  - rayyan-822539545
+TI  - Secure electronic voting system based on blockchain with dilithium authentication and zero-knowledge proof verification
+Y1  - 2026
+T2  - Scientific Reports
+AU  - Emad Alsuwat
+UR  - https://doi.org/10.1038/s41598-026-62925-1
+KW  - update search
+KW  - OpenAlex forward snowballing
+AB  - Electronic voting has become an important digital governance mechanism for remote elections, institutional decision-making, shareholder voting, public consultations, and large-scale Internet-based democratic participation. Despite its growing relevance, secure electronic voting remains difficult to implement because a practical system must simultaneously preserve voter anonymity, verify voter eligibility, prevent double voting, ensure ballot integrity, support public auditability, and maintain acceptable transaction throughput. To address these challenges, this study proposes a post-quantum secure and privacy-preserving blockchain-based electronic voting framework that integrates Dilithium digital signatures, zero-knowledge proofs, nullifier-based double voting prevention, encrypted ballot submission, smart contract-based election rule enforcement, and a Byzantine fault-tolerant consensus mechanism. In the proposed architecture, Dilithium signatures are used for post-quantum authentication of voter transactions and validator messages, whereas the zero-knowledge proof layer is used separately to verify voter eligibility, candidate validity, credential ownership, and correct nullifier generation without revealing the voter identity or ballot choice. Dilithium verification is performed externally at the transaction authentication layer, while the zero-knowledge circuit handles privacy-preserving voting logic. Each voter locally generates a private credential and submits only a public commitment during registration, thereby reducing the risk of authority-based impersonation or identity-to-vote linkage. Smart contracts verify the proof, reject reused nullifiers, enforce voting rules, and record auditable election events on the permissioned blockchain ledger. Experimental evaluation demonstrates that the proposed prototype achieves an average throughput of 408 transactions per second and an average block finalization time of 2.18 s under stress testing. The results indicate that the framework can provide a practical balance between post-quantum security, privacy preservation, verifiability, and transaction efficiency in permissioned electronic voting environments.
+N1  - OpenAlex | RAYYAN-INCLUSION: {"Reviewer 1"=>"Excluded"} | RAYYAN-LABELS: full text assessed
+DO  - 10.1038/s41598-026-62925-1
+ER  -
+
+TY  - JOUR
+AN  - rayyan-822539550
+TI  - Zero-Knowledge Proofs for Secure and Private Voting Systems
+Y1  - 2025
+T2  - International Journal of Academic and Industrial Research Innovations(IJAIRI)
+AU  - Murali Krishna Pasupuleti
+UR  - https://doi.org/10.62311/nesx/rphcrcscrbc2
+KW  - update search
+KW  - OpenAlex forward snowballing
+AB  - As democratic processes increasingly transition to digital environments, safeguarding voter privacy and maintaining electoral integrity have become paramount. This study investigates the application of Zero-Knowledge Proofs (ZKPs) as a cryptographic framework for developing secure and private electronic voting systems. A comparative performance evaluation was conducted between ZKP-based voting protocols and traditional systems, focusing on key metrics such as validation time, privacy leakage index, and memory usage. Quantitative data analysis, supported by statistical methods including mean comparisons and standard deviation assessments, highlights the superiority of ZKP-based systems in minimizing information leakage while maintaining verifiability. Although ZKP protocols introduce higher memory consumption, the trade-off results in substantially enhanced voter anonymity and reduced validation latency. The findings suggest that ZKPs provide a scalable and efficient solution to the dual challenge of transparency and privacy in digital voting infrastructures. This research contributes to the growing body of work on cryptographic voting technologies and underscores the importance of balancing security with performance in the design of future e-voting systems. Keywords: Zero-Knowledge Proofs, E-voting, Cryptography, Privacy, Secure Voting Systems, Digital Democracy, Voter Anonymity, Cryptographic Protocols, Electoral Integrity, Privacy-Preserving Computation
+N1  - OpenAlex | RAYYAN-INCLUSION: {"Reviewer 1"=>"Excluded"} | RAYYAN-LABELS: full text assessed
+DO  - 10.62311/nesx/rphcrcscrbc2
+ER  -
+
+TY  - CONF
+AN  - rayyan-822539600
+TI  - Cast-as-Intended Mechanism with Return Codes Based on PETs
+Y1  - 2017
+T2  - E-VOTE-ID
+AU  - Achim Brelle
+AU  - Tomasz Truderung
+UR  - https://doi.org/10.1007/978-3-319-68687-5_16
+KW  - update-search-2026-11-18
+N1  - Update Search | RAYYAN-INCLUSION: {"Reviewer 1"=>"Excluded"} | RAYYAN-LABELS: full text assessed
+DO  - 10.1007/978-3-319-68687-5_16
+ER  -
+
+TY  - CONF
+AN  - rayyan-822539610
+TI  - Design of good linear codes for a decoder based on majority voting procedure
+Y1  - 2016
+T2  - ACOSIS
+AU  - Issam Abderrahman Joundan
+AU  - Saïd Nouh
+AU  - Abdelwahed Namir
+UR  - https://doi.org/10.1109/ACOSIS.2016.7843918
+KW  - update-search-2026-11-18
+N1  - Update Search | RAYYAN-INCLUSION: {"Reviewer 1"=>"Excluded"} | RAYYAN-LABELS: full text assessed
+DO  - 10.1109/acosis.2016.7843918
+ER  -
+
+TY  - GEN
+AN  - rayyan-822539611
+TI  - Distributed Key Generation for NTRU
+Y1  - 2026
+T2  - IACR Cryptology ePrint Archive
+AU  - Patrick Hough
+AU  - Jérôme Nguyen
+AU  - Caroline Sandsbråten
+AU  - Tjerand Silde
+UR  - https://eprint.iacr.org/2026/1854
+KW  - update-search-2026-11-18
+AB  - NTRU-based encryption enjoys compact keys and ciphertexts and admits non-interactive distributed decryption, making it an attractive basis for threshold encryption with applications to threshold FHE, threshold signatures, and electronic voting. All known protocols, however, assume a secret key shared by a trusted dealer. The public NTRU key $h = f^{-1}g$ is a nonlinear function of the secret, so distributed key generation (DKG) techniques for LWE-based schemes do not apply, and generic MPC is prohibitively expensive. We present the first dedicated DKG protocol for NTRU. Each party publishes an NTRU sample, defining a joint public key whose secret key is shared multiplicatively, and a multiplicative-to-additive (MtA) conversion yields the additive sharing required for non-interactive decryption. The protocol runs in few rounds and is actively secure with abort. At the heart of our DKG lies the MtA conversion, for which we give two efficient lattice-based certified constructions; one from additively homomorphic NTRU encryption and one from homomorphic secret sharing, both of which may be of independent interest. We demonstrate the protocol by building a threshold variant of NTRU-Encrypt, which we prove secure and instantiate with concrete parameters.
+N1  - Update Search | RAYYAN-INCLUSION: {"Reviewer 1"=>"Excluded"} | RAYYAN-LABELS: full text assessed
+ER  -
+
+TY  - GEN
+AN  - rayyan-822539619
+TI  - Elections in the Post-Quantum Era: Is the Complexity Shield Strong Enough?
+Y1  - 2024
+T2  - CoRR
+AU  - Simon Schierreich
+UR  - https://doi.org/10.48550/arXiv.2403.05273
+KW  - update-search-2026-11-18
+N1  - Update Search | RAYYAN-INCLUSION: {"Reviewer 1"=>"Excluded"} | RAYYAN-LABELS: full text assessed
+DO  - 10.48550/arxiv.2403.05273
+ER  -
+
+TY  - JOUR
+AN  - rayyan-822539627
+TI  - Fast hybrid-MixNet for security and privacy using NTRU algorithm
+Y1  - 2021
+T2  - J. Inf. Secur. Appl.
+AU  - Khaleel Ahmad
+AU  - Afsar Kamal
+AU  - Khairol Amali Bin Ahmad
+AU  - Manju Khari
+AU  - Rubén González Crespo
+UR  - https://doi.org/10.1016/j.jisa.2021.102872
+KW  - update-search-2026-11-18
+N1  - Update Search | RAYYAN-INCLUSION: {"Reviewer 1"=>"Excluded"} | RAYYAN-LABELS: full text assessed
+DO  - 10.1016/j.jisa.2021.102872
+ER  -
+
+TY  - JOUR
+AN  - rayyan-822539651
+TI  - Lattice Based Universal Re-encryption for Mixnet
+Y1  - 2014
+T2  - J. Internet Serv. Inf. Secur.
+AU  - Kunwar Singh
+AU  - C. Pandu Rangan
+AU  - A. K. Banerjee
+UR  - https://doi.org/10.22667/JISIS.2014.02.31.001
+KW  - update-search-2026-11-18
+N1  - Update Search | RAYYAN-INCLUSION: {"Reviewer 1"=>"Excluded"} | RAYYAN-LABELS: full text assessed
+DO  - 10.22667/jisis.2014.02.31.001
+ER  -
+
+TY  - GEN
+AN  - rayyan-822539686
+TI  - On the Estonian Internet Voting System, IVXV, SoK and Suggestions
+Y1  - 2025
+T2  - IACR Cryptology ePrint Archive
+AU  - Shymaa M. Arafat
+UR  - https://eprint.iacr.org/2025/506
+KW  - update-search-2026-11-18
+AB  - The Estonian i-voting experience, since 2005, is probably the richest to analyze; yet it still holds a collection of noteworthy threats as stated in the 2025 Estonian Academy of Science (Cyber Security Committee) report. This paper first gathers vulnerabilities discovered and improvements/fixes introduced to the Estonian i-voting system, IVXV, in the years 2023-2025; then presents a thorough analysis of its status, as of October 2025 version, with exploits pointed out and solutions suggested. In our review, we shade some light on automated formal verification research attempts that went unnoticed by the Estonian research community; we also notice that, since 2024, forcing a time gap between multiple votes could prevent Perreira revoting attack for verifying voters. Although the problem of not authenticating the Voting Application (VA) is not new and was discussed in the Estonian report, we warn of possible threats that have been missed. We show how new technologies like anonymous online auctions between candidates and hardware execution attests for conditional payment can be used to orchestrate an automated large-scale attack where an encrypted vote is generated online without the vote sellers even knowing who they’re voting for; adding fresh randomness to each ballot enables the attack to pass duplicate ballots anomaly check if existed. We agree that compromised voters’ credentials is a known threat to all i-voting systems; however, it only gets severe in the Estonian case where any application can cast a vote. Finally, we discuss the approaching quantum threat and recommend protecting election data from the possible HNDL (Harvest Now Decrypt Later) privacy threat by encrypting ballots, while residing on the system servers, using a quantum secure symmetric key algorithm (AES). The appendices contain also two suggested solutions for insiders' threat.
+N1  - Update Search | RAYYAN-INCLUSION: {"Reviewer 1"=>"Excluded"} | RAYYAN-LABELS: full text assessed
+ER  -
+
+TY  - GEN
+AN  - rayyan-822539700
+TI  - Proof of a shuffle for lattice-based cryptography (Full version)
+Y1  - 2017
+T2  - IACR Cryptol. ePrint Arch.
+AU  - Núria Costa
+AU  - Ramiro Martínez
+AU  - Paz Morillo
+UR  - http://eprint.iacr.org/2017/900
+KW  - update-search-2026-11-18
+AB  - In this paper we present the first proof of a shuffle for lattice-based cryptography which can be used to build a universally verifiable mix-net capable of mixing votes encrypted with a post-quantum algorithm, thus achieving long-term privacy. Universal verifiability is achieved by means of the publication of a non-interactive zero knowledge proof of a shuffle generated by each mix-node which can be verified by any observer. This published data guarantees long-term privacy since its security is based on perfectly hiding commitments and also on the hardness of solving the Ring Learning With Errors (RLWE) problem, that is widely believed to be quantum resistant.
+N1  - Update Search | RAYYAN-INCLUSION: {"Reviewer 1"=>"Included"} | RAYYAN-LABELS: full text assessed
+ER  -
+
+TY  - GEN
+AN  - rayyan-822539761
+TI  - Verifiable Decryption for BGV
+Y1  - 2021
+T2  - IACR Cryptology ePrint Archive
+AU  - Tjerand Silde
+UR  - https://eprint.iacr.org/2021/1693
+KW  - update-search-2026-11-18
+AB  - In this work we present a direct construction for verifiable decryption for the BGV encryption scheme by combining existing zero-knowledge proofs for linear relations and bounded values. This is one of the first constructions of verifiable decryption protocols for lattice-based cryptography, and we give a protocol that is simpler and at least as efficient as the state of the art when amortizing over many ciphertexts. To prove its practicality we provide concrete parameters, resulting in proof size of less than $44 \tau$ KB for $\tau$ ciphertexts with message space $2048$ bits. Furthermore, we provide an open source implementation showing that the amortized cost of the verifiable decryption protocol is only $76$ ms per message when batching over $\tau = 2048$ ciphertexts.
+N1  - Update Search | RAYYAN-INCLUSION: {"Reviewer 1"=>"Included"} | RAYYAN-LABELS: full text assessed
+ER  -
+
+TY  - JOUR
+AN  - rayyan-822545514
+TI  - PQKryvos: Post-Quantum Secure E-Voting With Flexible Ballot Formats and Public Tally-Hiding
+Y1  - 2026
+T2  - Proc. Priv. Enhancing Technol.
+AU  - Nicolas Huber
+AU  - Ralf Küsters
+AU  - Pascal Reisert
+UR  - ["https://doi.org/10.56553/popets-2026-0164", "https://eprint.iacr.org/2026/1004"]
+KW  - update-search-2026-11-18
+AB  - Fair and free elections are the foundation of democracies and democratic processes. They require voting protocols that guarantee the integrity and verifiability of the result, as well as the private choice of each voter. Currently deployed e-voting protocols rely on traditional hardness assumptions, like the discrete logarithm problem, to provide these security guarantees. They are not post-quantum secure (pq-secure). While first proposals for pq-secure protocols exist, they are limited in the variety of voting scenarios they can support and/or in terms of efficiency. In this work, we therefore propose PQKryvos, an efficient and flexible pq-secure homomorphic e-voting protocol that can be instantiated for a wide variety of election methods and ballot formats. Our construction efficiently combines homomorphic lattice-based commitments with hash-based general-purpose proofs (GPZKPs) to ensure ballot correctness. As a pq-secure instantiation of the Kryvos framework introduced by Huber et al. (CCS 2022), PQKryvos not only provides voter privacy and (public) verifiability of the result, but additionally allows for the stronger privacy notion of public tally-hiding. Public tally-hiding ensures that only the intended election result (such as the full vote count or only the winner) is publicly revealed, while no additional information is leaked. This further improves the privacy for both voters and election candidates. PQKryvos is the first homomorphic pq-secure e-voting protocol to generically support arbitrary ballot formats and the first to provide public tally-hiding. Our implementation and evaluation of PQKryvos demonstrate that it achieves practical performance for diverse election schemes and outperforms the original pre-quantum Kryvos instantiation in some settings. Moreover, we demonstrate that by utilizing GPZKPs, existing pq-secure e-voting protocols can support additional ballot formats, can be enhanced in their tallying phase, and can be extended to publicly tally-hiding protocols.
+N1  - Update Search | RAYYAN-INCLUSION: {"Reviewer 1"=>"Included"} | RAYYAN-LABELS: full text assessed
+DO  - 10.56553/popets-2026-0164
+ER  -
+
+TY  - GEN
+AN  - rayyan-822545515
+TI  - Threshold Post-Quantum E-Voting from Lattice Commitments
+Y1  - 2026
+T2  - IACR Cryptology ePrint Archive
+AU  - Jalal Alizadeh
+AU  - Yadigar Imamverdiyev
+AU  - Ali Huseynli
+UR  - https://eprint.iacr.org/2026/2500
+KW  - update-search-2026-11-18
+AB  - Lattice-based homomorphic e-voting protocols built on commitments, such as EVOLVE, keep ballots private against all but one authority and the tally verifiable even if all authorities collude, but need every authority to tally. We present T-EVOLVE, in which votes are Shamir-shared over the commitment message space: any t of n authorities that took part in the checking phase complete the tally, privacy holds against t-1 colluding authorities and verifiability against all. The voter proves that her committed shares form a Reed-Solomon codeword whose value at zero is a valid vote; the parity checks cost no communication, and tallying interpolates public column sums without norm growth. Complaints of authorities, including about ciphertexts that do not decrypt, are publicly verifiable given encryption with publicly verifiable opening, which we define and instantiate under LWE. We prove privacy, verifiability, individual verifiability and robustness in the classical random oracle model; the verifiability reduction is not tight and the parameters rest on classical hardness estimates. In our C implementation, a yes/no ballot for four authorities takes 109 KB without signatures, or 147 KB with the computed seed ciphertexts, and an authority aggregates 10^4 ballots in about three minutes per successful tally round on one core.
+N1  - Update Search | RAYYAN-INCLUSION: {"Reviewer 1"=>"Included"} | RAYYAN-LABELS: full text assessed
+ER  -
+
+TY  - GEN
+AN  - rayyan-822545516
+TI  - Lattice-Based Shuffle Arguments using Subset Checking
+Y1  - 2026
+T2  - IACR Cryptology ePrint Archive
+AU  - Behzad Abdolmaleki
+AU  - Prastudy Fauzi
+AU  - Jiaqi Gu
+AU  - Toomas Krips
+AU  - Nahid Roustaeifar
+UR  - https://eprint.iacr.org/2026/1540
+KW  - update-search-2026-11-18
+AB  - Shuffle arguments are a fundamental building block in mix-nets and related privacy-preserving systems, where they are used to prove that a set of ciphertexts or commitments is a permutation and rerandomization of another set without changing the underlying messages. Existing communication-efficient shuffle arguments rely on classical assumptions, whereas known lattice-based constructions are still significantly less efficient. In this paper, we present a lattice-based shuffle argument with short proofs by using the subset-checking approach of Abdolmaleki et al. (SCN 2024) in the lattice setting. Our main construction proves correct shuffles of Ajtai commitments and is built on the ABDLOP commitments and lattice-based zero-knowledge framework of Lyubashevsky et al. (Crypto 2022). The protocol is secure under the Module-SIS and Module-LWE assumptions in the random oracle model. A key technical ingredient is a rerandomization method for the derived commitment key, which restores the distributional properties needed for soundness even when the input commitments may depend on the prover. We further extend our approach to obtain shuffle arguments for ciphertexts and public keys, yielding applications to lattice-based mix-nets and single secret leader election. Finally, we implement our construction and compare it with prior lattice-based shuffle protocols, obtaining substantial improvements in communication, proving time, and verification time.
+N1  - Update Search | RAYYAN-INCLUSION: {"Reviewer 1"=>"Included"} | RAYYAN-LABELS: full text assessed
+ER  -
+
+TY  - THES
+AN  - rayyan-822545517
+TI  - Return Codes from Lattice Assumptions
+Y1  - 2022
+T2  - Master's thesis, Norwegian University of Science and Technology (NTNU)
+AU  - Audhild Høgåsen
+KW  - update-search-2026-11-18
+AB  - We present an approach for creating return codes for lattice-based electronic voting. For a voting system with four control components and two-round communications, our scheme results in a total of 2.3 MB of communication per voter, taking less than 1 s of computation. The Swiss Post electronic voting protocol [Swi21], planned for use in elections and referendums in Switzerland, assumes an untrustworthy voting server and offers individual verifiability, universal verifiability, and privacy. The protocol is based on discrete log-type assumptions, whose security could be broken by quantum computers in a decade or two. This is not only a future threat against integrity, but also a threat against privacy of votes cast today. Together with the shuffle and the decryption protocols by Aranha et al. [Ara+21; Ara+22], the return codes presented can be used to build a post-quantum secure cryptographic voting scheme compatible with the trust assumptions of [Swi21]. While [Ara+21] includes return codes, but assumes a trustworthy voting server, [Ara+22] allows for an untrustworthy voting server but does not include return codes. We fill this gap.
+N1  - Update Search | RAYYAN-INCLUSION: {"Reviewer 1"=>"Included"} | RAYYAN-LABELS: full text assessed
+ER  -
+
+TY  - CONF
+AN  - rayyan-822545518
+TI  - Verifiable Decryption in the Head
+Y1  - 2022
+T2  - ACISP 2022
+AU  - Kristian Gjøsteen
+AU  - Thomas Haines
+AU  - Johannes Müller
+AU  - Peter Rønne
+AU  - Tjerand Silde
+UR  - https://eprint.iacr.org/2021/558
+KW  - update-search-2026-11-18
+AB  - In this work we present a new approach to verifiable decryption which converts a 2-party passively secure distributed decryption protocol into a 1-party proof of correct decryption. To introduce our idea, we present a toy example for an ElGamal distributed decryption protocol that we also give a machine checked proof of, in addition to applying our method to lattices. This leads to an efficient and simple verifiable decryption scheme for lattice-based cryptography, especially for large sets of ciphertexts; it has small size and lightweight computations as we reduce the need of zero-knowledge proofs for each ciphertext. We believe the flexibility of the general technique is interesting and provides attractive trade-offs between complexity and security, in particular for the interactive variant with smaller soundness. Finally, the protocol requires only very simple operations, making it easy to correctly and securely implement in practice. We suggest concrete parameters for our protocol and give a proof of concept implementation, showing that it is highly practical.
+N1  - Update Search | RAYYAN-INCLUSION: {"Reviewer 1"=>"Excluded"} | RAYYAN-LABELS: full text assessed
+ER  -
+
+TY  - CONF
+AN  - rayyan-822545519
+TI  - Proof of a Shuffle for Lattice-Based Cryptography
+Y1  - 2017
+T2  - NordSec
+AU  - Núria Costa
+AU  - Ramiro Martínez
+AU  - Paz Morillo
+UR  - ["https://doi.org/10.1007/978-3-319-70290-2_17", "https://eprint.iacr.org/2017/900"]
+KW  - update-search-2026-11-18
+AB  - In this paper we present the first proof of a shuffle for lattice-based cryptography which can be used to build a universally verifiable mix-net capable of mixing votes encrypted with a post-quantum algorithm, thus achieving long-term privacy. Universal verifiability is achieved by means of the publication of a non-interactive zero knowledge proof of a shuffle generated by each mix-node which can be verified by any observer. This published data guarantees long-term privacy since its security is based on perfectly hiding commitments and also on the hardness of solving the Ring Learning With Errors (RLWE) problem, that is widely believed to be quantum resistant.
+N1  - Update Search | RAYYAN-INCLUSION: {"Reviewer 1"=>"Excluded"} | RAYYAN-LABELS: full text assessed
+DO  - 10.1007/978-3-319-70290-2_17
+ER  -
+
+TY  - GEN
+AN  - rayyan-822545520
+TI  - Post-Quantum Anonymous Veto Networks
+Y1  - 2020
+T2  - IACR Cryptology ePrint Archive
+AU  - Jintai Ding
+AU  - Doug Emery
+AU  - Johannes Müller
+AU  - Peter Y. A. Ryan
+AU  - Vonn Kee Wong
+UR  - https://eprint.iacr.org/2020/1023
+KW  - update-search-2026-11-18
+KW  - also-screened-in-first-round
+AB  - Anonymous veto networks (AV-nets), originally proposed by Hao and Zielinski (2006), are particularly lightweight protocols for eval- uating a veto function in a peer-to-peer network such that anonymity of all protocol participants is preserved. Prior to this work, anonymity in all AV-nets from the literature relied on the decisional Diffie-Hellman (DDH) assumption and can thus be broken by (scalable) quantum com- puters. In order to defend against this threat, we propose two practical and completely lattice-based AV-nets. The first one is secure against pas- sive and the second one is secure against active adversaries. We prove that anonymity of our AV-nets reduces to the ring learning with er- rors (RLWE) assumption. As such, our AV-nets are the first ones with post-quantum anonymity. We also provide performance benchmarks to demonstrate their practicality.
+N1  - Update Search | RAYYAN-INCLUSION: {"Reviewer 1"=>"Included"} | RAYYAN-LABELS: full text assessed
+ER  -
+
+TY  - CONF
+AN  - rayyan-822545521
+TI  - A roadmap to fully homomorphic elections: Stronger security, better verifiability
+Y1  - 2017
+T2  - Financial Cryptography and Data Security Workshops (Voting 2017)
+AU  - Kristian Gjøsteen
+AU  - Martin Strand
+UR  - https://eprint.iacr.org/2017/166
+KW  - update-search-2026-11-18
+AB  - After the trials of remote internet voting for local elections in 2011 and parliamentary elections in 2013, a number of local referendums has renewed interest in internet voting in Norway. The voting scheme used in Norway is not quantum-safe and it has limited voter verifiability. In this case study, we consider how we can use fully homomorphic encryption to construct a quantum-safe voting scheme with better voter verifiability. While fully homomorphic cryptosystems are not efficient enough for the the system we sketch to be implemented and run today, we expect future improvements in fully homomorphic encryption which may eventually make these techniques practical.
+N1  - Update Search | RAYYAN-INCLUSION: {"Reviewer 1"=>"Included"} | RAYYAN-LABELS: full text assessed
+ER  -
+
+TY  - GEN
+AN  - rayyan-822545522
+TI  - Haechi: Simple Commitment-based Keyless In-person Verifiable Elections
+Y1  - 2026
+T2  - IACR Cryptology ePrint Archive
+AU  - Jiwon Kim
+AU  - Michael Naehrig
+AU  - Bharath Namboothiry
+AU  - Olivier Pereira
+AU  - Josh Benaloh
+UR  - https://eprint.iacr.org/2026/613
+KW  - update-search-2026-11-18
+AB  - Verifiable election systems allow voters to verify that their secret ballots were accurately recorded and counted, while enabling anyone to verify the announced tallies. However, two practical obstacles stand between this guarantee and actual verification. First, public election records can be prohibitively large: for an election with one million ballots, deployed systems may publish more than 100GB of cryp- tographic data. Second, most existing systems protect ballot privacy through encryption, introducing key management—usually one of the most cumbersome and error-prone components of election administration. We present Haechi, a keyless verifiable election scheme for in-person voting, based on cryptographic vector commitments rather than encryption. At the core of Haechi is a new zero-knowledge proof of ballot well-formedness based on Compressed Σ-protocol theory. Our proof scheme proves the validity of an entire ballot using only a logarithmic number of group elements in the number of the ballot options. This allows all of a voter’s selections to be encoded into a single vector commitment. With this approach, Haechi reduces the data required for public verification by more than an order of magnitude compared to prior in-person verifiable election systems. Haechi thereby makes verifications for large-scale election considerably more practical. We also give a post-quantum instantiation of Haechi based on lattice commitments, which preserves the same keyless workflow at the cost of larger election records.
+N1  - Update Search | RAYYAN-INCLUSION: {"Reviewer 1"=>"Included"} | RAYYAN-LABELS: full text assessed
+ER  -
+
+TY  - CONF
+AN  - rayyan-822545523
+TI  - Post-Quantum Privacy for Traceable Receipt-Free Encryption
+Y1  - 2026
+T2  - PKC 2026
+AU  - Paola de Perthuis
+AU  - Thomas Peters
+UR  - https://eprint.iacr.org/2024/2087
+KW  - update-search-2026-11-18
+AB  - Traceable Receipt-free Encryption (TREnc) has recently been introduced by Devillez, Pereira and Peters (Asiacrypt’22) as a verifiable public-key encryption primitive allowing to randomize ciphertexts in order to remove any subliminal information up to a public trace which prevents the malleability of the underlying plaintexts. This unique feature generically enables the construction of voting systems by allowing voters to encrypt their votes, tracing whether a published ballot takes their choices into account, and preventing them from proving how they voted. While being a very promising primitive, the few existing TREnc mechanisms solely rely on discrete-logarithm related assumptions making them vulnerable to the well-known harvest now, decrypt later attack in the wait of quantum computers. In this article, we address this limitation by building the first TREnc which can be safely used today until the advent of quantum adversaries. More precisely, based on the observation that security must hold at the time the primitive is used while only privacy should withstand in the post-quantum era, our solution relies on a mix of pre-quantum and post-quantum cryptography. As a first contribution, we generalize the original TREnc primitive that is too restrictive to be easily compatible with built-in lattice-based semantically-secure encryption. Our more flexible model keeps all the ingredients generically implying receipt-free voting. Next, we design our construction with the following essential proper- ties for trustworthy elections: (i) it is provably-secure in the standard model; (ii) it relies on standard assumptions, namely Ring Learning With Errors (RLWE) coupled with pairing-based statistical zero-knowledge simulation-sound SXDH-based proofs; and (iii) it further enjoys a public-coin common reference string removing the need of a trusted setup.
+N1  - Update Search | RAYYAN-INCLUSION: {"Reviewer 1"=>"Included"} | RAYYAN-LABELS: full text assessed
+ER  -
+
+TY  - JOUR
+AN  - rayyan-822545524
+TI  - Lattice-Based Blind Ring Signature With Applications to Anonymous Voting Systems
+Y1  - 2026
+T2  - IEEE Trans. Dependable Secur. Comput.
+AU  - Xue Chen
+AU  - Shiyuan Xu
+AU  - Yu Guo
+AU  - Siu-Ming Yiu
+AU  - Xiaohua Jia
+AU  - Bin Xiao
+UR  - https://doi.org/10.1109/TDSC.2026.3694695
+KW  - update-search-2026-11-18
+AB  - Ase-votingadoptiongrows,ensuringvoteranonymity and ballot integrity is essential. Blind ring signatures provide both blindness and ring anonymity, enabling anonymous yet verifiable voting. However, existing schemes either rely on discrete logarithm assumptions which vulnerable to quantum adversaries, or fail to achieve both blindness and anonymity. In the post-quantum setting, only a few lattice-based blind ring signatures have appeared and suffer from large signature sizes, limiting practicality for large- scale deployments. Thus, developing practical lattice-based blind ring signature is crucial. In this work, we present LBRS, a lattice- based blind ring signature that transforms the two-round Snow- Blind protocol from the discrete logarithm setting to the lattice set- ting while seamlessly integrating ring signature functionality. Un- like existing solutions, LBRS achieves post-quantum security while preserving blindness and introducing ring anonymity, making it robust against quantum attackers. We implement LBRS within a complete post-quantum anonymous voting architecture, ensuring end-to-end security, full voter anonymity, ballot integrity, transpar- ent and verifiable tallying, and practical deployment. We formally prove that LBRS satisfies correctness, anonymity, blindness, and one-more unforgeability under lattice assumptions. Experiments show that LBRS offers a significant advantage in signature size and comparable time costs, positioning it as a strong candidate for large-scale, post-quantum secure elections.
+N1  - Update Search | RAYYAN-INCLUSION: {"Reviewer 1"=>"Included"} | RAYYAN-LABELS: full text assessed
+DO  - 10.1109/tdsc.2026.3694695
+ER  -
+
+TY  - CONF
+AN  - rayyan-822545525
+TI  - More Efficient Lattice-Based Verifiable Decryption from LWR
+Y1  - 2025
+T2  - WAHC@CCS
+AU  - Thomas Haines
+AU  - Emil August Hovd Olaisen
+AU  - Peter Browne Rønne
+AU  - Tjerand Silde
+UR  - https://doi.org/10.1145/3733811.3767315
+KW  - update-search-2026-11-18
+AB  - We introduce a straightforward and efficient lattice-based verifiable decryption scheme that improves upon the framework by Gjøsteen, Haines, Müller, Rønne, and Silde (ACISP 2022). Our design relies on a passively secure distributed decryption scheme and MPC-in- the-Head techniques, enabling efficient verifiable decryption for (fully) homomorphic encryption schemes. Our improvements result in 440× smaller proof sizes compared to the previous construction, achieved by adapting the nearly linear decryption algorithm based on learning with rounding (LWR) by Boyle, Kohl, and Scholl (IACR EC 2019). Additionally, this leads to a tenfold reduction in proof size compared to the current leading schemes by Silde (Voting 2022) and Lyubashevsky, Nguyen, and Seiler (IACR PKC 2021).
+N1  - Update Search | RAYYAN-INCLUSION: {"Reviewer 1"=>"Excluded"} | RAYYAN-LABELS: full text assessed
+DO  - 10.1145/3733811.3767315
+ER  -
+
+TY  - CONF
+AN  - rayyan-822545526
+TI  - Zero-Knowledge Proofs from Learning Parity with Noise: Optimization, Verification, and Application
+Y1  - 2025
+T2  - IEEE Computer Security Foundations Symposium (CSF 2025)
+AU  - Thomas Haines
+AU  - Johannes Müller
+AU  - Rafieh Mosaheb
+AU  - Reetika
+KW  - update-search-2026-11-18
+KW  - also-screened-in-first-round
+AB  - Zero-Knowledge Proofs (ZKPs) are cryptographic building blocks of many privacy-preserving security protocols. An important research focus in this area is the development of post-quantum ZKPs. These are ZKPs whose security is reduced to computational hardness assumptions that are assumed to be intractable even by scalable quantum computers. In this paper, we study the post-quantum ZKPs of Jain, Krenn, Pietrzak, and Tentes (Asiacrypt 2012). These are the only ZKPs for proving arbitrary binary statements whose security reduces to the Learning Parity with Noise (LPN) problem–a very conservative post-quantum hardness assumption. We make the following contributions to further develop the potential and understanding of these ZKPs. First, we optimize the efficiency of the verifier by several orders of magnitude, making this part as computationally light as that of the prover. Second, we show that the only open source implementation of these ZKPs does not implement them correctly, allowing a malicious prover to convince the verifier of false statements. Third, we formally verify for the first time the security of these (optimized) ZKPs in EasyCrypt. Fourth, we show how these ZKPs can be used to construct the first code-based ZKP of shuffle and verifiable e-voting protocol.
+N1  - Update Search | RAYYAN-INCLUSION: {"Reviewer 1"=>"Excluded"} | RAYYAN-LABELS: full text assessed
+DO  - 10.1109/csf64896.2025.00010
+ER  -
+
+TY  - GEN
+AN  - rayyan-822545527
+TI  - Isogeny-Based Secure Voting Systems for Large-Scale Elections
+Y1  - 2024
+T2  - IACR Cryptology ePrint Archive
+AU  - Mohammed El Baraka
+AU  - Siham Ezzouak
+UR  - https://eprint.iacr.org/2024/1472
+KW  - update-search-2026-11-18
+AB  - This article presents an in-depth study of isogeny-based cryptographic methods for the development of secure and scalable electronic voting systems. We address critical challenges such as voter privacy, vote integrity, and resistance to quantum attacks. Our work introduces novel cryptographic protocols leveraging isogenies, establishing a robust framework for post-quantum secure electronic voting. We provide detailed mathematical foundations, protocol designs, and security proofs, demonstrating the efficacy and scalability of our proposed system in large-scale elections.
+N1  - Update Search | RAYYAN-INCLUSION: {"Reviewer 1"=>"Excluded"} | RAYYAN-LABELS: full text assessed
+ER  -
+
+TY  - JOUR
+AN  - rayyan-822545528
+TI  - An efficient quantum-resistant undeniable signature protocol for the E-voting system
+Y1  - 2024
+T2  - J. Inf. Secur. Appl.
+AU  - Quanrun Li
+AU  - Debiao He
+AU  - Yitao Chen
+AU  - Jiaming Wen
+AU  - Zhichao Yang
+UR  - https://doi.org/10.1016/j.jisa.2024.103714
+KW  - update-search-2026-11-18
+AB  - The Internet technology’s rapid development makes electronic voting become an important way to ensure democracy and fairness during the election process. Compared with manual voting, electronic voting mainly relies on mobile terminals and Internet technology. Therefore, it can effectively avoid manual errors and guarantee the authenticity of the voting result. Although lots of electronic voting systems have been constructed, cryptographic protocols in these systems are vulnerable to attacks from the quantum computer. Therefore, an efficient quantum-resistant undeniable signature protocol for the electronic voting system is proposed in this paper, which is based on the Fiat–Shamir signature framework. The proposed undeniable signature protocol not only ensures the integrity of voting results but also allows voters to decide the time when the verification process happens. Additionally, the random oracle model is utilized to analyze the security of our protocol. We also make a detailed performance analysis to show the potential value of this protocol in electronic voting.
+N1  - Update Search | RAYYAN-INCLUSION: {"Reviewer 1"=>"Included"} | RAYYAN-LABELS: full text assessed
+DO  - 10.1016/j.jisa.2024.103714
+ER  -
+
+TY  - GEN
+AN  - rayyan-822545529
+TI  - A Quantum-Secure and Blockchain-Integrated E-Voting Framework with Identity Validation
+Y1  - 2025
+T2  - CoRR
+AU  - Ashwin Poudel
+AU  - Utsav Poudel
+AU  - Dikshyanta Aryal
+AU  - Anuj Nepal
+AU  - Pranish Pathak
+AU  - Subramaniyaswamy V
+UR  - https://doi.org/10.48550/arXiv.2511.16034
+KW  - update-search-2026-11-18
+AB  - The rapid growth of quantum computing poses a threat to the cryptographic foundations of digital systems, requiring the development of secure and scalable electronic voting (e-voting) frameworks. We introduce a post-quantum secure e- voting architecture that integrates Falcon lattice-based digital sig- natures, biometric authentication via MobileNetV3 and AdaFace, and a permissioned blockchain for tamper-proof vote storage. Voter registration involves capturing facial embeddings, which are digitally signed using Falcon and stored on-chain to ensure integrity and non-repudiation. During voting, real-time biometric verification is performed using anti-spoofing techniques and cosine similarity matching. The system demonstrates low latency and robust spoof detection monitored through Prometheus and Grafana for real-time auditing. The average classification error rates (ACER) are below 3.5% on CelebA-Spoof and under 8.2% on the Wild Face Anti-Spoofing (WFAS) dataset. Blockchain anchoring incurs minimal gas overhead, approximately 3.3% for registration and 0.15% for voting, supporting system efficiency, auditability, and transparency. The experimental results confirm the system’s scalability, efficiency, and resilience under concur- rent loads. This approach offers a unified solution to address key challenges in voter authentication, data integrity & quantum- resilient security for digital systems.
+N1  - Update Search | RAYYAN-INCLUSION: {"Reviewer 1"=>"Excluded"} | RAYYAN-LABELS: full text assessed
+DO  - 10.48550/arxiv.2511.16034
+ER  -
+
+TY  - JOUR
+AN  - rayyan-822545530
+TI  - Towards secure democracy: a hybrid blockchain-enabled secure and scalable e-voting system with sharding and post-quantum cryptography
+Y1  - 2026
+T2  - Int. J. Syst. Assur. Eng. Manag.
+AU  - Rabiul Rahat
+AU  - Sohel Ahmed Joni
+AU  - Nishat Tasnin
+AU  - Partho Ghose
+AU  - Loveleen Gaur
+UR  - https://doi.org/10.1007/s13198-025-02927-w
+KW  - update-search-2026-11-18
+AB  - Voting rights represent the cornerstone of democratic governance, empowering citizens to shape their nation’s future. However, modern democracies face mount- ing pressure to balance transparency, security, and environ- mental stewardship in their electoral processes. Conventional paper-based voting systems present significant challenges: substantial ecological footprints through deforestation and CO2 emissions, vulnerability to fraud and human error, and inherent scalability limitations that strain electoral infra- structure. We present PQR-HAC, a novel hybrid blockchain e-voting architecture that addresses these critical deficiencies through advanced sharding mechanisms and post-quantum cryptographic protocols. Our system employs geographically distributed blockchain shards that reduce transaction latency by 40% while supporting large-scale electoral operations. A custom multiparty computation (MPC) protocol gener- ates anonymized voter tokens, effectively preventing coer- cion and duplicate voting while preserving voter privacy integrity. Performance evaluation using real-world election datasets demonstrates that PQR-HAC achieves 3.2 times higher transaction throughput compared to existing blockchain voting implementations, establishing its feasibility for national-scale deployment.
+N1  - Update Search | RAYYAN-INCLUSION: {"Reviewer 1"=>"Excluded"} | RAYYAN-LABELS: full text assessed
+DO  - 10.1007/s13198-025-02927-w
+ER  -
+
+TY  - JOUR
+AN  - rayyan-822545531
+TI  - A smart card oriented secure electronic voting machine built on NTRU
+Y1  - 2020
+T2  - Int. Arab J. Inf. Technol.
+AU  - Safdar Hussain Shaheen
+AU  - Muhammad Yousaf
+AU  - Mudassar Jalil
+UR  - https://doi.org/10.34028/iajit/17/3/12
+KW  - update-search-2026-11-18
+KW  - also-screened-in-first-round
+AB  - Free and fair elections are indispensable to quantify the sentiments of the populace for forming the government of representatives in democratic countries. Due to its procedural variation from country to country and complexity, to maneuverer, it is a challenging task. Since the Orthodox paper-based electoral systems are slow and error-prone, therefore, a secure and efficient electoral system always remained a key area of research. Although a lot of literature is available on this topic. However, due to reported anomalies and weaknesses in American and France election in 2016, it once again has become a pivotal subject of research. In this article, we proposed a new secure and efficient electronic voting scheme based on public key cryptosystem dubbed as Number Theory Research Unit (NTRU). Furthermore, an efficient and robust three factors authentication protocol based on a personalized memorable password, a smartcard, and bioHash is proposed to validate the legitimacy of a voter for casting a legal vote. NTRU based blind signatures are used to preserve the anonymity and privacy of vote and voters, whereas the proficiency of secure and efficient counting of votes is achieved through NTRU based homomorphic tally. Non-coercibility and individual verifiability are attained through Mark Pledge scheme. The proposed applied electronic voting scheme is, secure, transparent and efficient for large scale elections.
+N1  - Update Search | RAYYAN-INCLUSION: {"Reviewer 1"=>"Included"} | RAYYAN-LABELS: full text assessed
+DO  - 10.34028/iajit/17/3/12
+ER  -
+
+TY  - GEN
+AN  - rayyan-822545532
+TI  - K-Linkable Ring Signatures and Applications in Generalized Voting
+Y1  - 2025
+T2  - IACR Cryptology ePrint Archive
+AU  - Wonseok Choi
+AU  - Xiangyu Liu
+AU  - Yanxin Pang
+AU  - Lirong Xia
+AU  - Vassilis Zikas
+UR  - https://eprint.iacr.org/2025/243
+KW  - update-search-2026-11-18
+KW  - also-screened-in-first-round
+AB  - Linkable ring signatures (LRS) allow a user to sign anonymously on behalf of a ring at most once: two signatures from the same signer are publicly identified, i.e., linked. Linkability makes LRS suitable for classical, plurality voting protocols---each voter casts at most one vote and the candidate with the most votes wins. Several voting and governance scenarios rely on (generalized) rules rather than plurality. For example, in ranked voting, voters submit a ranking of the candidates, and the outcome is a function of these rankings. Such generalized rules are common in social choice theory, and have recently found their way into blockchain governance, e.g., for prioritizing (voting on) proposed (candidate) projects. However, unlike plurality voting, using LRS for voters to sign their votes (rankings) does not guarantee vote privacy as one can observe the rankings of each individual voter. We introduce $k$-Linkable Ring Signatures ($k$-LRS), an extension of standard (1-)linkable signatures, which simultaneously achieves anonymity and privacy in generalized voting. A $k$-LRS scheme has the following properties: ($k$-)Anonymity: a user can sign anonymously (on behalf of the ring) up to $k$ times, so that no one can link his signatures. ($k$-)Linkability: If any signer signs more than $k$ times, all his signatures are publicly linked (individual $k$-linkability); and, any set of $c$ signers cannot generate more than $k \cdot c$ unlinked signatures (collective $k$-linkability). We provide two constructions of $k$-LRS: one is from the DDH, and the other is from SIS (hence post-quantum) achieving unconditional anonymity, which we believe is important for voting situations which keep state indefinitely., e.g., blockchain governance mechanisms. We, then, show how $k$-LRS can be applied to a broad range of voting rules, including score voting, multi-voting, and Borda. Our voting protocols are non-interactive---each voter just posts a message on a bulletin board---which highlights the potential of $k$-LRS in blockchain-governance scenarios. Finally, we initiate the study of computational hardness of linking, i.e., exposing violations of $k$-linkability. Our study shed light to trade-offs between privacy, statefulness, and linkability of $k$-LRS, and as a result to their usefulness (and limitations) for digital governance.
+N1  - Update Search | RAYYAN-INCLUSION: {"Reviewer 1"=>"Included"} | RAYYAN-LABELS: full text assessed
+ER  -
+
+TY  - CONF
+AN  - rayyan-822545533
+TI  - Blockchain Governance via Sharp Anonymous Multisignatures
+Y1  - 2025
+T2  - AFT 2025
+AU  - Wonseok Choi
+AU  - Xiangyu Liu
+AU  - Vassilis Zikas
+UR  - https://eprint.iacr.org/2023/1881
+KW  - update-search-2026-11-18
+AB  - Electronic voting has occupied a large part of the cryptographic protocols literature. The recent reality of blockchains---in particular, their need for online governance mechanisms---has brought new parameters and requirements to the problem. We identify the key requirements of a blockchain governance mechanism, namely correctness (including eliminative double votes), voter anonymity, and traceability, and investigate mechanisms that can achieve them with minimal interaction and under assumptions that fit the blockchain setting. First, we define a signature-like primitive, which we term \textit{sharp anonymous multisignatures} (in short, $\sharp$AMS) that tightly meets the needs of blockchain governance. In a nutshell, $\sharp$AMSs allow any set of parties to generate a signature, e.g., on a proposal to be voted upon, which, if posted on the blockchain, hides the identities of the signers/voters but reveals their number. This can be seen as a (strict) generalization of threshold ring signatures (TRS). We next turn to constructing such $\sharp$AMSs and using them in various governance scenarios---e.g., single vote vs. multiple votes per voter. In this direction, although the definition of TRS does not imply $\sharp$AMS, one can compile some existing TRS constructions into $\sharp$AMS. This raises the question: What is the TRS structure that allows such a compilation? To answer the above, we devise templates for TRSs. Our templates encapsulate and abstract the structure that allows for the above compilation---most of the TRS schemes that can be compiled into $\sharp$AMS are, in fact, instantiations of our template. This abstraction makes our template generic for instantiating TRSs and $\sharp$AMSs from different cryptographic assumptions (e.g., DDH, LWE, etc.). One of our templates is based on chameleon hashes, and we explore a framework of lossy chameleon hashes to understand their nature fully. Finally, we turn to how $\sharp$AMS schemes can be used in our applications. We provide fast (in some cases non-interactive) $\sharp$AMS-based blockchain governance mechanisms for a wide spectrum of assumptions on the honesty (semi-honest vs malicious) and availability of voters and proposers.
+N1  - Update Search | RAYYAN-INCLUSION: {"Reviewer 1"=>"Included"} | RAYYAN-LABELS: full text assessed
+DO  - 10.4230/lipics.aft.2025.5
+ER  -
+
+TY  - CONF
+AN  - rayyan-822545534
+TI  - AmarVote: A Web-Based ElectionGuard System with Post-Quantum Guardian Key Protection and Blockchain Auditing
+Y1  - 2025
+T2  - NSysS
+AU  - Tawkir Aziz Rahman
+AU  - Masnoon Muztahid
+AU  - Dipanta Kumar Roy Nobo
+AU  - Shiekh Azizul Hakim
+UR  - https://doi.org/10.1145/3777555.3777570
+KW  - update-search-2026-11-18
+AB  - We present AmarVote, a secure e-voting system that enhances mod- ern electronic voting infrastructure with selective post-quantum cryptographic protection. AmarVote is built on Microsoft’s open- source ElectionGuard library which provides homomorphic en- cryption for ballot privacy and cryptographic verifiability. Elec- tionGuard achieves end-to-end verifiability using an ElGamal-based cryptosystem, but leaves guardian private keys and threshold poly- nomials—critical components of threshold cryptography used by election officials to decrypt results—unprotected against future quantum attacks. Since these credentials safeguard election in- tegrity, their compromise would pose significant risks. AmarVote strengthens security by employing ML-KEM-1024 to encrypt guardian private keys and polynomials which provides quantum-resistant protection while preserving compatibility with ElectionGuard’s en- cryption and homomorphic tallying. It also introduces a prototype blockchain-based auditing layer using Ganache for tamper-evident ballot tracking. We evaluate AmarVote performance through de- ployment in cloud infrastructure (Azure and VMware), scaling behavior with increasing parameters.
+N1  - Update Search | RAYYAN-INCLUSION: {"Reviewer 1"=>"Excluded"} | RAYYAN-LABELS: full text assessed
+DO  - 10.1145/3777555.3777570
+ER  -
+
+TY  - GEN
+AN  - rayyan-822545535
+TI  - TallyGuard: Privacy Preserving Tallied-as-cast Guarantee
+Y1  - 2025
+T2  - IACR Cryptology ePrint Archive
+AU  - Athish Pranav Dharmalingam
+AU  - Sai Venkata Krishnan
+AU  - KC Sivaramakrishnan
+AU  - N.S. Narayanaswamy
+UR  - https://eprint.iacr.org/2025/156
+KW  - update-search-2026-11-18
+AB  - This paper presents a novel approach to verifiable vote tallying using additive homomorphism, which can be appended to existing voting systems without modifying the underlying infrastructure. Existing End-to-End Verifiable (E2E-V) systems like Belenios and ElectionGuard rely on distributed trust models or are vulnerable to decryption compromises, making them less suitable for general elections. Our approach introduces a tamper-evident commitment to votes through cryptographic hashes derived from homomorphic encryption schemes such as Paillier. The proposed system provides tallied-as-cast verifiability without revealing individual votes, thereby preventing coercion. The system also provides the ability to perform public verification of results. We also show that this system can be transitioned to quantum-secure encryption like Regev for future-proofing the system. We discuss how to deploy this system in a real-world scenario, including for general political elections, analyzing the security implications and report on the limitations of this system. We believe that the proposed system offers a practical solution to the problem of verifiable vote tallying in general elections.
+N1  - Update Search | RAYYAN-INCLUSION: {"Reviewer 1"=>"Excluded"} | RAYYAN-LABELS: full text assessed
+ER  -
