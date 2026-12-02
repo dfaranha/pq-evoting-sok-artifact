@@ -3,10 +3,11 @@
 The data of the paper's systematic literature review (its Methodology
 section).
 
-- `included-first-round.ris`: the 59 records of the first round that passed
-  title and abstract screening, exported from Rayyan (RIS). They contain 8
-  further versions of papers already in the list and correspond to 51 distinct
-  papers, which were then assessed on their full text.
+- `first-round-screened.ris`: the 269 first-round records screened in Rayyan.
+- `first-round-passed-title-abstract.ris`: the 59 first-round records that passed title and abstract screening.
+- `update-round-screened.ris`: the 341 update-round records screened in Rayyan, after removing duplicates and records already screened in the first round.
+- `update-round-passed-title-abstract.ris`: the 52 update-round records that passed title and abstract screening, with their decision after full text screening. They contain 3 further versions and correspond to 49 distinct works.
+- `final-inclusions.csv`: the 55 surveyed papers of the paper's corpus table. 36 from the first round, 17 from the update round, and 2 added by hand after the screening.
 
 ## Searches
 
@@ -24,10 +25,10 @@ Counts include duplicates across queries and sources.
 | ResearchRabbit, forward | works citing the same papers, selected by title | 80 |
 | ResearchRabbit, similar | ResearchRabbit's similar papers, selected by title | 43 |
 
-**Update round, 18 November 2026 (460 records).**
+**Update round, November 2026 (467 records).**
 
 | Source | Search terms | Records |
 |---|---|---|
 | IACR ePrint (titles, abstracts) | {voting, election, ballot, tally, referendum} × {lattice, LWE, RLWE, MLWE, NTRU, post-quantum, quantum-safe, quantum-secure, quantum-resistant, code-based, LPN, isogeny, multivariate, hash-based}; {shuffle, mix-net, mixnet, "verifiable decryption", "distributed decryption", "threshold decryption", "return codes"} × {lattice, LWE, NTRU, post-quantum} (98 queries) | 166 |
 | DBLP (titles, prefix match) | {post-quantum, quantum-safe, quantum-secure, quantum-resistant, quantum-resilient, lattice, LWE, RLWE, MLWE, NTRU, LPN, code-based, hash-based, isogeny, multivariate} × {vot, election, ballot, tally, referendum}; {lattice, LWE, RLWE, MLWE, NTRU, post-quantum, quantum-safe, quantum-secure, quantum-resistant} × {shuffle, mix-net, mixnet, mix net, verifiable decryption, distributed decryption, threshold decryption, return codes, tallying} (156 queries) | 137 |
-| OpenAlex | forward snowballing: all works citing the 11 central papers listed in the paper's search table | 157 |
+| OpenAlex | forward snowballing: all works citing the 11 central papers listed in the paper's search table | 164 |

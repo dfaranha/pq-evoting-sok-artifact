@@ -111,7 +111,7 @@ ballots between runs. At 1000 voters, give the container at least 12 GB.
 - `lazer/README.md`: LaZer's own documentation.
 - `lazer-patches/README.md`: the patches that turn upstream LaZer into `lazer/`.
 - `paper-runs/README.md`: the logs of the runs behind the paper's phases table, and how each table cell is read from them.
-- `literature-review/README.md`: the search queries of the literature review and the first-round records retained after title and abstract screening.
+- `literature-review/README.md`: the search queries and the screening data of both rounds of the literature review, and the list of surveyed papers.
 
 ## Provenance and licences
 
