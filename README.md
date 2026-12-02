@@ -116,20 +116,22 @@ ballots between runs. At 1000 voters, give the container at least 12 GB.
 ## Provenance and licences
 
 Each directory starts from the original authors' code; what we added or
-changed is listed in its README. In short:
+changed is listed in its README. Our additions follow the licence of the
+original code, and are under Apache 2.0 where the original code came without
+one. In short:
 
-| Directory | Original code | Our additions | Licence |
+| Directory | Original code | Our additions | Licence of our additions |
 |---|---|---|---|
-| `lazer/` | LaZer (upstream `b958e24`) | the patches of `lazer-patches/` | MIT (`lazer/LICENSE`) |
-| `abgst21-ctrsa21/` | CT-RSA 2021 shuffle | soundness repair, 128-bit parameters, LaZer ballot proofs, `voting` | none in the original repository |
+| `lazer/` | LaZer (upstream `b958e24`) | the patches of `lazer-patches/` | MIT, as LaZer (`lazer/LICENSE`) |
+| `abgst21-ctrsa21/` | CT-RSA 2021 shuffle | soundness repair, 128-bit parameters, LaZer ballot proofs, `voting` | Apache 2.0 (`LICENSE`); the original code came without a licence |
 | `abgs23-complete/` | CCS 2023 shuffle and BGV/BDLOP primitives | soundness repair, ballot, re-encryption and decryption proofs, `voting` | Apache 2.0 (`LICENSE.txt`) |
 | `abgs23-updated/` | ring arithmetic and samplers of `abgs23-complete/` | the updated scheme: `improved` and its LaZer proofs | Apache 2.0 (`LICENSE.txt`) |
 | `hss24-ntru/` | CiC 2024 NTRU shuffle and primitives | soundness repair, ballot, re-encryption and decryption proofs, `ntru_voting` | Apache 2.0 (`LICENSE.txt`) |
 | `blm25-evmlr/` | primitives and proof of shuffle of PKC 2025 | `ZK⋆`, the voters' LaZer proofs, serialization, `evmlr_election` | Apache 2.0 (`LICENSE`) |
-| `fpsw25-one-decryptor/` | JoC 2025 homomorphic tallying (NTL) | in-repo arithmetic in place of NFLlib and NTL, serialization, `election` | none in the original repository |
-| `fpsw25-four-trustees/` | as `fpsw25-one-decryptor/` | as `fpsw25-one-decryptor/`, plus threshold decryption by four trustees | none in the original repository |
+| `fpsw25-one-decryptor/` | JoC 2025 homomorphic tallying (NTL) | in-repo arithmetic in place of NFLlib and NTL, serialization, `election` | Apache 2.0 (`LICENSE`); the original code came without a licence |
+| `fpsw25-four-trustees/` | as `fpsw25-one-decryptor/` | as `fpsw25-one-decryptor/`, plus threshold decryption by four trustees | Apache 2.0 (`LICENSE`); the original code came without a licence |
 | `aih26-t-evolve/` | T-EVOLVE | core-SVP parameter search, 1-of-`L` benchmarks, `election` (see "This copy" in its README) | MIT (`LICENSE`) |
-| `parameters/` | — | all | — |
+| `parameters/` | — | all | Apache 2.0 (`LICENSE`) |
 
 ## Soundness arguments
 
