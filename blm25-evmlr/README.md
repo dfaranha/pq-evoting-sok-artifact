@@ -98,7 +98,11 @@ check failed.
   uniformly from the operating system rather than from FLINT's test
   generator; SHA-256's length bookkeeping fixed for inputs over 512 MB.
 - **Speed**: multiplication in `R_q` through CRT, an AVX2 NTT for `ZK⋆`,
-  and the products the shuffle statement shares across columns computed once.
+  and the products the shuffle statement shares across columns computed once;
+  the LaZer prover and verifier of the voter's proof set up once for the
+  election (its statement matrix depends only on the servers' keys and the
+  candidates) instead of for every ballot; the proof's codec reads and writes
+  words instead of bits.
 - **The election driver** (`evmlr_election.c`) with its attacks and the
   ballot cache.
 

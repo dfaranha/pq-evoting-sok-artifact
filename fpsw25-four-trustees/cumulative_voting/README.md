@@ -85,6 +85,10 @@ need at least 109 bits. Neither fits `N = 4096` at 128 bits.
   coefficients (a weighted sum: weight 1 on the candidates, `LS + 1` on the
   rest).
 - In-repo arithmetic in place of NFLlib and NTL; serialization of every proof.
+- Speed-ups, with every proof and transcript unchanged: those of
+  `../fpsw25-one-decryptor` (Galois automorphisms as signed permutations,
+  byte-wise serialization, no masks sampled and then overwritten), and the
+  trustees' `Pi_SMALL` keeps its encoded rows instead of encoding them again.
 
 ## Known limitations
 

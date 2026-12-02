@@ -64,12 +64,19 @@ and ends with `All checks passed: N of N`, exiting non-zero otherwise.
   shortness proof rebuilt by the verifier from the public commitments. It is
   reimplemented without NTL in `src/verdec_bridge.cpp` (ring in
   `include/zq62.hpp`), with the same transcripts and encoding, so proofs from
-  either implementation verify under the other; masks come from an exact
-  discrete Gaussian sampler (`include/dgauss.hpp`) and randomness from SHAKE256.
+  either implementation verify under the other. Its masks were rounded
+  continuous Gaussians and the coins of its rejection sampling came from
+  `rand()`; they now come from an exact discrete Gaussian sampler
+  (`include/dgauss.hpp`) and SHAKE256.
 - **Serialization.** The board decodes each ballot proof (`proof_encode`,
   `proof_decode` in `src/vericrypt.cpp`) and the decryption proof is checked as
   read back from its encoding (`encode`, `decode` in `src/verdec_bridge.cpp`).
 - NFLlib and NTL are replaced by in-repo arithmetic.
+- **Speed-ups**, with every proof and transcript unchanged: the Galois
+  automorphisms of the ballot proof, which zeroed and added a whole polynomial
+  for every coefficient, are applied as signed permutations, and in the NTT
+  domain where possible; serialization reads and writes bytes instead of bits;
+  the prover no longer samples masks it then overwrites.
 
 ## Known limitations
 

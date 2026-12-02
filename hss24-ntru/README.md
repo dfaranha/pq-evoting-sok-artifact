@@ -84,6 +84,12 @@ It exits non-zero if any check failed.
   coefficient-wise equality fixed as in `../abgs23-complete`.
 - **Serialization** of everything the board holds; every check reads only
   published bytes.
+- **Speed-ups**, with every proof and transcript unchanged: those of
+  `../abgs23-complete` (the `Pi_SMALL` prover's working space, rows and
+  witness, responses in the coefficient domain, byte-wise serialization, one
+  LaZer verifier for the election); in addition, `Pi_SMALL` accumulates in
+  machine words with precomputed weights instead of multi-precision polynomial
+  arithmetic, and norms are computed exactly in machine words.
 - **Zero knowledge of the provers** (SOUNDNESS.md, Section 8). The masks
   `theta_i` of the proof of shuffle are uniform, so the published `s_i` are
   uniform whatever the permutation (`ntru_shuffle` tests that guessing

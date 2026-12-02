@@ -26,6 +26,12 @@ cost model of the other codebases, rather than the paper's MATZOV model. Changes
 - `bench_protocol -L L`: the aggregation benchmark with 1-of-`L` votes (it had yes/no votes only).
 - Benchmark accounting: round-2 sizes count only what is published; the responses of rounds
   that failed (fewer than `t` authorities announced) are reported on a separate row.
+- Ballots bound to the election: the public parameters depended only on a public seed, so two
+  elections with the same seed accepted each other's ballots; the election identifier is now
+  bound into the parameters' digest.
+- Speed-ups, with every proof and transcript unchanged: the base multiplication of the NTT uses
+  two-level Karatsuba with exact 128-bit accumulation, the Keccak permutation is unrolled, and the
+  samplers take a fast path for small values with the same consumption of randomness.
 - Small fixes: memory leaks in the vote and first aggregation round, and a test of `test_core`.
 - `build/election` (`make election`, `election/election.c`): an end-to-end election at that set,
   with the encryption of the seeds of the paper's Appendix D (`src/eo.c`); see below.

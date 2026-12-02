@@ -76,6 +76,12 @@ proof per vote. The program exits non-zero if any check failed.
   core-SVP), not LaZer's default 1.0044.
 - **Serialization** of everything the board holds, with canonical encodings;
   `make fuzz_serial` (Clang, libFuzzer) fuzzes the proof decoder.
+- **SHA-256 length counter** fixed for inputs over 512 MB (no input here is
+  that long).
+- **Speed-ups**, with every proof and transcript unchanged: ring products in
+  single-word arithmetic instead of GMP, since both moduli fit in a word, and
+  a Fiat-Shamir hash that formats its input and fills its blocks without
+  per-byte overhead.
 - **`voting`**, the election end to end.
 
 ## Known limitations

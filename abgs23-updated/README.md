@@ -77,6 +77,11 @@ failed.
   prover here (key, ballot, decryption and mixing) checks that status and
   rejects a proof that failed or is longer than the codegen's size, so no
   proof that would not verify is published.
+- **Speed-ups**, with every proof and transcript unchanged: the LaZer
+  verifier state is kept while the statement matrix is unchanged, the
+  allocator keeps LaZer's large temporaries instead of mapping them for every
+  proof, and the provers no longer verify their own proofs, since LaZer now
+  retries a proof that fails its bounds.
 - No signatures and no return codes, as in the other codebases.
 
 LaZer parameters are generated from `lazer/improved_{key,ballot,dec}.py` by

@@ -65,6 +65,11 @@ non-zero if any check failed.
   passes, challenges bound across them) to reach 128 bits.
 - **Equality checks fixed.** Every verifier equality used NFLlib's
   element-wise `operator==`, true as soon as one NTT slot agreed.
+- **Linear proof completed**: it lacked a rejection-sampling step, and since
+  its challenge differences can be zero divisors in the fully splitting ring,
+  it is repeated twice with challenges bound across the repetitions.
+- **`Pi_BND` challenge set** made to match the amortized proof it is used
+  with.
 - **One 88-bit prime `q = 2^88 - 25 * 2^16 + 1`** instead of two 44-bit
   primes and the paper's 78 bits: the paper's decryption budget omits a factor
   that the amortized proof's correctness needs. `N = 4096` stays; BGV is
@@ -80,9 +85,16 @@ non-zero if any check failed.
   `Pi_BND` on the drowning noise).
 - **Serialization** of everything the board holds; every check reads only
   published bytes.
+- **Speed-ups**, with every proof and transcript unchanged: the `Pi_SMALL`
+  prover holds its working space only while it proves, builds its rows a block
+  at a time and keeps the witness in the coefficient domain; the responses of
+  the linear proofs are published and checked in the coefficient domain;
+  serialization reads and writes bytes instead of bits; the LaZer ballot
+  prover and verifier are set up once for the election instead of for every
+  ballot.
 
 The soundness argument for all of this is in [SOUNDNESS.md](SOUNDNESS.md),
-which `../abgs23-updated` and `../hss24-ntru` refer to.
+which `../hss24-ntru` refers to.
 
 ## Known limitations
 
