@@ -44,43 +44,43 @@ Testing if a decryption proof does not verify for another batch...            [P
 Testing if a decryption proof does not verify for another ciphertext...       [PASS]
 Testing if a decryption entry with a byte appended is refused...              [PASS]
 
-    1000 voters, 4 trustees, 8 candidates; tally: 115 147 136 140 121 124 106 111 (blank 0)
+    1000 voters, 4 trustees, 8 candidates; tally: 131 122 99 126 140 137 125 120 (blank 0)
     restarts: key shares 0 (of 4), ballot randomness 0 (of 1000)
-    timing, per trustee: key share and H(b_j) 0.80 ms; key proof 281.91 ms; check one trustee's entry 127.50 ms
-    timing, per ballot: cast (sample, encrypt, prove) 460.91 ms; board check (read, verify) 153.12 ms; read and decrypt 0.882 ms
-    sizes: ciphertext (u, v) 9264 B; ballot proof 35884.6 B on average, 35927 B at most (bound 37214 B); ballot 45148.6 B = 45.15 KB
-    sizes, per trustee: H(b_j) 32 B; b_j 8106 B; key proof 36049.0 B (bound 37266 B)
-    threshold decryption, 16 batch(es) of up to 64 per trustee (the last padded); flooding restarts 0 (of 4000); empirical width of E' 1.8052e+08 = 1.0002 sigma_f
-    timing, trustee 0: partial decryptions 0.395 ms per ballot; prove 4.18 s per batch, 66.84 ms per ballot; verify 2.76 s per batch, 44.21 ms per ballot
-    timing, trustee 1: partial decryptions 0.395 ms per ballot; prove 4.72 s per batch, 75.46 ms per ballot; verify 2.76 s per batch, 44.18 ms per ballot
-    timing, trustee 2: partial decryptions 0.395 ms per ballot; prove 4.37 s per batch, 69.90 ms per ballot; verify 2.76 s per batch, 44.20 ms per ballot
-    timing, trustee 3: partial decryptions 0.395 ms per ballot; prove 4.67 s per batch, 74.67 ms per ballot; verify 2.76 s per batch, 44.21 ms per ballot
+    timing, per trustee: key share and H(b_j) 0.80 ms; key proof 299.92 ms; check one trustee's entry 125.85 ms
+    timing, per ballot: cast (sample, encrypt, prove) 461.20 ms; board check (read, verify) 152.63 ms; read and decrypt 0.882 ms
+    sizes: ciphertext (u, v) 9264 B; ballot proof 35883.3 B on average, 35916 B at most (bound 37214 B); ballot 45147.3 B = 45.15 KB
+    sizes, per trustee: H(b_j) 32 B; b_j 8106 B; key proof 36065.5 B (bound 37266 B)
+    threshold decryption, 16 batch(es) of up to 64 per trustee (the last padded); flooding restarts 0 (of 4000); empirical width of E' 1.8053e+08 = 1.0003 sigma_f
+    timing, trustee 0: partial decryptions 0.394 ms per ballot; prove 4.57 s per batch, 73.14 ms per ballot; verify 2.76 s per batch, 44.18 ms per ballot
+    timing, trustee 1: partial decryptions 0.394 ms per ballot; prove 4.32 s per batch, 69.06 ms per ballot; verify 2.76 s per batch, 44.17 ms per ballot
+    timing, trustee 2: partial decryptions 0.395 ms per ballot; prove 4.77 s per batch, 76.26 ms per ballot; verify 2.76 s per batch, 44.18 ms per ballot
+    timing, trustee 3: partial decryptions 0.394 ms per ballot; prove 4.66 s per batch, 74.56 ms per ballot; verify 2.76 s per batch, 44.18 ms per ballot
     timing: combine and decode 0.009 ms per ballot; whole-key decryption (oracle) 0.882 ms per ballot
-    sizes, per trustee: partial decryption 1158 B per ballot; proof 205426.2 B per batch on average, 205474 B at most (bound 210284 B); per ballot 1158.0 B + 3286.8 B = 4.44 KB
+    sizes, per trustee: partial decryption 1158 B per ballot; proof 205433.7 B per batch on average, 205488 B at most (bound 210284 B); per ballot 1158.0 B + 3286.9 B = 4.44 KB
     mixing: 4 mixers, batches of 16 (63 per mixer, the last padded); randomness restarts 0 (of 4000)
-    timing, mixer 1: re-encrypt and permute 0.67 ms per ballot; prove 3.21 s per batch, 202.0 ms per ballot (tA1 0.98 s, challenges and products 2.45 s, LNP 198.32 s in all); verify 1.73 s per batch, 109.0 ms per ballot
-    timing, mixer 2: re-encrypt and permute 0.65 ms per ballot; prove 3.15 s per batch, 198.6 ms per ballot (tA1 0.94 s, challenges and products 2.44 s, LNP 194.91 s in all); verify 1.72 s per batch, 108.2 ms per ballot
-    timing, mixer 3: re-encrypt and permute 0.65 ms per ballot; prove 3.12 s per batch, 196.7 ms per ballot (tA1 0.94 s, challenges and products 2.44 s, LNP 193.03 s in all); verify 1.72 s per batch, 108.4 ms per ballot
-    timing, mixer 4: re-encrypt and permute 0.65 ms per ballot; prove 3.30 s per batch, 207.7 ms per ballot (tA1 0.93 s, challenges and products 2.44 s, LNP 204.00 s in all); verify 1.71 s per batch, 107.7 ms per ballot
-    sizes, per mixer: list 9264000 B (9264 B per ciphertext); proof 14989666 B: 236788 B per batch proof (LaZer's estimate 247164 B) and 71796 B of boundary commitments; per ballot 14989.7 B = 14.99 KB (proof) + 9.26 KB (ciphertext)
-    the note's estimate: 11.11 KB per ballot per mixer for the re-encryption proof alone (lin-codegen at DELTA 1.0044, without the grand product); here 14.99 KB at DELTA 1.0036 with it
+    timing, mixer 1: re-encrypt and permute 0.68 ms per ballot; prove 3.06 s per batch, 193.1 ms per ballot (tA1 0.97 s, challenges and products 2.45 s, LNP 189.36 s in all); verify 1.69 s per batch, 106.6 ms per ballot
+    timing, mixer 2: re-encrypt and permute 0.66 ms per ballot; prove 3.07 s per batch, 193.5 ms per ballot (tA1 0.92 s, challenges and products 2.44 s, LNP 189.85 s in all); verify 1.69 s per batch, 106.6 ms per ballot
+    timing, mixer 3: re-encrypt and permute 0.66 ms per ballot; prove 2.99 s per batch, 188.5 ms per ballot (tA1 0.92 s, challenges and products 2.44 s, LNP 184.89 s in all); verify 1.69 s per batch, 106.5 ms per ballot
+    timing, mixer 4: re-encrypt and permute 0.66 ms per ballot; prove 3.13 s per batch, 197.0 ms per ballot (tA1 0.92 s, challenges and products 2.43 s, LNP 193.34 s in all); verify 1.69 s per batch, 106.6 ms per ballot
+    sizes, per mixer: list 9264000 B (9264 B per ciphertext); proof 14990065 B: 236794 B per batch proof (LaZer's estimate 247164 B) and 71796 B of boundary commitments; per ballot 14990.1 B = 14.99 KB (proof) + 9.26 KB (ciphertext)
+    the estimate of params.sage: 11.18 KB per ballot per mixer for the re-encryption proof alone (lin-codegen at DELTA 1.0036, without the grand product); here 14.99 KB with it
     peak memory 2.33 GB
-    correctness: max ||eps||_inf = 1569289681 = 2^30.55; q/4 = 19507268959 = 2^34.18 (8.0446% of it); proven bound 2KR + R + 4 B_E = 1.95073e+10 (R = 5 R1)
+    correctness: max ||eps||_inf = 1597270209 = 2^30.57; q/4 = 19507268959 = 2^34.18 (8.1881% of it); proven bound 2KR + R + 4 B_E = 1.95073e+10 (R = 5 R1)
 	Command being timed: "taskset -c 6 ./improved"
-	User time (seconds): 2427.38
-	System time (seconds): 1.69
+	User time (seconds): 2392.83
+	System time (seconds): 1.64
 	Percent of CPU this job got: 99%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 40:29.42
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 39:54.51
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
 	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 2443488
+	Maximum resident set size (kbytes): 2443728
 	Average resident set size (kbytes): 0
 	Major (requiring I/O) page faults: 0
-	Minor (reclaiming a frame) page faults: 997848
-	Voluntary context switches: 3
-	Involuntary context switches: 4424
+	Minor (reclaiming a frame) page faults: 997863
+	Voluntary context switches: 1
+	Involuntary context switches: 2762
 	Swaps: 0
 	File system inputs: 0
 	File system outputs: 80

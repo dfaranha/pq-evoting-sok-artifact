@@ -17,27 +17,27 @@ Testing if a changed published vote is rejected...                            [P
 Testing if a corrupted proof is rejected...                                   [PASS]
 Testing if a substituted vote cannot be proven...                             [PASS]
 
-    1000 voters, 8 candidates; tally: 130 131 136 106 143 118 117 119
-    shuffle proof 52033481 bytes, 50.8 KB per vote
-    validity proof 30.8 KB on average
-    published ballot, besides the validity proof: 201.2 KB on average (commitment 9.8 KB, verifiable encryption 191.4 KB)
-    timing, wall clock: key generation 0.01 s; casting (and proving the vote valid) 550.66 s, 550.66 ms per ballot; board check 234.46 s, 234.46 ms per ballot
-    timing: authority opens the ballots 26.12 s, 26.12 ms per ballot; shuffle prove 54.38 s, verify 4.64 s
+    1000 voters, 8 candidates; tally: 118 121 117 117 150 121 122 134
+    shuffle proof 52034147 bytes, 52.0 KB per vote
+    validity proof 31.5 KB on average
+    published ballot, besides the validity proof: 206.0 KB on average (commitment 9.8 KB, verifiable encryption 196.0 KB)
+    timing, wall clock: key generation 0.00 s; casting (and proving the vote valid) 553.71 s, 553.71 ms per ballot; board check 236.59 s, 236.59 ms per ballot
+    timing: authority opens the ballots 26.12 s, 26.12 ms per ballot; shuffle prove 53.94 s, verify 4.63 s
 	Command being timed: "taskset -c 4 ./voting"
-	User time (seconds): 930.46
-	System time (seconds): 26.76
+	User time (seconds): 936.18
+	System time (seconds): 26.40
 	Percent of CPU this job got: 99%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 15:57.27
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 16:02.72
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
 	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 1158472
+	Maximum resident set size (kbytes): 1158200
 	Average resident set size (kbytes): 0
 	Major (requiring I/O) page faults: 0
-	Minor (reclaiming a frame) page faults: 15430954
+	Minor (reclaiming a frame) page faults: 15087618
 	Voluntary context switches: 1
-	Involuntary context switches: 3034
+	Involuntary context switches: 1401
 	Swaps: 0
 	File system inputs: 0
 	File system outputs: 40

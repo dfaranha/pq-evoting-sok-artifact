@@ -66,34 +66,34 @@ Testing if a tally from a quorum with a repeated authority is rejected...     [P
 Testing if a tally whose quorum includes an authority that failed VerAgg is rejected...[PASS]
 
     tally: 131 124 101 118 147 122 139 118 (1000 accepted ballots; votes cast: 131 124 101 118 147 122 139 118)
-    setup, per authority: master key h 8.5 KiB; label keys 8.5 KiB per voter (stand-in, see eo.h), 8.32 MiB for the roll; keys 0.46 s (0.46 ms per voter, 1.000 samples per key)
-    sizes, per ballot: 426.5 KiB = commitments 102.5 + seed ciphertexts 38.2 (4 x 9792 B) + proof 285.8 + identity 0.008
-    timing, per ballot: cast 116.6 ms (of which seed encryption 0.97 ms; 3.05 attempts on average); board (decode, verify) 28.3 ms
-    timing, checking phase per authority: 2.56 s, 2.55 ms per ballot (read c_k and e_k, user key 0.27 ms, decrypt, check_share)
-    complaints: 2, evidence 5.3 KiB each on average; VerComplaint 1.6 ms each
+    setup, per authority: master key h 8.7 KB; label keys 8.7 KB per voter (stand-in, see eo.h), 8.72 MB for the roll; keys 0.48 s (0.48 ms per voter, 1.000 samples per key)
+    sizes, per ballot: 436.8 KB = commitments 105.0 + seed ciphertexts 39.2 (4 x 9792 B) + proof 292.6 + identity 0.008
+    timing, per ballot: cast 114.3 ms (of which seed encryption 0.96 ms; 3.05 attempts on average); board (decode, verify) 27.9 ms
+    timing, checking phase per authority: 2.57 s, 2.56 ms per ballot (read c_k and e_k, user key 0.28 ms, decrypt, check_share)
+    complaints: 2, evidence 5.4 KB each on average; VerComplaint 1.6 ms each
     aggregation: 1 tally round(s); 4 of 4 authorities succeeded in the last
-    timing, aggregation per authority per round: round 1 25.85 s, round 2 7.48 s (encoding included)
-    timing, VerAgg per authority (decoding included) 6.35 s; combine 0.018 ms per quorum (4 quorums)
-    sizes, per authority: round 1 768.9 KiB per round, round 2 76150.2 KiB; 76.9 KiB per ballot
-    total per vote: ballot 426.5 KiB + 4 x 76.9 KiB (authorities) = 734.2 KiB
-    wall time 386.3 s; peak memory 1.72 GB
+    timing, aggregation per authority per round: round 1 25.87 s, round 2 7.60 s (encoding included)
+    timing, VerAgg per authority (decoding included) 6.37 s; combine 0.018 ms per quorum (4 quorums)
+    sizes, per authority: round 1 787.3 KB per round, round 2 77977.8 KB; 78.8 KB per ballot
+    total per vote: ballot 436.8 KB + 4 x 78.8 KB (authorities) = 751.8 KB
+    wall time 384.5 s; peak memory 1.72 GB
 
 All checks passed: 58 of 58
 	Command being timed: "taskset -c 13 ./build/election -nv 1000 -L 8"
-	User time (seconds): 383.49
-	System time (seconds): 2.86
+	User time (seconds): 381.58
+	System time (seconds): 2.98
 	Percent of CPU this job got: 99%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 6:26.39
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 6:24.58
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
 	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 1805252
+	Maximum resident set size (kbytes): 1805324
 	Average resident set size (kbytes): 0
 	Major (requiring I/O) page faults: 0
-	Minor (reclaiming a frame) page faults: 1682651
+	Minor (reclaiming a frame) page faults: 1682652
 	Voluntary context switches: 1
-	Involuntary context switches: 2437
+	Involuntary context switches: 1682
 	Swaps: 0
 	File system inputs: 0
 	File system outputs: 48

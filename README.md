@@ -62,13 +62,13 @@ the paper:
 | Directory | Wall time | Peak memory |
 |---|---|---|
 | `abgst21-ctrsa21/` | 16 min | 1.2 GB |
-| `abgs23-complete/` | 1 h 18 min | 10.2 GB |
+| `abgs23-complete/` | 1 h 16 min | 10.2 GB |
 | `abgs23-updated/` | 40 min | 2.4 GB |
 | `hss24-ntru/` | 42 min | 6.0 GB |
-| `blm25-evmlr/` | 2 h 10 min from cached ballots; about 4 h more to cast them | 6.8 GB (7.4 GB while casting) |
-| `fpsw25-one-decryptor/` | 1 min 17 s | 0.15 GB |
-| `fpsw25-four-trustees/` | 2 min 28 s | 0.38 GB |
-| `aih26-t-evolve/` | 6 min 26 s | 1.8 GB |
+| `blm25-evmlr/` | 2 h 8 min from cached ballots; about 4 h more to cast them | 6.8 GB (7.4 GB while casting) |
+| `fpsw25-one-decryptor/` | 1 min 16 s | 0.15 GB |
+| `fpsw25-four-trustees/` | 2 min 27 s | 0.38 GB |
+| `aih26-t-evolve/` | 6 min 25 s | 1.8 GB |
 
 ## Requirements
 

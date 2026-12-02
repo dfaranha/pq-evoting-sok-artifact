@@ -2,7 +2,7 @@
 ** End-to-end test of cumulative voting with homomorphic tallying:
 
     1000 voters, 8 candidates, at most 1 votes to one, 1 votes each
-    ballot proof: 935.01 KiB as published (2240.06 KiB in memory)
+    ballot proof: 957.45 KB as published (2293.82 KB in memory)
 
 Testing if every ballot proof is published as bytes...                        [PASS]
 Testing if the board accepts every voter's ballot proof...                    [PASS]
@@ -28,36 +28,36 @@ Testing if a trustee's proofs moved to another trustee are rejected...        [P
 Testing if a trustee's proofs moved to another ciphertext are rejected...     [PASS]
 Testing if a trustee's publication with a byte appended is refused...         [PASS]
 
-    tally: 127 117 132 107 145 113 137 122
-    log2 of the tally's noise: 35.9502
-    timing, wall clock: keys 0.0162857 s; voting 74.7463 s, 74.7463 ms per ballot; board check 54.6258 s, 54.6258 ms per ballot
-    timing: decryption with the whole key 0.459953 ms (reference, no proof)
-    sizes: ballot proof (ciphertext included) 935.01 KiB
+    tally: 126 115 124 123 129 139 120 124
+    log2 of the tally's noise: 36.3348
+    timing, wall clock: keys 0.0152161 s; voting 74.3231 s, 74.3231 ms per ballot; board check 54.6074 s, 54.6074 ms per ballot
+    timing: decryption with the whole key 0.463893 ms (reference, no proof)
+    sizes: ballot proof (ciphertext included) 957.45 KB
 
     threshold decryption, 4 trustees: B_e = 8193000, B_Dec = 81930073738000, B_Drown = 2252074691619679765 (2^60.966), ND = 40
-    timing: dealer (shares and their commitments) 23.2832 ms; combination 0.488345 ms
-    trustee 1: prove 2.10202 s, verify 0.68701 s; partial decryption 44 KiB, noise commitment 88 KiB, linear proof 106.974 KiB, bound proof 13678.3 KiB; 13917.3 KiB in all
-    trustee 2: prove 1.93401 s, verify 0.682093 s; partial decryption 44 KiB, noise commitment 88 KiB, linear proof 106.942 KiB, bound proof 13678.3 KiB; 13917.3 KiB in all
-    trustee 3: prove 1.89698 s, verify 0.685577 s; partial decryption 44 KiB, noise commitment 88 KiB, linear proof 106.961 KiB, bound proof 13678.3 KiB; 13917.3 KiB in all
-    trustee 4: prove 1.88509 s, verify 0.675481 s; partial decryption 44 KiB, noise commitment 88 KiB, linear proof 106.933 KiB, bound proof 13678.3 KiB; 13917.3 KiB in all
-    per trustee, mean: prove 1.95452 s, verify 0.68254 s; key-share commitment 88 KiB
+    timing: dealer (shares and their commitments) 36.6788 ms; combination 0.497007 ms
+    trustee 1: prove 1.97682 s, verify 0.685929 s; partial decryption 45.056 KB, noise commitment 90.112 KB, linear proof 109.527 KB, bound proof 14006.6 KB; 14251.3 KB in all
+    trustee 2: prove 1.8798 s, verify 0.670885 s; partial decryption 45.056 KB, noise commitment 90.112 KB, linear proof 109.525 KB, bound proof 14006.6 KB; 14251.3 KB in all
+    trustee 3: prove 1.9466 s, verify 0.661588 s; partial decryption 45.056 KB, noise commitment 90.112 KB, linear proof 109.52 KB, bound proof 14006.6 KB; 14251.3 KB in all
+    trustee 4: prove 2.03282 s, verify 0.67376 s; partial decryption 45.056 KB, noise commitment 90.112 KB, linear proof 109.543 KB, bound proof 14006.6 KB; 14251.3 KB in all
+    per trustee, mean: prove 1.95901 s, verify 0.67304 s; key-share commitment 90.112 KB
 
 All checks passed: 23 of 23
 	Command being timed: "taskset -c 12 ./election"
-	User time (seconds): 147.21
+	User time (seconds): 146.70
 	System time (seconds): 0.32
 	Percent of CPU this job got: 99%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:27.54
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:27.03
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
 	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 379704
+	Maximum resident set size (kbytes): 379780
 	Average resident set size (kbytes): 0
 	Major (requiring I/O) page faults: 0
-	Minor (reclaiming a frame) page faults: 191758
+	Minor (reclaiming a frame) page faults: 191755
 	Voluntary context switches: 1
-	Involuntary context switches: 104
+	Involuntary context switches: 109
 	Swaps: 0
 	File system inputs: 0
 	File system outputs: 8

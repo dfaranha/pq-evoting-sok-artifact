@@ -26,31 +26,31 @@ Testing if a trustee whose partial decryption is wrong is rejected...         [P
 Testing if a trustee whose noise is out of bounds is rejected...              ERROR: Commit opening failed test for c2 (position 1)
 [PASS]
 
-    1000 voters, 4 mix servers, 4 trustees; tally: 141 125 116 119 114 123 123 139
-    ballot proof 34.9 KB on average
-    timing, wall clock: key generation 0.00 s; voting (encrypt and prove) 345.59 s, 345.59 ms per ballot; board check 135.64 s, 135.64 ms per ballot
-    timing, per mix server: re-encryption and commitments 0.95 s, prove 168.75 s, verify 16.35 s, both (NTT form) 0.00 s
-    timing, per mix server: proof of re-encryption, prove 23.91 s, verify 1.02 s
-    sizes, as published: key-share commitments 120.0 KB in all; ballot ciphertext 15.0 KB
-    sizes, per mix server and ballot: 686.6 KB in all = output 15.0 + commitments to the E_i 30.0 + proof of re-encryption 75.7 + proof of shuffle 566.0
-    timing, per trustee: partial decryptions and their proofs 181.43 s, 181.43 ms per ballot; verify them 7.97 s, 7.97 ms per ballot
-    decryption, per ballot and trustee: share 15.0 KB, proof 643.7 KB (commitment to the noise, linear proof, share of Pi_Bnd)
-    timing: combining the shares 0.50 s, 0.50 ms per ballot (4 trustees)
+    1000 voters, 4 mix servers, 4 trustees; tally: 135 113 133 120 118 133 108 140
+    ballot proof 35.8 KB on average
+    timing, wall clock: key generation 0.00 s; voting (encrypt and prove) 351.10 s, 351.10 ms per ballot; board check 136.02 s, 136.02 ms per ballot
+    timing, per mix server: re-encryption and commitments 0.97 s, prove 170.10 s, verify 16.38 s, both (NTT form) 0.00 s
+    timing, per mix server: proof of re-encryption, prove 23.89 s, verify 1.02 s
+    sizes, as published: key-share commitments 122.9 KB in all; ballot ciphertext 15.4 KB
+    sizes, per mix server and ballot: 703.1 KB in all = output 15.4 + commitments to the E_i 30.7 + proof of re-encryption 77.5 + proof of shuffle 579.5
+    timing, per trustee: partial decryptions and their proofs 182.13 s, 182.13 ms per ballot; verify them 7.99 s, 7.99 ms per ballot
+    decryption, per ballot and trustee: share 15.4 KB, proof 659.1 KB (commitment to the noise, linear proof, share of Pi_Bnd)
+    timing: combining the shares 0.51 s, 0.51 ms per ballot (4 trustees)
 	Command being timed: "taskset -c 7 ./ntru_voting"
-	User time (seconds): 2465.97
-	System time (seconds): 28.76
+	User time (seconds): 2479.34
+	System time (seconds): 29.96
 	Percent of CPU this job got: 99%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 41:34.86
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 41:49.48
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
 	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 5970124
+	Maximum resident set size (kbytes): 5970008
 	Average resident set size (kbytes): 0
 	Major (requiring I/O) page faults: 0
-	Minor (reclaiming a frame) page faults: 16616987
-	Voluntary context switches: 1
-	Involuntary context switches: 3093
+	Minor (reclaiming a frame) page faults: 17333859
+	Voluntary context switches: 4
+	Involuntary context switches: 6364
 	Swaps: 0
 	File system inputs: 0
 	File system outputs: 64

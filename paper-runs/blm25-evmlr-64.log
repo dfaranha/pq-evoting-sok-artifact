@@ -9,28 +9,28 @@ Testing if election: every server's proof verifies...                         [P
 Testing if election: every output is a valid vote...                          [PASS]
 Testing if election: the tally is the votes cast...                           [PASS]
 
-    64 voters, 8 candidates, 4 servers; tally: 6 7 7 6 13 11 5 9
-    timing, wall clock: setup 0.02 s; casting 964.14 s, 15064.62 ms per ballot; board check 482.47 s, 7538.60 ms per ballot
-    sizes: ballot 9.8 KiB and its proof 303.0 KiB on average; per server, outputs and proof, KiB per ballot: 161.6 161.6 161.6 161.6
-    timing, server 1: mix 3.90 s (decryption 0.24 Gcycles, proof 8.67 Gcycles), verify 1.27 s
-    timing, server 2: mix 3.52 s (decryption 0.20 Gcycles, proof 7.81 Gcycles), verify 1.27 s
-    timing, server 3: mix 3.52 s (decryption 0.20 Gcycles, proof 7.82 Gcycles), verify 1.29 s
-    timing, server 4: mix 3.59 s (decryption 0.21 Gcycles, proof 7.98 Gcycles), verify 1.26 s
+    64 voters, 8 candidates, 4 servers; tally: 11 6 8 13 8 4 7 7
+    timing, wall clock: setup 0.02 s; casting 968.05 s, 15125.84 ms per ballot; board check 485.90 s, 7592.21 ms per ballot
+    sizes: ballot 10.0 KB and its proof 310.2 KB on average; per server, outputs and proof, KB per ballot: 165.5 165.5 165.5 165.5
+    timing, server 1: mix 3.40 s (decryption 0.24 Gcycles, proof 7.47 Gcycles), verify 1.30 s
+    timing, server 2: mix 5.43 s (decryption 0.21 Gcycles, proof 12.38 Gcycles), verify 1.27 s
+    timing, server 3: mix 3.36 s (decryption 0.20 Gcycles, proof 7.43 Gcycles), verify 1.26 s
+    timing, server 4: mix 3.35 s (decryption 0.21 Gcycles, proof 7.40 Gcycles), verify 1.29 s
 	Command being timed: "taskset -c 15 ./evmlr_election.bin"
-	User time (seconds): 1335.58
-	System time (seconds): 148.76
+	User time (seconds): 1343.44
+	System time (seconds): 149.43
 	Percent of CPU this job got: 99%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 24:44.44
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 24:52.96
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
 	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 7399052
+	Maximum resident set size (kbytes): 7398328
 	Average resident set size (kbytes): 0
 	Major (requiring I/O) page faults: 0
-	Minor (reclaiming a frame) page faults: 81837074
+	Minor (reclaiming a frame) page faults: 81833087
 	Voluntary context switches: 132
-	Involuntary context switches: 2289
+	Involuntary context switches: 2324
 	Swaps: 0
 	File system inputs: 0
 	File system outputs: 24

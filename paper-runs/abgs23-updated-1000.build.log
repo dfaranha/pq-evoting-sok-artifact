@@ -1,4 +1,5 @@
-rm -rf obj bdlop bgv shuffle pismall pibnd voting improved
+rm -rf obj improved
+make: Warning: File 'src/improved/improved.cpp' has modification time 30 s in the future
 mkdir -p obj
 g++ -std=gnu++17 -O3 -march=native -mtune=native -flto -Wall -Wframe-larger-than=4194304 -ggdb -I include  -DMSGS=1000 -DNCAND=8 -MMD -MP -c src/improved/rq.cpp -o obj/improved-rq.o
 g++ -std=gnu++17 -O3 -march=native -mtune=native -flto -Wall -Wframe-larger-than=4194304 -ggdb -I include  -DMSGS=1000 -DNCAND=8 -MMD -MP -c src/improved/scheme.cpp -o obj/improved-scheme.o
@@ -16,3 +17,4 @@ g++ -std=gnu++17 -O3 -march=native -mtune=native -flto -Wall -Wframe-larger-than
 	obj/sample_z_small.o obj/test.o obj/bench.o obj/cpucycles.o obj/fastrandombytes.o obj/randombytes.o -o improved -lgmp -lmpfr -lquadmath ../lazer/liblazer.a ../lazer/third_party/hexl-development/build/hexl/lib64/libhexl.a -lmpfr -lgmp -lstdc++
 lto-wrapper: warning: using serial compilation of 2 LTRANS jobs
 lto-wrapper: note: see the ‘-flto’ option documentation for more information
+make: warning:  Clock skew detected.  Your build may be incomplete.
