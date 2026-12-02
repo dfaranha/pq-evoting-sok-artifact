@@ -80,6 +80,17 @@ Confidentiality then rests on RLWE instead of the NTRU assumption; correctness a
 of openings are as in the paper. The benchmarks below (`bench_protocol`) still use the
 placeholder of *Known limitations*.
 
+## Which figures the paper uses
+
+- The phases table and the cost per vote come from `build/election` at 1000 voters
+  (`../paper-runs/aih26-t-evolve.log`): means over the election, every message read back from its
+  bytes, the seed ciphertexts included in the ballot.
+- The before-and-after figures of the speed-ups come from the two `bench_protocol` commands of
+  *Build and run*: medians, with the placeholder in place of the seed encryption, so a ballot is
+  smaller and slightly faster to cast and check than in the election.
+- `results/linux_cloud/` and `results/windows/` are upstream's measurements at the paper's own
+  parameters; the SoK does not use them.
+
 ## Programs
 
 | Program | What it does |
