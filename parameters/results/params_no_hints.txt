@@ -1,0 +1,71 @@
+== Server proofs: ZK layer + batched LaBRADOR (1000 ballots per proof) ==
+MLWE, N = 256, rank k = 4, 4 mixers, 4 decryption servers, V_max = 200000 ballots, return codes on
+
+threshold   4-of-4, gamma = 1, B_lambda = 1.000, B_lambda^-1 = 1.000, plaintext modulus p = 2
+modulus     q = 3370013 (log2 q = 21.684), q = 5 mod 8 (X^256+1 splits into 2 factors)
+hints       none: the trustees decrypt in an MPC that publishes only the rounded plaintext (not costed); eps = 2^-130.0, eta = 5.538
+widths      sigma_t = 3.1244  sigma_s = 6.249 (= 2 sigma_t, shares sigma_s/2)  sigma_r = 4.4186
+flooding    none
+bounds      R1 = 272.33  R = 1361.66  K = 299.2  B1 = N R^2 B_l^-1^2 = 0  B2 = (1 + N K^2) B_l^-1^2 = 0
+rounding    v to 8 bits, shares to 64 bits (3.12% of q/4)
+correctness 2KR + R + 4 B_E + rounding = 842490 <= q/4 - 1 = 842502
+shuffle     7 repetitions over Z_q: soundness (n/q)^7 = 2^-28.5
+
+security (core-SVP), MLWE of dimension 1024:
+  (2) key                  177.2 (usvp, beta = 607)
+  (3) ballot randomness    163.8 (usvp, beta = 561)
+  (4) virtual shares       174.6 (usvp, beta = 598)
+  fresh ciphertext         163.8 (usvp, beta = 561)
+
+sizes (KB = 1000 bytes; LaZer proofs at root Hermite factor 1.0036):
+  public key                 2.81
+  key proof (per server)     25.87
+  voter ciphertext           3.47
+  ballot proof (LNP)         28.08
+  voter signature (ML-DSA-44) 2.42
+  sent by the voter          33.97
+  mixed ciphertext           3.032
+  partial decryption         0.694 (x2 with return codes)
+  batch proof (1000 ballots) 150-190 (estimate)
+  mix proof per ballot       0.15-0.19 (per mixer)
+  dec proof per ballot       0.15-0.19 (per decryption server)
+  server proofs per ballot   1.20-1.52 (all servers)
+  setup per voter            32.86 (ML-DSA key + C_V and its proof, once)
+  TOTAL per ballot           52.8-53.2
+  bulletin board             10.6-10.6 GB
+
+== Server proofs: plain LNP proofs (LaZer, 64 ballots per proof), no LaBRADOR ==
+MLWE, N = 256, rank k = 4, 4 mixers, 4 decryption servers, V_max = 200000 ballots, return codes on
+
+threshold   4-of-4, gamma = 1, B_lambda = 1.000, B_lambda^-1 = 1.000, plaintext modulus p = 2
+modulus     q = 3264749 (log2 q = 21.639), q = 5 mod 8 (X^256+1 splits into 2 factors)
+hints       none: the trustees decrypt in an MPC that publishes only the rounded plaintext (not costed); eps = 2^-130.0, eta = 5.538
+widths      sigma_t = 3.1244  sigma_s = 6.249 (= 2 sigma_t, shares sigma_s/2)  sigma_r = 4.4186
+flooding    none
+bounds      R1 = 272.33  R = 1361.66  K = 299.2  B1 = N R^2 B_l^-1^2 = 0  B2 = (1 + N K^2) B_l^-1^2 = 0
+rounding    none
+correctness 2KR + R + 4 B_E = 816162 <= q/4 - 1 = 816186
+shuffle     7 repetitions over Z_q: soundness (n/q)^7 = 2^-28.2
+
+security (core-SVP), MLWE of dimension 1024:
+  (2) key                  177.8 (usvp, beta = 609)
+  (3) ballot randomness    164.4 (usvp, beta = 563)
+  (4) virtual shares       175.2 (usvp, beta = 600)
+  fresh ciphertext         164.4 (usvp, beta = 563)
+
+sizes (KB = 1000 bytes; LaZer proofs at root Hermite factor 1.0036):
+  public key                 2.80
+  key proof (per server)     25.87
+  voter ciphertext           3.46
+  ballot proof (LNP)         28.08
+  voter signature (ML-DSA-44) 2.42
+  sent by the voter          33.96
+  mixed ciphertext           3.462
+  partial decryption         0.692 (x2 with return codes)
+  mix proof per ballot       11.18 (per mixer)
+  dec proof per ballot       4.98 (per decryption server)
+  server proofs per ballot   64.64 (all servers)
+  setup per voter            32.85 (ML-DSA key + C_V and its proof, once)
+  TOTAL per ballot           118.0
+  bulletin board             23.6 GB
+
