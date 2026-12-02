@@ -168,9 +168,9 @@ static void bench_tballot(int n, int t, int L, int w, int d, uint64_t q, int rep
     x = stats(tc, reps); row("ballot", "check_share (one authority)", cfg, x.med, x.q1, x.q3, x.min, reps, "ms");
     double ma = 0; for (int i = 0; i < reps; i++) ma += att[i];
     row1("ballot", "attempts (mean)", cfg, ma / reps, "count");
-    x = stats(by, reps); row("ballot", "ballot size", cfg, x.med / 1024, x.q1 / 1024, x.q3 / 1024, x.min / 1024, reps, "KiB");
-    x = stats(bp, reps); row("ballot", "  of which proof", cfg, x.med / 1024, x.q1 / 1024, x.q3 / 1024, x.min / 1024, reps, "KiB");
-    x = stats(bcm, reps); row("ballot", "  of which commitments", cfg, x.med / 1024, x.q1 / 1024, x.q3 / 1024, x.min / 1024, reps, "KiB");
+    x = stats(by, reps); row("ballot", "ballot size", cfg, x.med / 1000, x.q1 / 1000, x.q3 / 1000, x.min / 1000, reps, "KB");
+    x = stats(bp, reps); row("ballot", "  of which proof", cfg, x.med / 1000, x.q1 / 1000, x.q3 / 1000, x.min / 1000, reps, "KB");
+    x = stats(bcm, reps); row("ballot", "  of which commitments", cfg, x.med / 1000, x.q1 / 1000, x.q3 / 1000, x.min / 1000, reps, "KB");
     row1("ballot", "all verified", cfg, allok, "bool");
     tv_ballot_free(&b); tv_ballot_free(&b2); tv_secret_free(&sec);
     free(buf); free(mk); free(rk); free(tv); free(tvf); free(tc); free(att); free(by); free(bp); free(bcm); free(keys);
@@ -213,7 +213,7 @@ static void bench_eballot(int n, int d, uint64_t q, int reps) {
     x = stats(tvf, reps); row("ballot", "verify", cfg, x.med, x.q1, x.q3, x.min, reps, "ms");
     double ma = 0; for (int i = 0; i < reps; i++) ma += att[i];
     row1("ballot", "attempts (mean)", cfg, ma / reps, "count");
-    x = stats(by, reps); row("ballot", "ballot size", cfg, x.med / 1024, x.q1 / 1024, x.q3 / 1024, x.min / 1024, reps, "KiB");
+    x = stats(by, reps); row("ballot", "ballot size", cfg, x.med / 1000, x.q1 / 1000, x.q3 / 1000, x.min / 1000, reps, "KB");
     row1("ballot", "all verified", cfg, allok, "bool");
     ev_ballot_free(&b); free(sh); free(rnd); free(tv); free(tvf); free(att); free(by); free(keys);
     tv_pub_free(&pub);
@@ -328,10 +328,10 @@ static void bench_agg(int NV, int n, int t, int d, uint64_t q, c2_mode mode, int
     row1("agg", "VerAgg per authority", cfg, vms / (nsucc ? nsucc : 1) / 1000, "s");
     row1("agg", "VerAgg per block", cfg, vms / (nsucc ? nsucc : 1) / ap.E / 1000, "s");
     row1("agg", "Combine", cfg, combine_ms, "ms");
-    row1("agg", "published round 1 per authority per round", cfg, (double)by1 / (part * rounds) / 1024, "KiB");
-    row1("agg", "published round 2 per successful authority", cfg, (double)by2 / (nsucc ? nsucc : 1) / 1024, "KiB");
-    row1("agg", "published per ballot per authority", cfg, ((double)by1 / (part * rounds) + (double)by2 / (nsucc ? nsucc : 1)) / NV / 1024, "KiB");
-    row1("agg", "responses of non-aborting attempts in rounds that failed (not published: fewer than t announced)", cfg, (double)by_failed / 1024, "KiB");
+    row1("agg", "published round 1 per authority per round", cfg, (double)by1 / (part * rounds) / 1000, "KB");
+    row1("agg", "published round 2 per successful authority", cfg, (double)by2 / (nsucc ? nsucc : 1) / 1000, "KB");
+    row1("agg", "published per ballot per authority", cfg, ((double)by1 / (part * rounds) + (double)by2 / (nsucc ? nsucc : 1)) / NV / 1000, "KB");
+    row1("agg", "responses of non-aborting attempts in rounds that failed (not published: fewer than t announced)", cfg, (double)by_failed / 1000, "KB");
     row1("agg", "tally correct and all VerAgg ok", cfg, allok, "bool");
     for (int k = 0; k < n; k++) { agg_state_free(&st[k]); agg_contrib_free(&c[k]); }
     free(c); free(st); free(succ); free(lc); free(lm); free(lr);
@@ -451,9 +451,9 @@ static void bench_agg_seq(int NV, int n, int t, int d, uint64_t q, c2_mode mode)
     row1("agg", "VerAgg per authority", cfg, vms / t / 1000, "s");
     row1("agg", "VerAgg per block", cfg, vms / t / ap.E / 1000, "s");
     row1("agg", "Combine", cfg, combine_ms, "ms");
-    row1("agg", "published round 1 per authority per round", cfg, (double)by1 / rounds_total / 1024, "KiB");
-    row1("agg", "published round 2 per successful authority", cfg, (double)by2 / t / 1024, "KiB");
-    row1("agg", "published per ballot per authority", cfg, ((double)by1 / rounds_total + (double)by2 / t) / NV / 1024, "KiB");
+    row1("agg", "published round 1 per authority per round", cfg, (double)by1 / rounds_total / 1000, "KB");
+    row1("agg", "published round 2 per successful authority", cfg, (double)by2 / t / 1000, "KB");
+    row1("agg", "published per ballot per authority", cfg, ((double)by1 / rounds_total + (double)by2 / t) / NV / 1000, "KB");
     row1("agg", "tally correct and all VerAgg ok", cfg, allok, "bool");
     free(V);
     tv_pub_free(&pub);

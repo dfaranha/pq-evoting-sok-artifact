@@ -157,8 +157,8 @@ int main() {
 	cout << "\n** End-to-end test of cumulative voting with homomorphic tallying:\n\n";
 	cout << "    " << NV << " voters, " << NC << " candidates, at most " << LC
 		<< " votes to one, " << LS << " votes each\n";
-	cout << "    ballot proof: " << proof_bytes() / 1024.0 << " KiB as published ("
-		<< sizeof(proof_t) / 1024.0 << " KiB in memory)\n\n";
+	cout << "    ballot proof: " << proof_bytes() / 1000.0 << " KB as published ("
+		<< sizeof(proof_t) / 1000.0 << " KB in memory)\n\n";
 
 	if (verdec::degree() != P::degree) {
 		cerr << "the decryption proof is for another degree" << endl;
@@ -366,8 +366,8 @@ int main() {
 		<< t_check << " s, " << 1000 * t_check / NV << " ms per ballot\n";
 	cout << "    timing: decryption " << 1000 * t_decrypt << " ms; its proof "
 		<< t_dprove << " s to prove, " << t_dverify << " s to verify\n";
-	cout << "    sizes: ballot proof (ciphertext included) " << proof_bytes() / 1024.0
-		<< " KiB; decryption proof " << dbytes.size() / 1024.0 << " KiB\n\n";
+	cout << "    sizes: ballot proof (ciphertext included) " << proof_bytes() / 1000.0
+		<< " KB; decryption proof " << dbytes.size() / 1000.0 << " KB\n\n";
 	cout << (failures ? "FAILED: " : "All checks passed: ") << checks - failures
 		<< " of " << checks << "\n";
 	return failures != 0;

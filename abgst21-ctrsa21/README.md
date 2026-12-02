@@ -12,7 +12,7 @@ voters to a verified tally. The measured program is `voting`.
 
 ## Build and run
 
-Requirements: GCC, GMP, FLINT (3.x recommended; older than 2.8 will not build),
+Requirements: GCC, GMP, FLINT (3.1 or later),
 and, for LaZer in `../lazer`, MPFR and CMake. The first build of `voting`
 builds LaZer.
 

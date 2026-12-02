@@ -44,7 +44,7 @@ line per check ending in `[PASS]` or `[FAIL]`:
 It then prints the tally, the log2 of the tally's noise, the timings (keys,
 voting and board check per ballot, decryption and its proof) and the sizes:
 
-    sizes: ballot proof (ciphertext included) ... KiB; decryption proof ... KiB
+    sizes: ballot proof (ciphertext included) ... KB; decryption proof ... KB
 
 and ends with `All checks passed: N of N`, exiting non-zero otherwise.
 

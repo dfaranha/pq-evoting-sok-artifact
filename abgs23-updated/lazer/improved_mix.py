@@ -32,6 +32,6 @@ alpha = sqrt(Bt * 141774 + 2 * lamc * d)
 nbin = 0
 nprime = 0
 Bprime = 0
-# LaZer's default target, a root Hermite factor of 1.0044, is about 102 bits
+# LaZer's default target, a root Hermite factor of 1.0044, is about 101 bits
 # core-SVP; 1.0036 gives 128 or more.
 DELTA_TARGET = 1.0036

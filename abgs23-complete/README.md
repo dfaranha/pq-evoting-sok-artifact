@@ -62,7 +62,9 @@ non-zero if any check failed.
   Merino-Gallardo, ePrint 2025/658). The product now follows their Lemma 5
   with `g(i) = i`, and `Pi_SMALL` proves each committed `sigma_i` a ring
   constant. The product argument and each linear proof are repeated (two
-  passes, challenges bound across them) to reach 128 bits.
+  passes) to reach 128 bits; the original passes were not bound to each other
+  under Fiat-Shamir, which left the soundness of a single pass, and their
+  challenges are now bound across them.
 - **Equality checks fixed.** Every verifier equality used NFLlib's
   element-wise `operator==`, true as soon as one NTT slot agreed.
 - **Linear proof completed**: it lacked a rejection-sampling step, and since

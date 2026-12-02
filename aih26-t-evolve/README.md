@@ -75,13 +75,13 @@ each of which must be rejected (copied or altered ballots, votes outside the 1-o
 complaints, altered or moved aggregation messages, tallies from `t - 1` or unverified
 authorities). It prints a `[PASS]`/`[FAIL]` line per check (58 checks), then sizes and times per
 phase and the peak memory, and exits non-zero if a check failed. At 1000 voters it takes about
-6.5 minutes on one core and 1.7 GB of memory.
+6.5 minutes on one core and 1.8 GB of memory.
 
 Seed encryption follows Appendix D (Enc, Dec, Open, Judge, `N' = 2048`, `q' = 9 123 495 937`,
 9792-byte ciphertexts) with one stand-in: instead of extracting user keys from the label with the
 NTRU trapdoor of the master key (GPV preimage sampling, not implemented here), each authority
 samples a short key pair per voter and publishes the corresponding public key for every voter on
-the roll before the election (8.5 KiB per voter and authority, counted in setup, not per vote).
+the roll before the election (8.7 KB per voter and authority, counted in setup, not per vote).
 Confidentiality then rests on RLWE instead of the NTRU assumption; correctness and the soundness
 of openings are as in the paper. The benchmarks below (`bench_protocol`) still use the
 placeholder of *Known limitations*.

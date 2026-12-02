@@ -33,7 +33,7 @@ Every election program runs a full election, from the voters to a verified
 tally, as a sequence of checks: the honest protocol, then attacks that each
 proof must reject. It prints one line per check, ending in `[PASS]` or
 `[FAIL]`, then the tally, the sizes and the timings, and exits non-zero if any
-check failed. T-EVOLVE's `bench_protocol` prints one row per measurement
+check failed. Sizes are in KB of 1000 bytes, as in the paper. T-EVOLVE's `bench_protocol` prints one row per measurement
 (median and interquartile range) and appends it to `results/bench.csv`; its
 tests are `make test`.
 

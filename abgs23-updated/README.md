@@ -33,8 +33,8 @@ CRT-component swap of ePrint 2025/658, trailing bytes). It then prints the
 tally and `timing` and `sizes` lines for the ballot (ciphertext plus proof),
 the key proof per trustee, the partial decryption and its proof per ballot and
 trustee, and the list and its proof per ballot and mixer; a line comparing the
-mixing proof with the scheme description's estimate (11.11 KB per ballot per
-mixer, for the re-encryption proof alone at LaZer's default security); peak
+mixing proof with the estimate of `../parameters/params.sage` (11.18 KB per
+ballot per mixer, for the re-encryption proof alone); peak
 memory; and the decryption noise against `q/4`. It exits non-zero if any check
 failed.
 
@@ -48,7 +48,7 @@ failed.
 | bounds | `R1 = 376.53`, `R = 5 R1`, `K = 6781.9`, `B_E = 26.99 sigma_f` |
 | correctness | `2KR + R + 4 B_E <= q/4` (checked at compile time) |
 | security | 155.3 bits core-SVP (key, randomness, virtual shares), 161.5 (fresh ciphertext) |
-| LaZer proofs | root Hermite factor 1.0036 (above 128 bits core-SVP), not LaZer's default 1.0044 (about 102) |
+| LaZer proofs | root Hermite factor 1.0036 (above 128 bits core-SVP), not LaZer's default 1.0044 (about 101) |
 
 ## Design, and what differs from the scheme's description
 

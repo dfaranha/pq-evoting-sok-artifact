@@ -30,6 +30,6 @@ wbin  = [0, 1, 0]
 # (Before LaZer's 'codegen: one spare bit in q's top limb', the prover did not
 # terminate at 2^63 + 1701, a 64-bit q in one limb.)
 wlinf = 2
-# LaZer's default target, a root Hermite factor of 1.0044, is about 102 bits
+# LaZer's default target, a root Hermite factor of 1.0044, is about 101 bits
 # core-SVP (lattice-estimator); 1.0036 gives 128 or more.
 DELTA_TARGET = 1.0036

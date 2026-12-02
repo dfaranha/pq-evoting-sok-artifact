@@ -653,7 +653,7 @@ void bench_voting_protocol(flint_rand_t state) {
     printf("Shuffle Verify Phase (total for %ld servers): %lu cycles (avg %lu per server)\n",
            k_servers, (unsigned long) st.shuffle_verify, (unsigned long) (st.shuffle_verify / k_servers));
     if (subs[0]->proof->data != NULL) {
-        printf("User proof: %zu bytes (%.1f KiB) per voter\n", subs[0]->proof->len, subs[0]->proof->len / 1024.0);
+        printf("User proof: %zu bytes (%.1f KB) per voter\n", subs[0]->proof->len, subs[0]->proof->len / 1000.0);
     }
 
     uint64_t total_cycles = (end_setup - start_setup) + (end_casting - start_casting) +

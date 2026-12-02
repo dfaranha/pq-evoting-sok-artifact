@@ -27,5 +27,5 @@ of voters, servers, threshold, rounding, proof stack, security target).
   cache. Without Sage, `./sage_shim` stands in for the few Sage functions the
   scripts use, but only cached estimates are available.
 - LaZer proof sizes come from LaZer's `lin-codegen.sage` at a root Hermite factor
-  of 1.0036 (`--delta`; LaZer's own default 1.0044 gives about 102 bits), found in `$LAZER`
+  of 1.0036 (`--delta`; LaZer's own default 1.0044 gives about 101 bits), found in `$LAZER`
   (default `../lazer`).

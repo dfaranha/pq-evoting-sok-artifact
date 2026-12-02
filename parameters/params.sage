@@ -87,13 +87,13 @@ BATCH = 1000
 BATCH_PROOF_KB = (150.0, 190.0)
 
 # Without LaBRADOR: LNP proofs from LaZer's lin-codegen for b ballots, measured for b = 4 and 16
-# at q ~ 2^35.8 (linear in b): size(b) = A + C*b KiB.
+# at q ~ 2^35.8 (linear in b): size(b) = A + C*b KiB, at the root Hermite factor LNP_DELTA.
 #   mix: re-encryption of b ciphertexts, exact l2 bound on each randomness (13 ring elements);
 #        the grand-product part of the shuffle is not included (a few ring elements per proof).
 #   dec: b partial decryptions with one share (s_j, e_j), exact l2 bound on each noise term.
 LNP_BATCH = 64
-LNP_MIX = (18.65, 10.562)
-LNP_DEC = (50.17, 2.002)
+LNP_SERVER = {1.0044: ((18.65, 10.562), (50.17, 2.002)),      # LaZer's default target
+              1.0036: ((21.205, 10.5835), (55.089, 2.00277))}  # 128 bits or more under core-SVP
 
 # Shuffle: T independent Schwartz-Zippel repetitions over Z_q; soundness (n/q)^T.
 SHUFFLE_REPS = 7
@@ -104,6 +104,10 @@ SIG_PK_KB = 1.312
 
 LAZER_DIR = os.environ.get("LAZER", os.path.join(HERE, "..", "lazer"))
 SAGE_BIN = os.environ.get("SAGE_BIN", "sage")
+# Root Hermite factor of the LaZer proofs (set by --delta): 1.0036 gives 128 bits or
+# more under core-SVP (lattice estimator: block size 463, 135 bits); LaZer's default
+# 1.0044 gives about 101 (block size 346).
+LNP_DELTA = 1.0036
 
 # Published sizes per ballot (KB), as computed in [BLM25, Sec. 5] for 4 + 4 servers.
 OTHERS = [("[ABGS23] (CCS 2023)", 2188.0, "RLWE/BGV, q ~ 2^78, noise drowning, shuffle unsound"),
@@ -285,13 +289,15 @@ def lnp_relation(kind, q, k, bound):
         dim, parts, l2, binv = (k, 2 * k), [list(range(2 * k))], [bound], [0]
     else:
         raise ValueError(kind)
-    return ('vname = "%s%d"\ndeg = %d\nmod = %d\ndim = %r\nwpart = %r\nwl2 = %r\nwbin = %r\n'
-            % (kind, k, N, q, dim, parts, l2, binv))
+    return ('vname = "%s%d"\ndeg = %d\nmod = %d\ndim = %r\nwpart = %r\nwl2 = %r\nwbin = %r\nDELTA_TARGET = %r\n'
+            % (kind, k, N, q, dim, parts, l2, binv, LNP_DELTA))
 
 
 def lnp_kib(kind, q, k, bound):
     """LNP proof size in KiB from LaZer's lin-codegen (None if LaZer/Sage is unavailable)."""
     key = "lnp|%s|N=%d|q=%d|k=%d|%.1f" % (kind, N, q, k, bound)
+    if LNP_DELTA != 1.0044:
+        key += "|delta=%.4f" % LNP_DELTA
     if key in CACHE:
         return CACHE[key]
     script = os.path.join(LAZER_DIR, "scripts", "lin-codegen.sage")
@@ -372,7 +378,7 @@ def scheme(a, k, ks):
     frac = (gamma * a.mixers / 2 ** (rv + 1) if rv < 64 else 0) + \
            (thr * Bl / 2 ** (rd + 1) if rd < 64 else 0)
     err0 = gamma * (2 * K * R + R) + thr * Bl * B_E   # 2K: proven bound on the sum of the shares
-    q = next_modulus(err0 / (1 / (2 * p) - frac) + 1)
+    q = next_modulus((err0 + p / 2) / (1 / (2 * p) - frac) + 1)   # [HKMNS26, App. C.1, (1)]: err < q/(2p) - p/2
     return dict(proofs=a.proofs, round_v=rv, round_d=rd, k=k, ks=ks, V=V, Vdec=Vdec, Q=Q, eps=eps, eta=eta, sig_t=sig_t, sig_s=sig_s,
                 sig_r=sig_r, sig_f=sig_f, sf2=sf2, sf4=sf4, R1=R1, R=R, B1=B1, K=K, B2=B2,
                 rho=rho, B_E=B_E, frac=frac, err=err0 + frac * q, q=q, logq=log2(q),
@@ -424,8 +430,9 @@ def sizes(o, a):
         s["dec_proof"] = s["mix_proof"]
     else:
         b = LNP_BATCH
-        mix = (LNP_MIX[0] + LNP_MIX[1] * b) * 1.024 / b
-        dec = (LNP_DEC[0] + LNP_DEC[1] * n_dec * b) * 1.024 / b
+        lnp_mix, lnp_dec = LNP_SERVER[LNP_DELTA]
+        mix = (lnp_mix[0] + lnp_mix[1] * b) * 1.024 / b
+        dec = (lnp_dec[0] + lnp_dec[1] * n_dec * b) * 1.024 / b
         s["batch_proof"] = None
         s["mix_proof"] = (mix, mix)
         s["dec_proof"] = (dec, dec)
@@ -464,23 +471,23 @@ def text(o, s, a):
     w("hints       Q = %d (servers x %d decryptions), eps = 2^%.1f, eta = %.3f" % (o["Q"], o["Vdec"], log2(o["eps"]), o["eta"]))
     w("widths      sigma_t = %.4f  sigma_s = %.3f (= %g sigma_t, shares sigma_s/2)  sigma_r = %.4f" % (o["sig_t"], o["sig_s"], o["ks"], o["sig_r"]))
     w("flooding    sigma_f = %.6g (2^%.2f): (2) needs %.6g, (4) needs %.6g" % (o["sig_f"], log2(o["sig_f"]), o["sf2"], o["sf4"]))
-    w("bounds      R1 = %.2f  R = %.2f  K = %.1f  B1 = N R^2 = %.4g  B2 = 1 + N K^2 = %.4g" % (o["R1"], o["R"], o["K"], o["B1"], o["B2"]))
+    w("bounds      R1 = %.2f  R = %.2f  K = %.1f  B1 = N R^2 B_l^-1^2 = %.4g  B2 = (1 + N K^2) B_l^-1^2 = %.4g" % (o["R1"], o["R"], o["K"], o["B1"], o["B2"]))
     w("noise bound B_E = %d = %.2f sigma_f (%s)" % (o["B_E"], o["rho"], "l_inf, bits" if o["proofs"] == "labrador" else "exact l2"))
     if o["round_v"] < 64 or o["round_d"] < 64:
         w("rounding    v to %d bits, shares to %d bits (%.2f%% of q/4)" % (o["round_v"], o["round_d"], 400 * o["frac"]))
     else:
         w("rounding    none")
     if o["thr"] < a.servers:
-        w("correctness gamma (2KR + R) + %d B_lambda B_E%s = %.6g <= q/(2p) = %.6g" % (o["thr"], " + rounding" if o["frac"] else "", o["err"], o["q"] / (2 * o["p"])))
+        w("correctness gamma (2KR + R) + %d B_lambda B_E%s = %.6g <= q/(2p) - p/2 = %.6g" % (o["thr"], " + rounding" if o["frac"] else "", o["err"], o["q"] / (2 * o["p"]) - o["p"] / 2))
     else:
-        w("correctness 2KR + R + %d B_E%s = %.6g <= q/4 = %.6g" % (a.servers, " + rounding" if o["frac"] else "", o["err"], o["q"] / 4))
+        w("correctness 2KR + R + %d B_E%s = %.6g <= q/4 - 1 = %.6g" % (a.servers, " + rounding" if o["frac"] else "", o["err"], o["q"] / 4 - 1))
     w("shuffle     %d repetitions over Z_q: soundness (n/q)^%d = 2^%.1f" % (SHUFFLE_REPS, SHUFFLE_REPS, SHUFFLE_REPS * log2(a.voters / o["q"])))
     w("")
     w("security (core-SVP), MLWE of dimension %d:" % (o["k"] * N))
     for name, e in o["est"].items():
         w("  %-24s %s" % (name, fmt_est(e)))
     w("")
-    w("sizes (KB = 1000 bytes):")
+    w("sizes (KB = 1000 bytes; LaZer proofs at root Hermite factor %.4f):" % LNP_DELTA)
     w("  public key                 %.2f" % s["pk"])
     w("  key proof (per server)     %s" % ("n/a" if s["key_proof"] is None else "%.2f" % s["key_proof"]))
     w("  voter ciphertext           %.2f" % s["ct_voter"])
@@ -512,7 +519,7 @@ def summary_rows(res, a):
 
 def report(res, a, path):
     lines = ["# Parameters for the improved [ABGS23] scheme", "",
-             "Generated by `params.sage` (`make`). Do not edit by hand.", ""]
+             "Generated by `params.sage`. Do not edit by hand.", ""]
     for o, s in res:
         lines += ["```", text(o, s, a), "```", ""]
     lines += ["## Comparison (per ballot, 4 mix + 4 decryption servers)", "",
@@ -540,8 +547,12 @@ def main():
     ap.add_argument("--round-d", type=int, default=8, help="bits kept of partial decryptions (64 = none)")
     ap.add_argument("--proofs", choices=("both", "labrador", "lnp"), default="both")
     ap.add_argument("--kmin", type=int, default=4, help="smallest module rank to try")
+    ap.add_argument("--delta", type=float, default=1.0036, choices=sorted(LNP_SERVER),
+                    help="root Hermite factor of the LaZer proofs (default 1.0036; LaZer's own default is 1.0044)")
     ap.add_argument("--report", help="write a markdown report to this file")
     a = ap.parse_args()
+    global LNP_DELTA
+    LNP_DELTA = a.delta
     if not ESTIMATOR:
         print("note: no lattice estimator found; security is shown only for cached instances\n")
     res = []

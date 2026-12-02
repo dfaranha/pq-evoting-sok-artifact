@@ -1434,8 +1434,8 @@ void bench(evmlr_shuffle_ctx_t ctx, flint_rand_t state) {
 
         evmlr_shuffle_prove(proof, sp, pp, ctx, state);
         size_t total = evmlr_shuffle_proof_size(parts, proof, ctx, pp);
-        printf("SIZE: shuffle proof, N = %ld: %.1f KiB (P, W, u: %.1f KiB; ZK*: %.1f KiB)\n",
-               (long) ctx->N, total / 1024.0, parts[0] / 1024.0, parts[1] / 1024.0);
+        printf("SIZE: shuffle proof, N = %ld: %.1f KB (P, W, u: %.1f KB; ZK*: %.1f KB)\n",
+               (long) ctx->N, total / 1000.0, parts[0] / 1000.0, parts[1] / 1000.0);
     }
     BENCH_BEGIN("evmlr_shuffle_prove") {
         BENCH_ADD(evmlr_shuffle_prove(proof, sp, pp, ctx, state))

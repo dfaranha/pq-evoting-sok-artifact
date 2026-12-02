@@ -59,9 +59,8 @@
  * step of Lemma 5 that lifts sigma_i = g(j) from one CRT component to the whole
  * ring has to be redone accordingly: if sigma_i = g(j) mod p_l, then
  * (d - d') * (sigma_i - g(j)) is short and vanishes mod p_l, so by Lemma 1 it
- * is zero, and since d - d' is invertible sigma_i = g(j) over R. That argument
- * is sound but it is a restatement of the lemma, which has not been reviewed.
- * See the note in README.md.
+ * is zero, and since d - d' is invertible sigma_i = g(j) over R. The full
+ * argument, for the relaxed openings this proof yields, is in SOUNDNESS.md.
  */
 
 /**
@@ -1405,7 +1404,7 @@ static void test(void) {
 		TEST_ASSERT(run(com, m, _m, sigma, r, &key) == 1, end);
 		measure_proof = 0;
 		printf("\n    %zu bytes, %.1f KB per message\n", proof_bytes,
-				proof_bytes / 1024.0 / MSGS);
+				proof_bytes / 1000.0 / MSGS);
 		{
 			/* The uniform part is a fixed width, but the Gaussian part is not
 			 * one any more: it is coded against its distribution, so what it

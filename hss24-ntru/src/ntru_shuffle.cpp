@@ -1548,17 +1548,17 @@ static void proof_size(void) {
 
     printf("\n** Proof size, measured, at MSGS = %d:\n\n", (int) MSGS);
     printf("  a pass                                = %8.1f KB/vote\n",
-           per_pass / 1024.0 / MSGS);
+           per_pass / 1000.0 / MSGS);
     printf("  three passes                          = %8.1f KB/vote\n",
-           SHUFFLE_REPS * per_pass / 1024.0 / MSGS);
+           SHUFFLE_REPS * per_pass / 1000.0 / MSGS);
     printf("  P_i, Pi_SMALL and Pi_BND, sent once   = %8.1f KB/vote\n",
-           first / 1024.0 / MSGS);
+           first / 1000.0 / MSGS);
     printf("    of which Pi_SMALL                   = %8.1f KB/vote\n",
-           pismall_const_bytes(cst) / 1024.0 / MSGS);
+           pismall_const_bytes(cst) / 1000.0 / MSGS);
     printf("    of which Pi_BND                     = %8.1f KB/vote\n",
-           pibnd_short_bytes(bnd) / 1024.0 / MSGS);
+           pibnd_short_bytes(bnd) / 1000.0 / MSGS);
     printf("  TOTAL                                 = %8.1f KB/vote\n",
-           total / 1024.0 / MSGS);
+           total / 1000.0 / MSGS);
 }
 
 static void microbench() {

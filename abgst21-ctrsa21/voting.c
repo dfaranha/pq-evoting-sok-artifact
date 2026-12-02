@@ -1020,14 +1020,14 @@ static void test(flint_rand_t rand) {
 		printf(" %d", count[j]);
 	}
 	printf("\n    shuffle proof %zu bytes, %.1f KB per vote\n", len,
-			len / 1024.0 / MSGS);
-	printf("    validity proof %.1f KB on average\n", vbytes / 1024.0 / MSGS);
+			len / 1000.0 / MSGS);
+	printf("    validity proof %.1f KB on average\n", vbytes / 1000.0 / MSGS);
 	printf("    published ballot, besides the validity proof: %.1f KB on "
 			"average (commitment %.1f KB, verifiable encryption %.1f KB)\n",
-			cbytes / 1024.0 / MSGS,
+			cbytes / 1000.0 / MSGS,
 			2.0 * DEGREE * serial_bits_uniform() / 8 / 1024,
 			(cbytes / (double) MSGS - 2.0 * DEGREE * serial_bits_uniform() / 8)
-			/ 1024);
+			/ 1000);
 	printf("    timing, wall clock: key generation %.2f s; casting (and proving "
 			"the vote valid) %.2f s, %.2f ms per ballot; board check %.2f s, %.2f "
 			"ms per ballot\n",

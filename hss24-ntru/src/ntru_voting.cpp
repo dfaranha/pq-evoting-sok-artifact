@@ -1008,7 +1008,7 @@ static void test() {
 		printf(" %d", count[j]);
 	}
 	printf("\n");
-	printf("    ballot proof %.1f KB on average\n", proof_bytes / 1024.0 / MSGS);
+	printf("    ballot proof %.1f KB on average\n", proof_bytes / 1000.0 / MSGS);
 	printf("    timing, wall clock: key generation %.2f s; voting (encrypt and "
 			"prove) %.2f s, %.2f ms per ballot; board check %.2f s, %.2f ms per "
 			"ballot\n", t_key, t_vote, 1e3 * t_vote / MSGS, t_board,
@@ -1020,21 +1020,21 @@ static void test() {
 	printf("    timing, per mix server: proof of re-encryption, prove %.2f s, "
 			"verify %.2f s\n", t_rr_prove / MIXERS, t_rr_verify / MIXERS);
 	printf("    sizes, as published: key-share commitments %.1f KB in all; "
-			"ballot ciphertext %.1f KB\n", setup_bytes / 1024.0,
-			ballot_bytes / 1024.0 / MSGS);
+			"ballot ciphertext %.1f KB\n", setup_bytes / 1000.0,
+			ballot_bytes / 1000.0 / MSGS);
 	printf("    sizes, per mix server and ballot: %.1f KB in all = output %.1f "
 			"+ commitments to the E_i %.1f + proof of re-encryption %.1f + "
-			"proof of shuffle %.1f\n", mix_bytes / 1024.0 / MIXERS / MSGS,
-			mix_sz[0] / 1024.0 / MIXERS / MSGS, mix_sz[1] / 1024.0 / MIXERS / MSGS,
-			mix_sz[2] / 1024.0 / MIXERS / MSGS, mix_sz[3] / 1024.0 / MIXERS / MSGS);
+			"proof of shuffle %.1f\n", mix_bytes / 1000.0 / MIXERS / MSGS,
+			mix_sz[0] / 1000.0 / MIXERS / MSGS, mix_sz[1] / 1000.0 / MIXERS / MSGS,
+			mix_sz[2] / 1000.0 / MIXERS / MSGS, mix_sz[3] / 1000.0 / MIXERS / MSGS);
 	printf("    timing, per trustee: partial decryptions and their proofs %.2f "
 			"s, %.2f ms per ballot; verify them %.2f s, %.2f ms per ballot\n",
 			t_dprove / NTRU_PARTIES, 1e3 * t_dprove / NTRU_PARTIES / MSGS,
 			t_dverify / NTRU_PARTIES, 1e3 * t_dverify / NTRU_PARTIES / MSGS);
 	printf("    decryption, per ballot and trustee: share %.1f KB, proof %.1f KB "
 			"(commitment to the noise, linear proof, share of Pi_Bnd)\n",
-			share_bytes / 1024.0 / NTRU_PARTIES / MSGS,
-			dproof_bytes / 1024.0 / NTRU_PARTIES / MSGS);
+			share_bytes / 1000.0 / NTRU_PARTIES / MSGS,
+			dproof_bytes / 1000.0 / NTRU_PARTIES / MSGS);
 	printf("    timing: combining the shares %.2f s, %.2f ms per ballot (%d "
 			"trustees)\n", t_comb, 1e3 * t_comb / MSGS, NTRU_PARTIES);
 

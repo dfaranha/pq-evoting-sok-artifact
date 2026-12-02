@@ -778,12 +778,12 @@ int main(int argc, char **argv) {
     printf(" (%d accepted ballots; votes cast:", nacc);
     for (int a = 0; a < L; a++) printf(" %ld", expected[a]);
     printf(")\n");
-    double kb = 1024.0;
-    printf("    setup, per authority: master key h %.1f KiB; label keys %.1f KiB per voter (stand-in, see eo.h), %.2f MiB for the roll;"
+    double kb = 1000.0;
+    printf("    setup, per authority: master key h %.1f KB; label keys %.1f KB per voter (stand-in, see eo.h), %.2f MB for the roll;"
            " keys %.2f s (%.2f ms per voter, %.3f samples per key)\n",
            pk_size / kb, EO_POLY_BYTES / kb, lk_size / kb / kb, t_keygen[0] / 1000, t_keygen[0] / E.nr,
            (double)keytries / (NA * E.nr));
-    printf("    sizes, per ballot: %.1f KiB = commitments %.1f + seed ciphertexts %.1f (%d x %d B) + proof %.1f + identity %.3f\n",
+    printf("    sizes, per ballot: %.1f KB = commitments %.1f + seed ciphertexts %.1f (%d x %d B) + proof %.1f + identity %.3f\n",
            szsum.total / kb / NV, szsum.commitments / kb / NV, szsum.ciphertexts / kb / NV, NA, EO_CT_BYTES,
            szsum.proof / kb / NV, 8 / kb);
     printf("    timing, per ballot: cast %.1f ms (of which seed encryption %.2f ms; %.2f attempts on average); board (decode, verify) %.1f ms\n",
@@ -792,7 +792,7 @@ int main(int argc, char **argv) {
     for (int k = 0; k < NA; k++) { tc += t_check[k]; tu += t_ukey[k]; }
     printf("    timing, checking phase per authority: %.2f s, %.2f ms per ballot (read c_k and e_k, user key %.2f ms, decrypt, check_share)\n",
            tc / NA / 1000, tc / NA / E.nr, tu / NA / E.nr);
-    printf("    complaints: %d, evidence %.1f KiB each on average; VerComplaint %.1f ms each\n",
+    printf("    complaints: %d, evidence %.1f KB each on average; VerComplaint %.1f ms each\n",
            ncpl, ncpl ? cpl_bytes / kb / ncpl : 0.0, ncpl ? t_vercpl / ncpl : 0.0);
     printf("    aggregation: %d tally round(s); %d of %d authorities succeeded in the last\n", rounds, nsucc, NA);
     printf("    timing, aggregation per authority per round: round 1 %.2f s, round 2 %.2f s (encoding included)\n",
@@ -800,10 +800,10 @@ int main(int argc, char **argv) {
     printf("    timing, VerAgg per authority (decoding included) %.2f s; combine %.3f ms per quorum (%d quorums)\n",
            vms / (nver ? nver : 1) / 1000, t_comb / (nquorums ? nquorums : 1), nquorums);
     double per_auth = ((double)by1 / (NA * rounds) + (double)by2 / (nsucc ? nsucc : 1)) / nacc / kb;
-    printf("    sizes, per authority: round 1 %.1f KiB per round, round 2 %.1f KiB; %.1f KiB per ballot\n",
+    printf("    sizes, per authority: round 1 %.1f KB per round, round 2 %.1f KB; %.1f KB per ballot\n",
            (double)by1 / (NA * rounds) / kb, (double)by2 / (nsucc ? nsucc : 1) / kb, per_auth);
     double ballot_kib = (double)szsum.total / kb / NV;
-    printf("    total per vote: ballot %.1f KiB + %d x %.1f KiB (authorities) = %.1f KiB\n",
+    printf("    total per vote: ballot %.1f KB + %d x %.1f KB (authorities) = %.1f KB\n",
            ballot_kib, NA, per_auth, ballot_kib + NA * per_auth);
     printf("    wall time %.1f s; peak memory %.2f GB\n\n", wall, peak_gb());
     printf("%s%d of %d\n", failures ? "FAILED: " : "All checks passed: ", checks - failures, checks);

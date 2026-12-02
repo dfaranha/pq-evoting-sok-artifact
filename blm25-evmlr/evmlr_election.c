@@ -503,10 +503,10 @@ static void test_election(flint_rand_t state) {
     printf("    timing, wall clock: setup %.2f s; casting %.2f s, %.2f ms per "
            "ballot; board check %.2f s, %.2f ms per ballot\n", t_setup,
            t_cast, 1e3 * t_cast / n, t_board, 1e3 * t_board / n);
-    printf("    sizes: ballot %.1f KiB and its proof %.1f KiB on average; per server, "
-           "outputs and proof, KiB per ballot:", ballot_bytes / 1024.0 / n,
-           proof_bytes / 1024.0 / n);
-    for (slong j = 0; j < k; j++) printf(" %.1f", pub_bytes[j] / 1024.0 / n);
+    printf("    sizes: ballot %.1f KB and its proof %.1f KB on average; per server, "
+           "outputs and proof, KB per ballot:", ballot_bytes / 1000.0 / n,
+           proof_bytes / 1000.0 / n);
+    for (slong j = 0; j < k; j++) printf(" %.1f", pub_bytes[j] / 1000.0 / n);
     printf("\n");
     for (slong j = 0; j < k; j++) {
         printf("    timing, server %ld: mix %.2f s (decryption %.2f Gcycles, "

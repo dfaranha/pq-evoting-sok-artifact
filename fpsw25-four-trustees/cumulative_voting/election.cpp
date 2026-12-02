@@ -156,8 +156,8 @@ int main() {
 	cout << "\n** End-to-end test of cumulative voting with homomorphic tallying:\n\n";
 	cout << "    " << NV << " voters, " << NC << " candidates, at most " << LC
 		<< " votes to one, " << LS << " votes each\n";
-	cout << "    ballot proof: " << proof_bytes() / 1024.0 << " KiB as published ("
-		<< sizeof(proof_t) / 1024.0 << " KiB in memory)\n\n";
+	cout << "    ballot proof: " << proof_bytes() / 1000.0 << " KB as published ("
+		<< sizeof(proof_t) / 1000.0 << " KB in memory)\n\n";
 
 	/* Keys. */
 	auto t0 = chrono::steady_clock::now();
@@ -385,8 +385,8 @@ int main() {
 	 * tally is what the trustees' partial decryptions combine to. */
 	cout << "    timing: decryption with the whole key " << 1000 * t_decrypt
 		<< " ms (reference, no proof)\n";
-	cout << "    sizes: ballot proof (ciphertext included) " << proof_bytes() / 1024.0
-		<< " KiB\n";
+	cout << "    sizes: ballot proof (ciphertext included) " << proof_bytes() / 1000.0
+		<< " KB\n";
 	cout << "\n    threshold decryption, " << threshold::TRUSTEES << " trustees: B_e = "
 		<< (unsigned long long) sizes::B_E << ", B_Dec = "
 		<< (unsigned long long) sizes::B_DEC << ", B_Drown = "
@@ -397,16 +397,16 @@ int main() {
 	double sp = 0, sv = 0;
 	for (int j = 0; j < threshold::TRUSTEES; j++) {
 		cout << "    trustee " << j + 1 << ": prove " << t_prove[j] << " s, verify "
-			<< t_verify[j] << " s; partial decryption " << sz[j].t / 1024.0
-			<< " KiB, noise commitment " << sz[j].Y / 1024.0 << " KiB, linear proof "
-			<< sz[j].lin / 1024.0 << " KiB, bound proof " << sz[j].bnd / 1024.0
-			<< " KiB; " << pub[j].size() / 1024.0 << " KiB in all\n";
+			<< t_verify[j] << " s; partial decryption " << sz[j].t / 1000.0
+			<< " KB, noise commitment " << sz[j].Y / 1000.0 << " KB, linear proof "
+			<< sz[j].lin / 1000.0 << " KB, bound proof " << sz[j].bnd / 1000.0
+			<< " KB; " << pub[j].size() / 1000.0 << " KB in all\n";
 		sp += t_prove[j];
 		sv += t_verify[j];
 	}
 	cout << "    per trustee, mean: prove " << sp / threshold::TRUSTEES << " s, verify "
-		<< sv / threshold::TRUSTEES << " s; key-share commitment " << S[0].size() / 1024.0
-		<< " KiB\n\n";
+		<< sv / threshold::TRUSTEES << " s; key-share commitment " << S[0].size() / 1000.0
+		<< " KB\n\n";
 	cout << (failures ? "FAILED: " : "All checks passed: ") << checks - failures
 		<< " of " << checks << "\n";
 	return failures != 0;

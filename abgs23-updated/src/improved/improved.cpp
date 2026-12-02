@@ -1221,9 +1221,9 @@ static void test(void) {
 				"%.2f KB (ciphertext)\n", Lbytes[1].size(), Lbytes[1].size() / MSGS,
 				per, lnp, imp_mix_proof_estimate(), cb, per / MSGS, per / MSGS / 1000.0,
 				Lbytes[1].size() / 1000.0 / MSGS);
-		printf("    the note's estimate: 11.11 KB per ballot per mixer for the "
-				"re-encryption proof alone (lin-codegen at DELTA 1.0044, without "
-				"the grand product); here %.2f KB at DELTA 1.0036 with it\n",
+		printf("    the estimate of params.sage: 11.18 KB per ballot per mixer for "
+				"the re-encryption proof alone (lin-codegen at DELTA 1.0036, "
+				"without the grand product); here %.2f KB with it\n",
 				per / MSGS / 1000.0);
 	}
 	{

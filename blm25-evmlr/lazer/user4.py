@@ -8,6 +8,6 @@ wpart = [[0, 1, 2, 3, 4, 78, 79, 80, 81, 82, 138, 139, 140, 141, 142, 180, 181, 
 wl2   = [1.2*sqrt(512*20*1.0), 0, 1]   # CBD(2) has variance 1
 wbin  = [0, 1, 0]
 wlinf = 2
-# LaZer's default target, a root Hermite factor of 1.0044, is about 102 bits
+# LaZer's default target, a root Hermite factor of 1.0044, is about 101 bits
 # core-SVP (lattice-estimator) for this statement; 1.0036 gives 128 or more.
 DELTA_TARGET = 1.0036

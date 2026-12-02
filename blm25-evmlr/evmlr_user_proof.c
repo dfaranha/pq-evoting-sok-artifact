@@ -874,7 +874,7 @@ void bench(flint_rand_t state) {
                (const evmlr_mlpke_pk_t *) pks, hpke->otse_ctx, ctx, sizeof(ctx)));
     BENCH_ONCE("evmlr_user_proof_verify", evmlr_user_proof_verify(pi, &ballot, k, TEST_NCAND,
                (const evmlr_mlpke_pk_t *) pks, hpke->otse_ctx, ctx, sizeof(ctx)));
-    printf("SIZE: user proof, k = %ld servers: %zu bytes (%.1f KiB)\n", (long) k, pi->len, pi->len / 1024.0);
+    printf("SIZE: user proof, k = %ld servers: %zu bytes (%.1f KB)\n", (long) k, pi->len, pi->len / 1000.0);
     evmlr_user_proof_clear(pi);
     evmlr_ballot_clear(&ballot);
     evmlr_ballot_layers_clear(layers, k);

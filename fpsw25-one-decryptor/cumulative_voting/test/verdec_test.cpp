@@ -168,7 +168,7 @@ static void proof_tests() {
 	check("the proof verifies", verdec::verify(pi, U.data(), V.data(), M.data()));
 	std::vector<uint8_t> bytes = verdec::encode(pi);
 	verdec::proof *rp = verdec::decode(bytes.data(), bytes.size());
-	std::printf("    proof: %.1f KiB\n", bytes.size() / 1024.0);
+	std::printf("    proof: %.1f KB\n", bytes.size() / 1000.0);
 	check("the proof decodes and verifies from its bytes", !bytes.empty() && rp &&
 			verdec::verify(rp, U.data(), V.data(), M.data()));
 	check("decoding then encoding gives the same bytes", rp && verdec::encode(rp) == bytes);

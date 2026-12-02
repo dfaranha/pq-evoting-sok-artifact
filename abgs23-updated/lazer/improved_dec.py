@@ -11,7 +11,7 @@ vname = "imp_dec"
 # with ||(s_j, e_j)||_2 <= K/2 (KEY_L2SQ = 11498458, as lazer/improved_key.py)
 # and ||E'_i||_2 <= B_E = 4870432825 = 26.99 sigma_f, sigma_f = 1.80475e8
 # (params.sage --proofs lnp --no-return-codes: B_E = ceil(rho sigma_f), the
-# exact l2 bound of the note's "Without LaBRADOR"). A batch of fewer than B is
+# exact l2 bound of its plain-LNP stack). A batch of fewer than B is
 # padded with u_i = 0, d_i = 0, E'_i = 0.
 deg   = 256
 mod   = 78029075837
@@ -21,7 +21,7 @@ wpart = [list(range(14))] + [[14 + i] for i in range(64)]
 # square would round B_E^2 (65 bits).
 wl2   = [sqrt(11498458)] + [4870432825] * 64
 wbin  = [0] * 65
-# LaZer's default target, a root Hermite factor of 1.0044, is about 102 bits
+# LaZer's default target, a root Hermite factor of 1.0044, is about 101 bits
 # core-SVP (lattice-estimator); 1.0036 gives 128 or more.
 DELTA_TARGET = 1.0036
 # The proof ring's degree: 128, not lin-codegen's default 64 (this file is

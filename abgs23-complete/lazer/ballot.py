@@ -26,6 +26,6 @@ wpart = [list(range(192)), [192, 193], [194]]
 wl2   = [1.2*sqrt(3*4096*0.5), 0, 1]
 wbin  = [0, 1, 0]
 wlinf = 1
-# LaZer's default target, a root Hermite factor of 1.0044, is about 102 bits
+# LaZer's default target, a root Hermite factor of 1.0044, is about 101 bits
 # core-SVP (lattice-estimator); 1.0036 gives 128 or more.
 DELTA_TARGET = 1.0036
