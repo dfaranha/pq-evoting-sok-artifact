@@ -7,7 +7,7 @@ section).
 - `first-round-passed-title-abstract.ris`: the 59 first-round records that passed title and abstract screening.
 - `update-round-screened.ris`: the 341 update-round records screened in Rayyan, after removing duplicates and records already screened in the first round.
 - `update-round-passed-title-abstract.ris`: the 52 update-round records that passed title and abstract screening, with their decision after full text screening. They contain 3 further versions and correspond to 49 distinct works.
-- `final-inclusions.csv`: the 55 surveyed papers of the paper's corpus table. 36 from the first round, 17 from the update round, and 2 added by hand after the screening.
+- `final-inclusions.csv`: the 55 surveyed papers of the paper's corpus table. 36 from the first round and 19 from the update round.
 
 ## Searches
 

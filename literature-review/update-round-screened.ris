@@ -4941,7 +4941,7 @@ AU  - Tjerand Silde
 UR  - https://eprint.iacr.org/2021/558
 KW  - update-search-2026-11-18
 AB  - In this work we present a new approach to verifiable decryption which converts a 2-party passively secure distributed decryption protocol into a 1-party proof of correct decryption. To introduce our idea, we present a toy example for an ElGamal distributed decryption protocol that we also give a machine checked proof of, in addition to applying our method to lattices. This leads to an efficient and simple verifiable decryption scheme for lattice-based cryptography, especially for large sets of ciphertexts; it has small size and lightweight computations as we reduce the need of zero-knowledge proofs for each ciphertext. We believe the flexibility of the general technique is interesting and provides attractive trade-offs between complexity and security, in particular for the interactive variant with smaller soundness. Finally, the protocol requires only very simple operations, making it easy to correctly and securely implement in practice. We suggest concrete parameters for our protocol and give a proof of concept implementation, showing that it is highly practical.
-N1  - Update Search | RAYYAN-INCLUSION: {"Reviewer 1"=>"Excluded"} | RAYYAN-LABELS: full text assessed
+N1  - Update Search | RAYYAN-INCLUSION: {"Reviewer 1"=>"Included"} | RAYYAN-LABELS: full text assessed
 ER  -
 
 TY  - CONF
@@ -5048,7 +5048,7 @@ AU  - Tjerand Silde
 UR  - https://doi.org/10.1145/3733811.3767315
 KW  - update-search-2026-11-18
 AB  - We introduce a straightforward and efficient lattice-based verifiable decryption scheme that improves upon the framework by Gjøsteen, Haines, Müller, Rønne, and Silde (ACISP 2022). Our design relies on a passively secure distributed decryption scheme and MPC-in- the-Head techniques, enabling efficient verifiable decryption for (fully) homomorphic encryption schemes. Our improvements result in 440× smaller proof sizes compared to the previous construction, achieved by adapting the nearly linear decryption algorithm based on learning with rounding (LWR) by Boyle, Kohl, and Scholl (IACR EC 2019). Additionally, this leads to a tenfold reduction in proof size compared to the current leading schemes by Silde (Voting 2022) and Lyubashevsky, Nguyen, and Seiler (IACR PKC 2021).
-N1  - Update Search | RAYYAN-INCLUSION: {"Reviewer 1"=>"Excluded"} | RAYYAN-LABELS: full text assessed
+N1  - Update Search | RAYYAN-INCLUSION: {"Reviewer 1"=>"Included"} | RAYYAN-LABELS: full text assessed
 DO  - 10.1145/3733811.3767315
 ER  -
 
