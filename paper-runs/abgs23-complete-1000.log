@@ -20,7 +20,7 @@ Testing if a mix server's publication reads back and verifies...              [P
 Testing if a mix server that changes an output is rejected...                 [PASS]
 Testing if a mix server that replaces a ballot is rejected...                 [PASS]
 Testing if a mix server's publication with a byte appended is refused...      [PASS]
-Testing if a mix server that commits to other than a zero is rejected...      ERROR: Commit opening failed test for c2 (postition 1)
+Testing if a mix server that commits to other than a zero is rejected...      ERROR: Commit opening failed test for c2 (position 1)
 [PASS]
 Testing if a trustee whose partial decryption is wrong is rejected...         [PASS]
 Testing if a trustee whose noise is out of bounds is rejected...              [PASS]

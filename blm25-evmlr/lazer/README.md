@@ -8,9 +8,9 @@ servers `k`, so there is one header per `k`:
 
 | `k` | statement | proof | prove / verify | prover memory |
 | --- | --- | --- | --- | --- |
-| 2 | 18 × 69 | 108.9 KiB measured (114.2 predicted) | 7.2 / 5.2 Gcycles | 0.6 GB |
-| 3 | 30 × 129 | 197.2 KiB predicted | | about 2 GB (estimated) |
-| 4 | 45 × 207 | 317.9 KiB predicted | | about 4.5 GB (estimated) |
+| 2 | 18 × 69 | 111.5 KB measured (116.9 predicted) | 7.2 / 5.2 Gcycles | 0.6 GB |
+| 3 | 30 × 129 | 201.9 KB predicted | | about 2 GB (estimated) |
+| 4 | 45 × 207 | 325.5 KB predicted | | about 4.5 GB (estimated) |
 
 **The vote.** Each layer's pad at the last position masks the vote, and the
 innermost layer's pad is nothing but that; before, those positions were left
@@ -19,8 +19,8 @@ per layer, the rounding bits of that position (and of the K_LWE positions of
 the innermost layer's pad that feed it through H''), the vote m (binary) and a
 copy u with ||u|| <= 1, a row for the outermost ciphertext at the vote's
 position, c*_0[3 (k - 1)] = m + sum_i a_i[3 (k - 1 - i)], and a row m - u = 0.
-A binary m equal to a u of norm at most 1 is X^j or 0. That costs 39, 45 and 66
-KiB at k = 2, 3 and 4 (from 73.7, 151.2 and 250.7 KiB), most of it the binary
+A binary m equal to a u of norm at most 1 is X^j or 0. That costs 40, 46 and 68
+KB at k = 2, 3 and 4 (from 75.5, 154.8 and 256.7 KB), most of it the binary
 witness for the pad positions; the expected prover repetitions fall (at k = 4
 from 13.0 to 7.3).
 
@@ -28,8 +28,8 @@ from 13.0 to 7.3).
 limits j to the election's candidates: the ring is negacyclic, so m' is
 X^(512 - NCAND + j) for j < NCAND and -X^(j - NCAND), not binary, otherwise.
 NCAND is a coefficient of the statement, set at run time, so the parameters do
-not depend on it. It adds a row and a binary column, about 1.4 KiB at every k
-(108.9 KiB measured at k = 2, from 107.5), and leaves the security below
+not depend on it. It adds a row and a binary column, about 1.4 KB at every k
+(111.5 KB measured at k = 2, from 110.1), and leaves the security below
 unchanged. The proof is also bound, through LaZer's context, to a random
 election identifier and the voter's ID (`evmlr_voting.c`), so a ballot copied
 under another voter's ID no longer verifies.

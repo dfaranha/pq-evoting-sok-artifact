@@ -202,7 +202,7 @@ int bdlop_open(commit_t & com, vector<params::poly_q> m, comkey_t & key,
 		for (size_t i = 0; i < m.size(); i++) {
 			_c2[i] = f * com.c2[i];
 			if (_c2[i] != c2[i]) {
-				cout << "ERROR: Commit opening failed test for c2 (postition "
+				cout << "ERROR: Commit opening failed test for c2 (position "
 						<< i << ")" << endl;
 				result = false;
 			}

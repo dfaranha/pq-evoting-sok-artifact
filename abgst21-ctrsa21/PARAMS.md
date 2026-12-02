@@ -164,14 +164,14 @@ encryption. Binding at the paper's bound was 128.2 (154.7) at the earlier
 `SIGMA_C = 34641`: the narrower width shrinks that bound from `2^26.24` to
 `2^25.91`.
 
-Cost: the shuffle proof is 50.6 KB per message at `MSGS = 25` (1295902 bytes),
+Cost: the shuffle proof is 51.8 KB per message at `MSGS = 25` (1295902 bytes),
 measured by the serialisation test, at 16.25 bits a Gaussian coefficient
 against 18.38 for a flat encoding at the bound and 16.17 of entropy. It was
-49.4 KB at `2^37` and 46.3 KB at the 2^31.25 modulus: the Gaussian
+50.6 KB at `2^37` and 47.4 KB at the 2^31.25 modulus: the Gaussian
 coefficients do not depend on `p`, and only the uniform ones widen, from 32 to
 37 to 39 bits. Before that it was
-46.4 KB (1188970 bytes, at 16.25 bits a Gaussian coefficient) when it still
-carried the unused last `s_i`, against 47.1 KB at the previous widths; a
+47.6 KB (1188970 bytes, at 16.25 bits a Gaussian coefficient) when it still
+carried the unused last `s_i`, against 48.2 KB at the previous widths; a
 ciphertext grows by one ring element over the published parameters, and its
 coefficients, which live modulo `q`, widen with `q` from 56 to 60 bits.
 Prover time is unchanged: the linear proof expects `M^4 = 9.38` repetitions
@@ -215,7 +215,7 @@ Side effects: hiding falls from 186.1 to 151.9 and encryption from 155.4 to
 136.7, both still above binding at the conservative bound; the Lemma 1 margin
 of constraint 3 grows from 8.3 to 446, and the `SIGMA_S` window of
 SOUNDNESS.md, Section 8, widens from a factor of 4.1 to 30.1; the proof grows
-from 46.3 to 49.4 KB a message.
+from 47.4 to 50.6 KB a message.
 
 ## Lowering q
 
@@ -233,7 +233,7 @@ Encryption rises from 136.7 to **145.4** core-SVP (164.6 to 172.5 MATZOV), so
 the level at the paper's binding bound rises from 136.7 to 145.4, still set by
 encryption, with hiding at 151.9 above it. At the conservative bound it stays
 134.3, set by binding. A ciphertext coefficient shrinks from 61 to 58 bits. The
-shuffle proof is unaffected, at 49.4 KB a message, since it lives modulo `p`.
+shuffle proof is unaffected, at 50.6 KB a message, since it lives modulo `p`.
 
 What gets worse is a malicious voter's lot. A ballot whose encryption
 randomness is uniform in `[-R, R]` stops decrypting at a smaller `R`, since
@@ -267,6 +267,6 @@ through constraint 4, which asks for `2^58.91`: 1152921504606846869,
 `2^60 - 107`, the largest prime below `2^60` that is 5 mod 8, a factor of 2.1
 above it, with `Q0 = 383824447308448458` and `Q1 = 769097057298398411`. For
 both, `x^512 +- P0` are irreducible and multiply to `x^1024 + 1`.
-Coefficients still hash in 5 bytes. The proof grows from 49.4 to 50.6 KB a
+Coefficients still hash in 5 bytes. The proof grows from 50.6 to 51.8 KB a
 message. The Lemma 1 margin of constraint 3 grows from 446 to 1783, and the
 `SIGMA_S` window of SOUNDNESS.md, Section 8, from a factor of 30.1 to 60.3.

@@ -483,11 +483,11 @@ decryption (section 1.1), at `L = 1`, `κ = 5`, `λ = 3`:
 
 | N | ZK⋆ | P, W, u | per message | prove | verify |
 | --- | --- | --- | --- | --- | --- |
-| 10 | 751 KiB | 10 KiB | 76 KiB | 0.42 s (0.37 s) | 0.12 s |
-| 100 | 6423 KiB | 77 KiB | 65 KiB | 3.2 s (2.9 s) | 1.0 s |
+| 10 | 769 KB | 10 KB | 78 KB | 0.42 s (0.37 s) | 0.12 s |
+| 100 | 6577 KB | 79 KB | 67 KB | 3.2 s (2.9 s) | 1.0 s |
 
 The sizes are with operator-norm challenges (section 4) and the bound on
-`‖s‖` (section 7), which took 4% and 1.8% off ZK⋆ (from 798 and 6818 KiB);
+`‖s‖` (section 7), which took 4% and 1.8% off ZK⋆ (from 817 and 6982 KB);
 the times were measured before both, which cost the prover and verifier a
 few thousand cycles a challenge and one pass over `s`.
 
@@ -498,14 +498,14 @@ Over `L`, at `N = 100`:
 
 | L | `m` | rows | proof | per message | MSIS bound | prove | verify |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 4264 | 409 | 6500 KiB | 65.0 KiB | `2^40.5` | 4.3 s (3.9 s) | 1.5 s |
-| 4 | 6064 | 709 | 9486 KiB | 94.9 KiB | `2^40.9` | 6.2 s (5.8 s) | 2.1 s |
-| 7 | 7864 | 1009 | 12480 KiB | 124.8 KiB | `2^41.2` | 10.0 s (9.0 s) | 2.9 s |
-| 10 | 9664 | 1309 | 15504 KiB | 155.0 KiB | `2^41.5` | 12.3 s (10.3 s) | 3.9 s |
+| 1 | 4264 | 409 | 6656 KB | 66.6 KB | `2^40.5` | 4.3 s (3.9 s) | 1.5 s |
+| 4 | 6064 | 709 | 9714 KB | 97.2 KB | `2^40.9` | 6.2 s (5.8 s) | 2.1 s |
+| 7 | 7864 | 1009 | 12780 KB | 127.8 KB | `2^41.2` | 10.0 s (9.0 s) | 2.9 s |
+| 10 | 9664 | 1309 | 15876 KB | 158.7 KB | `2^41.5` | 12.3 s (10.3 s) | 3.9 s |
 
-Taking the four layers as `L = 1, 4, 7, 10`, ZK⋆ averages 110 KiB (112.5 KB) a
+Taking the four layers as `L = 1, 4, 7, 10`, ZK⋆ averages 112.6 KB a
 message, within 2.3% of the paper's estimate. Each layer adds 600 witness
-elements and 100 rows at `N = 100`, about 30 KiB a message. The sizes are with
+elements and 100 rows at `N = 100`, about 31 KB a message. The sizes are with
 the bound on `‖s‖`; the times were measured before it. The times are
 means of 16 proofs (medians in brackets), taken while another process
 loaded the machine: `L = 1` took 4.3 s against the 3.2 s above, so they are
@@ -526,14 +526,14 @@ measured as CPU time before the arithmetic above, and not re-run:
 
 | N | ZK⋆ | P, W, u | per message | prove | verify | peak memory |
 | --- | --- | --- | --- | --- | --- | --- |
-| 10 | 477 KiB | 10 KiB | 48.7 KiB | 0.34 s | 0.13 s | 19 MB |
-| 100 | 3660 KiB | 77 KiB | 37.4 KiB | 2.7 s | 1.1 s | |
-| 1000 | 37684 KiB | 752 KiB | 38.4 KiB | 29–36 s | 9.7–11.5 s | 830 MB |
+| 10 | 488 KB | 10 KB | 49.9 KB | 0.34 s | 0.13 s | 19 MB |
+| 100 | 3748 KB | 79 KB | 38.3 KB | 2.7 s | 1.1 s | |
+| 1000 | 38588 KB | 770 KB | 39.3 KB | 29–36 s | 9.7–11.5 s | 830 MB |
 
 Proving times vary with the number of rejections. For the same
-statement, LaZer's generated parameters give 393 KiB at `N = 10`, and its
+statement, LaZer's generated parameters give 402 KB at `N = 10`, and its
 prover needs 2.5 GB at `N = 4` and more than 5.7 GB at `N = 10`.
 
 ZK⋆ is about a fifth larger at `N = 10`. The parts are:
-- the commitments and `h`, a fixed 53 KiB;
+- the commitments and `h`, a fixed 54 KB;
 - `z_1`, at `log2 σ_s = 18.7` bits plus coding, most of the rest.

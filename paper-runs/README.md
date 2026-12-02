@@ -10,10 +10,10 @@ paper.
 **Setup.** Intel Xeon Silver 4314 (2.4 GHz, Turbo Boost off), Linux, GCC 15.2,
 FLINT 3.6. The jobs ran at the same time, one per physical core (pinned with
 `taskset`, the sibling hyperthread idle). Vector instructions were capped at
-AVX2 as in `run-all.sh`: compiler wrappers appended `-mno-avx512f
+AVX2 as in the `Dockerfile` and `run-all.sh`: compiler wrappers appended `-mno-avx512f
 -DBLAKE3_NO_AVX512` (so the flag does not appear in the build logs), and
-`HEXL_DISABLE_AVX512DQ`, `GLIBC_TUNABLES` and `OPENSSL_ia32cap` were set as in
-`run-all.sh`. The build commands are those of the top README. To reproduce:
+`HEXL_DISABLE_AVX512DQ`, `GLIBC_TUNABLES` and `OPENSSL_ia32cap` were set as
+`run-all.sh` sets them. The build commands are those of the top README. To reproduce:
 
     ./run-all.sh 1000                                  # or one DIRECTORY at a time, with CPU=N
 
@@ -42,7 +42,9 @@ Everything else agreed within about 2% between runs.
 
 Times are per ballot, in milliseconds; once-per-election times are divided by
 the 1000 votes. "Per vote" is the ballot plus, for each of the 4 servers and 4
-trustees, its share per ballot. Sizes that the table gives as a sum (a ballot
+trustees, its share per ballot, plus the published key material (key shares and
+their commitments or proofs) divided by the 1000 votes; T-EVOLVE's per-voter keys
+are setup and are not counted. Sizes that the table gives as a sum (a ballot
 and its proof, a share and its proof) are the sum of the printed parts.
 
 | Row | Ballot (KB, prove, verify) | Shuffle, each server (KB, prove, verify) | Decryption, each trustee (KB, prove, verify) |
@@ -57,4 +59,5 @@ and its proof, a share and its proof) are the sum of the printed parts.
 | `aih26-t-evolve` | `sizes, per ballot`; `cast`, `board` | — | `per ballot` per authority; round 1 + round 2 of the aggregation / 1000 (prove), `VerAgg` / 1000 (verify) |
 
 Wall time and peak memory, as in the top README, are the `Elapsed (wall
-clock)` and `Maximum resident set size` lines.
+clock)` and `Maximum resident set size` lines (in KiB; the README gives GB of
+10^9 bytes).
