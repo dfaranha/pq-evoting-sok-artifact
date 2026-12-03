@@ -85,9 +85,9 @@ regenerate the LaZer proof parameters or to rerun parameter searches.
 The `Dockerfile` gives a self-contained environment (Debian, FLINT, the
 libraries above) that builds and runs every codebase offline:
 
-    docker build -t pq-voting-sok .
-    docker run --rm -v "$PWD/results:/results" pq-voting-sok                 # all, 64 voters
-    docker run --rm -v "$PWD/results:/results" pq-voting-sok ./run-all.sh 1000 abgs23-updated
+    docker build -t pq-evoting-sok .
+    docker run --rm -v "$PWD/results:/results" pq-evoting-sok                 # all, 64 voters
+    docker run --rm -v "$PWD/results:/results" pq-evoting-sok ./run-all.sh 1000 abgs23-updated
 
 `run-all.sh [VOTERS] [DIRECTORY ...]` builds LaZer, then builds and runs each
 election with the commands of the table above, and writes the logs and a

@@ -1,8 +1,8 @@
 # Self-contained environment for every codebase of the artifact.
 #
-#   docker build -t pq-voting-sok .
-#   docker run --rm -v "$PWD/results:/results" pq-voting-sok              # all, 64 voters
-#   docker run --rm -v "$PWD/results:/results" pq-voting-sok ./run-all.sh 1000 abgs23-updated
+#   docker build -t pq-evoting-sok .
+#   docker run --rm -v "$PWD/results:/results" pq-evoting-sok              # all, 64 voters
+#   docker run --rm -v "$PWD/results:/results" pq-evoting-sok ./run-all.sh 1000 abgs23-updated
 #
 # Everything, LaZer included, is compiled by run-all.sh inside the container,
 # because the code is built with -march=native for the CPU it runs on. By
