@@ -42,5 +42,7 @@ ENV PATH=/opt/avx2-bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/
 
 WORKDIR /artifact
 COPY . /artifact
+# A ZIP download of the repository drops file permissions; restore them.
+RUN chmod +x run-all.sh abgs23-complete/scripts/bench-aex.sh lazer/tests/run-tests lazer/tests/sage-test.sh
 
 CMD ["./run-all.sh", "64"]

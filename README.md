@@ -96,6 +96,8 @@ summary to `results/`. Everything is compiled inside the container with
 measurements (`-e AVX2_ONLY=0` lifts the cap); `-e CPU=N` pins the elections
 to core N, and `-e EVMLR_BALLOT_CACHE=/results/ballots` keeps blm25-evmlr's
 ballots between runs. At 1000 voters, give the container at least 12 GB.
+Outside Docker, run `bash run-all.sh`, or first `chmod +x run-all.sh` if you
+downloaded the repository as a ZIP, which drops file permissions.
 
 ## Directories
 
